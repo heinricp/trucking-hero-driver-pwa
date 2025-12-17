@@ -1,0 +1,124 @@
+<template>
+  <div class="verify-container">
+    <div class="verify-card">
+      <div v-if="loading" class="status">
+        <div class="spinner"></div>
+        <p>Verifying your magic link...</p>
+      </div>
+      
+      <div v-else-if="error" class="status error">
+        <div class="icon">❌</div>
+        <p>{{ error }}</p>
+        <NuxtLink to="/login" class="btn-link">Back to Login</NuxtLink>
+      </div>
+
+      <div v-else class="status success">
+        <div class="icon">✅</div>
+        <p>Verified! Redirecting...</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { db } from '~/utils/db'
+
+const route = useRoute()
+const router = useRouter()
+const loading = ref(true)
+const error = ref('')
+
+onMounted(async () => {
+  const token = route.query.token as string
+  
+  if (!token) {
+    error.value = 'Invalid link. No token provided.'
+    loading.value = false
+    return
+  }
+
+  try {
+    const data: any = await $fetch('/api/auth/verify', {
+      params: { token }
+    })
+
+    // Store user in Dexie for offline access
+    await db.users.put({
+      id: data.user.id,
+      name: data.user.name,
+      email: data.user.email
+    })
+
+    // Also store in a cookie or state for immediate session usage
+    const userCookie = useCookie('user')
+    userCookie.value = data.user
+
+    // Redirect to home
+    setTimeout(() => {
+      router.push('/')
+    }, 1500)
+
+  } catch (err: any) {
+    error.value = err.statusMessage || 'Verification failed. Link may be expired.'
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
+<style scoped>
+.verify-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 1rem;
+}
+
+.verify-card {
+  background: white;
+  padding: 3rem;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+}
+
+.spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #007bff;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1.5rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.status p {
+  font-size: 1.1rem;
+  color: #333;
+  margin-bottom: 1.5rem;
+}
+
+.btn-link {
+  color: #007bff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
+</style>
