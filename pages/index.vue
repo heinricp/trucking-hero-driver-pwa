@@ -3,7 +3,6 @@
     <div class="home-card">
       <div class="home-header">
         <div class="brand">
-          <img src="/pwa-192x192.png" alt="Trucking Hero" />
           <h1>Trucking Hero</h1>
         </div>
         <div class="header-right">
@@ -14,7 +13,7 @@
 
       <div class="welcome">
         <h2>Welcome{{ profile?.name ? `, ${profile.name}` : '' }}</h2>
-        <p>Your assigned fuel orders are listed below. This data is loaded from your device (offline-first).</p>
+        <p>Your assigned fuel orders are listed below.</p>
       </div>
 
       <div class="section">

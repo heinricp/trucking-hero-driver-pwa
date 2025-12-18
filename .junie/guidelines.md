@@ -61,8 +61,20 @@ These guidelines define the architectural patterns, coding standards, and best p
 - **UI:** Use toast notifications for non-blocking errors.
 - **Logging:** Log sync failures to a local log table in Dexie for debugging.
 
+## 6. Coding Standards & Patterns
 
-## 6. Directory Structure Preference
+### 6.1. Tailwind CSS
+
+- Use standard utility classes.
+- Avoid `@apply` in CSS files unless creating a highly reusable atomic component.
+- **Responsive Design:** Use `md:` and `lg:` prefixes to ensure layouts work on both tablets and mobile phones.
+
+### 6.2. Data Management (Pinia vs. Dexie)
+
+- **Use Pinia for:** Transient UI state (e.g., `isSidebarOpen`, `currentSyncStatus`, `userSession`).
+- **Use Dexie for:** Domain data (e.g., `Expenses`, `Trucks`, `Orders`).
+
+## 7. Directory Structure Preference
 
 ```
 root/
