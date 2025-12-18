@@ -21,10 +21,9 @@
 </template>
 
 <script setup lang="ts">
-import { db } from '~/utils/db'
+import { upsertProfile } from '~/composables/useDb'
 
 const route = useRoute()
-const router = useRouter()
 const loading = ref(true)
 const error = ref('')
 
@@ -42,22 +41,17 @@ onMounted(async () => {
       params: { token }
     })
 
-    // Store user in Dexie for offline access
-    await db.users.put({
-      id: data.user.id,
-      name: data.user.name,
-      email: data.user.email
-    })
+    // Persist session token locally (offline-first)
+    if (process.client) {
+      localStorage.setItem('hero_token', data.token)
+      localStorage.setItem('hero_token_ts', String(Date.now()))
+    }
 
-    // Also store in a cookie or state for immediate session usage
-    const userCookie = useCookie('user')
-    userCookie.value = data.user
+    // Store minimal profile in Dexie for offline access
+    await upsertProfile({ id: 'me', name: data.user.name, email: data.user.email })
 
-    // Redirect to home
-    setTimeout(() => {
-      router.push('/')
-    }, 1500)
-
+    // Redirect to home immediately
+    await navigateTo('/')
   } catch (err: any) {
     error.value = err.statusMessage || 'Verification failed. Link may be expired.'
   } finally {
