@@ -1,6 +1,7 @@
 <template>
   <div class="login-container">
     <div class="login-card">
+      <img src="/pwa-512x512.png" alt="Trucking Hero logo" class="app-logo" />
       <h1>Trucking Hero</h1>
       <p class="subtitle">Sign in with your email</p>
       
@@ -75,6 +76,13 @@ const handleLogin = async () => {
   width: 100%;
   max-width: 400px;
   text-align: center;
+}
+
+.app-logo {
+  width: 84px;
+  height: 84px;
+  display: block;
+  margin: 0 auto 0.75rem;
 }
 
 h1 {
