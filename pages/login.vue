@@ -47,6 +47,7 @@ const handleLogin = async () => {
       body: { email: email.value }
     })
     
+    // Show feedback; the real session is set by /auth/verify magic link
     message.value = 'Magic link sent! Check your email.'
     messageType.value = 'success'
     email.value = ''
