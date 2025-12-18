@@ -5,13 +5,29 @@ import { config } from 'dotenv'
 config()
 
 export default defineNuxtConfig({
-  modules: ['@vite-pwa/nuxt', '@vueuse/nuxt'],
+  modules: [
+    '@vite-pwa/nuxt',
+    '@vueuse/nuxt',
+    '@nuxtjs/tailwindcss',
+    '@pinia/nuxt'
+  ],
   runtimeConfig: {
     airtablePat: process.env.NUXT_AIRTABLE_PAT || '',
     airtableBaseId: process.env.NUXT_AIRTABLE_BASE_ID || '',
     public: {
       // Public keys if any
     }
+  },
+  tailwindcss: {
+    viewer: false
+  },
+  pinia: {
+    autoImports: [
+      // automatically imports `defineStore`
+      'defineStore',
+      // automatically imports `storeToRefs`
+      ['storeToRefs', 'storeToRefs']
+    ]
   },
   pwa: {
     manifest: {
