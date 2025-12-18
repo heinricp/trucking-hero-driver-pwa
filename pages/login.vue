@@ -4,6 +4,7 @@
       <img src="/pwa-512x512.png" alt="Trucking Hero logo" class="app-logo" />
       <h1>Trucking Hero</h1>
       <p class="subtitle">Sign in with your email</p>
+
       
       <form @submit.prevent="handleLogin" class="login-form">
         <div class="input-group">

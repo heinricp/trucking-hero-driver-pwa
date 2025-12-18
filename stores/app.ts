@@ -11,5 +11,7 @@ export const useAppStore = defineStore('app', {
     setDarkMode(value: boolean) {
       this.darkMode = value
     }
-  }
+  },
+  // Persist store across reloads using pinia-plugin-persistedstate
+  persist: true
 })
