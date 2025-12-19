@@ -229,7 +229,7 @@ Based on the provided schema, the following tables are relevant for the MVP.
 - Data Source: LoadsOrder table. Filter by logged-in User's "Trucking hero client" AND where Driver (fldHLi2WyoYjOmQUT) matches the current user.
 - 
 - UI Elements:
-- The top of the page should dispay the Application name, date and time (YYYY-MM-DD hh:mm) that date was last sync'ed, and include a logout button
+- The top of the page should display the Application name, date and time (YYYY-MM-DD hh:mm) that date was last sync'ed, and include a logout button
 - Welcome message (e.g., “Welcome John Doe”).
 - Current Load Card:
 - Truck (fldXlVcp7WHaVO5HM)

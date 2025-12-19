@@ -1,0 +1,36 @@
+export default defineEventHandler(async (event) => {
+    const { userId } = useAuth(event)
+    const { fetchTable } = useAirtable()
+
+    try {
+        // Fetch user by record ID to get their details and Client ID
+        const userResponse: any = await fetchTable('Users', {
+            filterByFormula: `RECORD_ID() = '${userId}'`
+        })
+        
+        if (!userResponse.records || userResponse.records.length === 0) {
+            throw createError({
+                statusCode: 404,
+                statusMessage: 'User not found'
+            })
+        }
+
+        const user = userResponse.records[0]
+        const fields = user.fields
+
+        return {
+            profile: {
+                id: 'me', // Local DB uses 'me' as ID
+                name: fields['Name'],
+                email: fields['Email'],
+                truckingHeroClientId: fields['Trucking hero clients'] ? fields['Trucking hero clients'][0] : '',
+                currentTruckId: fields['Current truck'] ? fields['Current truck'][0] : ''
+            }
+        }
+    } catch (e: any) {
+        throw createError({
+            statusCode: e.statusCode || 500,
+            statusMessage: e.statusMessage || 'Failed to sync profile'
+        })
+    }
+})

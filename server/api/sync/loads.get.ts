@@ -1,24 +1,9 @@
 export default defineEventHandler(async (event) => {
-    // 1. Get current user ID (In real app, extract from JWT)
-    // For now, we assume the client sends its ID in a header or we mock it
-    // Based on specification 3.5: All data queries must be filtered by the logged-in user's Trucking hero clients ID (flddlGQcmu6bKZqIn)
-    
-    // Mock user identification (until full JWT implementation)
-    const userId = 'recSampleUser' // This would come from auth session
-    
+    const { userId } = useAuth(event)
     const { fetchTable } = useAirtable()
 
-    // 2. Fetch User to get their Client ID and ID
-    // Note: The specification mentions filtering by Client ID.
-    // LoadsOrders table (tblU3sm7RfScVnlP9)
-    // Filter: Only retrieve loads for the same “Trucking hero client” as the driver 
-    // AND where Driver (fldHLi2WyoYjOmQUT) matches the current user.
-    // AND where “Multiple loads driver update” (fldUr8WNRKJMaoKt9) does not equal “Done with loads trip” (seleb4qe4Hl8zbCIe).
-
-    // For the sake of this standalone sync endpoint, we'll assume we know the client ID or fetch it.
-    // In a production environment, we'd use the user's session.
-
     try {
+        // 1. Get User's Client ID first
         const userResponse: any = await fetchTable('Users', {
             filterByFormula: `RECORD_ID() = '${userId}'`
         })
@@ -28,17 +13,21 @@ export default defineEventHandler(async (event) => {
         }
 
         const userFields = userResponse.records[0].fields
+        // Field ID for "Trucking hero clients" is flddlGQcmu6bKZqIn (per Spec 3.5)
         const clientId = userFields['Trucking hero clients'] ? userFields['Trucking hero clients'][0] : null
 
         if (!clientId) {
             return { error: 'User has no client associated' }
         }
 
-        // 3. Fetch Loads
-        // Fields from Spec:
-        // Truck (fldXlVcp7WHaVO5HM)
-        // Latest note (fldlikt87CL2Hjp1e)
-        // Pickup location 1 (fldPjTMrsqZjQv67q)
+        // 2. Fetch Loads using specific Field names from specification (Airtable formulas require names)
+        // Field names (with IDs for reference):
+        // - "Trucking hero clients" (flddlGQcmu6bKZqIn)
+        // - "Driver" (fldHLi2WyoYjOmQUT)
+        // - "Multiple loads driver update" (fldUr8WNRKJMaoKt9)
+        // - "Truck" (fldXlVcp7WHaVO5HM)
+        // - "Latest note" (fldlikt87CL2Hjp1e)
+        // - "Pickup location 1" (fldPjTMrsqZjQv67q)
         
         const filterFormula = `AND(` +
             `{Trucking hero clients} = '${clientId}', ` +
@@ -54,7 +43,7 @@ export default defineEventHandler(async (event) => {
             loads: loadsResponse.records.map((r: any) => ({
                 id: r.id,
                 truckId: r.fields['Truck'] ? r.fields['Truck'][0] : '',
-                truckName: r.fields['Truck name'] || 'Unknown Truck', // Use a lookup field name if available
+                truckName: r.fields['Truck name'] || 'Unknown Truck', // Lookup field might not have ID provided in spec
                 latestNote: r.fields['Latest note'],
                 pickupLocation1: r.fields['Pickup location 1'],
                 updatedAt: Date.now()

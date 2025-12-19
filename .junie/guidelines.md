@@ -61,6 +61,11 @@ These guidelines define the architectural patterns, coding standards, and best p
 - **UI:** Use toast notifications for non-blocking errors.
 - **Logging:** Log sync failures to a local log table in Dexie for debugging.
 
+### 4.4. Airtable use of filterByFormula in API calls
+
+-  When using the Airtable Web API, you can generally use either column (field) names or column IDs as they are largely interchangeable in requests
+- When using filterByFormula in your API calls, you must use field names (field IDs are not supported within the formula string) 
+
 ## 6. Coding Standards & Patterns
 
 ### 6.1. Tailwind CSS

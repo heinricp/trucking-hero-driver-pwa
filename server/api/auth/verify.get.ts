@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
 
     const { fetchTable, updateRecord } = useAirtable()
 
-    // 1. Find user by token (new base uses lowercase field name without underscores)
+    // 1. Find user by token
     const filterFormula = `{magicauthtoken} = '${token}'`
 
     const users: any = await fetchTable('Users', {

@@ -1,17 +1,42 @@
-import { useDb, type LoadRow } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, log } from '~/composables/useDb'
 
 export function useSync() {
   const db = useDb()
   const isSyncing = ref(false)
-  const lastSync = ref<number | null>(null)
+  
+  const getAuthHeader = () => {
+    if (process.client) {
+        const token = localStorage.getItem('hero_token')
+        return token ? { Authorization: `Bearer ${token}` } : {}
+    }
+    return {}
+  }
+
+  const syncProfile = async () => {
+    try {
+      const data = await $fetch<{ profile: ProfileRow }>('/api/sync/profile', {
+        headers: getAuthHeader()
+      })
+      if (data.profile) {
+        await db.profile.put(data.profile)
+      }
+    } catch (e) {
+      console.error('Failed to sync profile:', e)
+    }
+  }
 
   const syncLoads = async () => {
     if (isSyncing.value) return
     isSyncing.value = true
     
     try {
-      // In a real app, this would use $fetch with auth headers
-      const data = await $fetch<{ loads: LoadRow[] }>('/api/sync/loads')
+      // 1. Always sync profile first to ensure we have client context
+      await syncProfile()
+
+      // 2. Sync loads
+      const data = await $fetch<{ loads: LoadRow[] }>('/api/sync/loads', {
+        headers: getAuthHeader()
+      })
       
       if (data.loads && Array.isArray(data.loads)) {
         // Clear old loads and insert new ones
@@ -19,7 +44,6 @@ export function useSync() {
         await db.loads.bulkPut(data.loads)
         
         const now = Date.now()
-        lastSync.value = now
         
         // Persist lastSync to profile
         const profile = await db.profile.get('me')
@@ -52,7 +76,6 @@ export function useSync() {
 
   return {
     isSyncing,
-    lastSync,
     syncLoads,
     startBackgroundSync
   }
