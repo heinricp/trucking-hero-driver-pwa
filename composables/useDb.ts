@@ -4,22 +4,52 @@ export interface ProfileRow {
   id: string
   name: string
   email: string
+  truckingHeroClientId: string
+  currentTruckId?: string
+  lastSync?: number
 }
 
 export interface OrderRow {
   id: string
-  status: 'pending' | 'in_progress' | 'completed'
+  status: 'pending' | 'in_progress' | 'completed' | 'synced' | 'failed' | 'orphaned'
   date: string
   station: string
   truckId: string
+  updatedAt: number
+  supplierOrderNr?: string
+  supplierOrderDocUrl?: string
+  litersPumped?: number
+  odometer?: number
+  amountRand?: number
+}
+
+export interface LoadRow {
+  id: string
+  truckId: string
+  truckName: string
+  latestNote?: string
+  pickupLocation1?: string
   updatedAt: number
 }
 
 export interface TruckRow {
   id: string
   reg: string
+  name: string
   makeModel?: string
   updatedAt: number
+}
+
+export interface SyncQueueRow {
+  id?: number
+  table: string
+  recordId: string
+  action: 'create' | 'update' | 'delete'
+  payload: any
+  status: 'pending' | 'failed'
+  retries: number
+  error?: string
+  ts: number
 }
 
 export interface LogRow {
@@ -32,15 +62,19 @@ export interface LogRow {
 class HeroDb extends Dexie {
   profile!: Table<ProfileRow, string>
   orders!: Table<OrderRow, string>
+  loads!: Table<LoadRow, string>
   trucks!: Table<TruckRow, string>
+  syncQueue!: Table<SyncQueueRow, number>
   logs!: Table<LogRow, number>
 
   constructor() {
     super('trucking-hero')
-    this.version(1).stores({
+    this.version(2).stores({
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
-      trucks: 'id, reg, updatedAt',
+      loads: 'id, truckId, updatedAt',
+      trucks: 'id, reg, name, updatedAt',
+      syncQueue: '++id, status, table, ts',
       logs: '++id, ts'
     })
   }
@@ -67,7 +101,12 @@ export async function getProfile(): Promise<ProfileRow | undefined> {
 
 export async function getOrders(): Promise<OrderRow[]> {
   const db = useDb()
-  return db.orders.toArray()
+  return db.orders.orderBy('updatedAt').reverse().toArray()
+}
+
+export async function getLoads(): Promise<LoadRow[]> {
+  const db = useDb()
+  return db.loads.toArray()
 }
 
 export async function log(level: LogRow['level'], message: string) {

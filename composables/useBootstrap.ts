@@ -8,14 +8,33 @@ export async function bootstrapAfterLogin() {
   // seed profile if missing
   const existingProfile = await db.profile.get('me')
   if (!existingProfile) {
-    await upsertProfile({ id: 'me', name: 'Driver', email: '' })
+    await upsertProfile({ 
+      id: 'me', 
+      name: 'Driver', 
+      email: '',
+      truckingHeroClientId: 'client-1'
+    })
   }
 
   // create tables (Dexie does this on first open), and ensure arrays exist
   const ordersCount = await db.orders.count()
   const trucksCount = await db.trucks.count()
+  const loadsCount = await db.loads.count()
 
   // Optional: add a tiny sample so UI has something to render on first boot
+  if (loadsCount === 0) {
+    await db.loads.bulkPut([
+      {
+        id: 'load-1',
+        truckId: 'truck-1',
+        truckName: 'Demo Truck (ABC-123)',
+        latestNote: 'Pickup at Warehouse A by 10 AM',
+        pickupLocation1: 'Warehouse A, Port City',
+        updatedAt: Date.now()
+      }
+    ])
+  }
+
   if (ordersCount === 0) {
     await db.orders.bulkPut([
       {
@@ -34,6 +53,7 @@ export async function bootstrapAfterLogin() {
       {
         id: 'truck-1',
         reg: 'ABC-123',
+        name: 'T01',
         makeModel: 'Demo Truck',
         updatedAt: Date.now()
       }

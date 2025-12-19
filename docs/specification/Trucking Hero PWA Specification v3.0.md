@@ -227,21 +227,14 @@ Based on the provided schema, the following tables are relevant for the MVP.
 - Purpose: The main screen of the application. The driver immediately sees their current load information.
 
 - Data Source: LoadsOrder table. Filter by logged-in User's "Trucking hero client" AND where Driver (fldHLi2WyoYjOmQUT) matches the current user.
-
+- 
 - UI Elements:
-
-
+- The top of the page should dispay the Application name, date and time (YYYY-MM-DD hh:mm) that date was last sync'ed, and include a logout button
 - Welcome message (e.g., “Welcome John Doe”).
-
 - Current Load Card:
-
-
 - Truck (fldXlVcp7WHaVO5HM)
-
 - Latest note (fldlikt87CL2Hjp1e)
-
 - Pickup location 1 (fldPjTMrsqZjQv67q)
-
 
 - Actions: “Add Fuel Expense” (F3.2) and “View Fuel History” (F3.5).
 
