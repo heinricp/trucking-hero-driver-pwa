@@ -13,39 +13,38 @@ export default defineEventHandler(async (event) => {
         }
 
         const userFields = userResponse.records[0].fields
-        // Field ID for "Trucking hero clients" is flddlGQcmu6bKZqIn (per Spec 3.5)
-        const clientId = userFields['Trucking hero clients'] ? userFields['Trucking hero clients'][0] : null
+        const currentLoadRaw = userFields['Current load']
+        const currentLoadRef = Array.isArray(currentLoadRaw) ? currentLoadRaw[0] : (currentLoadRaw || null)
 
-        if (!clientId) {
-            return { error: 'User has no client associated' }
+        if (!currentLoadRef) {
+            return { loads: [] } // No current load assigned
         }
 
-        // 2. Fetch Loads using specific Field names from specification (Airtable formulas require names)
-        // Field names (with IDs for reference):
-        // - "Trucking hero clients" (flddlGQcmu6bKZqIn)
-        // - "Driver" (fldHLi2WyoYjOmQUT)
-        // - "Multiple loads driver update" (fldUr8WNRKJMaoKt9)
-        // - "Truck" (fldXlVcp7WHaVO5HM)
-        // - "Latest note" (fldlikt87CL2Hjp1e)
-        // - "Pickup location 1" (fldPjTMrsqZjQv67q)
-        
+        // 2. Fetch the specific Load by its Reference Number
+        // We filter by reference number and ensure it's not marked as done
         const filterFormula = `AND(` +
-            `{Trucking hero clients} = '${clientId}', ` +
-            `{Driver} = '${userId}', ` +
+            `{Our reference number} = '${currentLoadRef}', ` +
             `{Multiple loads driver update} != 'Done with loads trip'` +
         `)`
 
+        // Use cellFormat: 'string' to get display names for linked records (Truck, Locations)
+        // Note: timeZone and userLocale are REQUIRED when using cellFormat: 'string'
         const loadsResponse: any = await fetchTable('LoadsOrders', {
-            filterByFormula: filterFormula
+            filterByFormula: filterFormula,
+            cellFormat: 'string',
+            timeZone: 'Africa/Johannesburg',
+            userLocale: 'en-US'
         })
 
         return {
             loads: loadsResponse.records.map((r: any) => ({
                 id: r.id,
-                truckId: r.fields['Truck'] ? r.fields['Truck'][0] : '',
-                truckName: r.fields['Truck name'] || 'Unknown Truck', // Lookup field might not have ID provided in spec
-                latestNote: r.fields['Latest note'],
-                pickupLocation1: r.fields['Pickup location 1'],
+                // With cellFormat: 'string', we might need to parse the reference number
+                referenceNumber: parseInt(r.fields['Our reference number']) || 0,
+                truckId: r.fields['Truck'] || '', 
+                truckName: r.fields['Truck'] || 'Unknown Truck', 
+                latestNote: r.fields['Latest note from driver'],
+                pickupLocation1: r.fields['Pickup location 1'] || '',
                 updatedAt: Date.now()
             }))
         }

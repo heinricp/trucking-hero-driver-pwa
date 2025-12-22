@@ -3,9 +3,13 @@ import { Dexie, type Table } from 'dexie'
 export interface ProfileRow {
   id: string
   name: string
+  username?: string
   email: string
   truckingHeroClientId: string
   currentTruckId?: string
+  loadsOrdersIds?: string[]
+  currentLoadRef?: string | number
+  latestNote?: string
   lastSync?: number
 }
 
@@ -25,6 +29,7 @@ export interface OrderRow {
 
 export interface LoadRow {
   id: string
+  referenceNumber: number
   truckId: string
   truckName: string
   latestNote?: string

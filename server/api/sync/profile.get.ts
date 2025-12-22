@@ -18,13 +18,20 @@ export default defineEventHandler(async (event) => {
         const user = userResponse.records[0]
         const fields = user.fields
 
+        const currentLoadRaw = fields['Current load']
+        const currentLoadRef = Array.isArray(currentLoadRaw) ? currentLoadRaw[0] : (currentLoadRaw || '')
+
         return {
             profile: {
                 id: 'me', // Local DB uses 'me' as ID
                 name: fields['Name'],
+                username: fields['Username'],
                 email: fields['Email'],
                 truckingHeroClientId: fields['Trucking hero clients'] ? fields['Trucking hero clients'][0] : '',
-                currentTruckId: fields['Current truck'] ? fields['Current truck'][0] : ''
+                currentTruckId: fields['Current truck'] ? fields['Current truck'][0] : '',
+                loadsOrdersIds: fields['Loads/Orders'] || [],
+                currentLoadRef: currentLoadRef,
+                latestNote: fields['Latest note from driver']
             }
         }
     } catch (e: any) {
