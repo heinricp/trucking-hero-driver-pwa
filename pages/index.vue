@@ -7,6 +7,11 @@
         </div>
         <div class="header-right">
           <span class="status">{{ statusText }}</span>
+          <button type="button" class="btn-sync" :disabled="isSyncing" @click="syncLoads">
+            <span v-if="isSyncing">🔄</span>
+            <span v-else>🔄</span>
+            Sync
+          </button>
           <button type="button" class="btn-logout" @click="logout">Logout</button>
         </div>
       </div>
@@ -29,11 +34,11 @@
             <div class="load-value">{{ currentLoad.truckName }}</div>
           </div>
           <div class="load-info">
-            <div class="load-label">Pickup Location</div>
+            <div class="load-label">Pickup Location 1</div>
             <div class="load-value">{{ currentLoad.pickupLocation1 || 'Not specified' }}</div>
           </div>
           <div class="load-info">
-            <div class="load-label">Latest Note</div>
+            <div class="load-label">Latest Driver Note</div>
             <div class="load-value text-sm italic">{{ currentLoad.latestNote || 'No notes' }}</div>
           </div>
         </div>
@@ -82,7 +87,7 @@ import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 import { useSync } from '~/composables/useSync'
 
 const db = useDb()
-const { startBackgroundSync, isSyncing } = useSync()
+const { startBackgroundSync, isSyncing, syncLoads } = useSync()
 
 // Local dark mode flag
 const darkMode = ref(false)
@@ -195,6 +200,24 @@ function viewHistory() {
 .status {
   font-size: 0.75rem;
   color: #6b7280;
+}
+
+.btn-sync {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: #374151;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.btn-sync:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .btn-logout {
