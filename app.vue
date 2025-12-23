@@ -8,9 +8,13 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { Dexie } from 'dexie'
+import { useSync } from '~/composables/useSync'
+import { bootstrapAfterLogin } from '~/composables/useBootstrap'
+
+const { startBackgroundSync } = useSync()
 
 onMounted(async () => {
-  // Clean up legacy IndexedDB if it exists
+  // 1. Clean up legacy IndexedDB if it exists
   if (process.client) {
     try {
       const dbName = 'TruckingHeroDB'
@@ -21,6 +25,13 @@ onMounted(async () => {
       }
     } catch (e) {
       console.error('Failed to cleanup legacy DB:', e)
+    }
+
+    // 2. Bootstrap and Start background sync if logged in
+    if (localStorage.getItem('hero_token')) {
+      console.log('[DEBUG_LOG] Initializing app from app.vue')
+      await bootstrapAfterLogin()
+      startBackgroundSync()
     }
   }
 })

@@ -22,10 +22,13 @@
 
 <script setup lang="ts">
 import { upsertProfile, clearDatabase } from '~/composables/useDb'
+import { bootstrapAfterLogin } from '~/composables/useBootstrap'
+import { useSync } from '~/composables/useSync'
 
 const route = useRoute()
 const loading = ref(true)
 const error = ref('')
+const { startBackgroundSync } = useSync()
 
 onMounted(async () => {
   const token = route.query.token as string
@@ -52,6 +55,11 @@ onMounted(async () => {
 
     // Store minimal profile in Dexie for offline access
     await upsertProfile({ id: 'me', name: data.user.name, email: data.user.email })
+
+    // Bootstrap and Start background sync immediately after verification
+    console.log('[DEBUG_LOG] Initializing app from verify.vue')
+    await bootstrapAfterLogin()
+    startBackgroundSync()
 
     // Redirect to home immediately
     await navigateTo('/')

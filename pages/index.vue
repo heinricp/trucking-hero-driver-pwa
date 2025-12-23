@@ -79,11 +79,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { liveQuery } from 'dexie'
 import { useObservable } from '@vueuse/rxjs'
 import { useDb, type ProfileRow, type LoadRow, clearDatabase } from '~/composables/useDb'
-import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 import { useSync } from '~/composables/useSync'
 
 const db = useDb()
@@ -121,14 +120,8 @@ const statusText = computed(() => {
 })
 
 onMounted(async () => {
-  try {
-    if (typeof window !== 'undefined') {
-      darkMode.value = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-    }
-    await bootstrapAfterLogin()
-    startBackgroundSync()
-  } catch (e) {
-    console.error('Mount error:', e)
+  if (typeof window !== 'undefined') {
+    darkMode.value = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
   }
 })
 

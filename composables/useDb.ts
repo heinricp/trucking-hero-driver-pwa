@@ -18,13 +18,17 @@ export interface OrderRow {
   status: 'pending' | 'in_progress' | 'completed' | 'synced' | 'failed' | 'orphaned'
   date: string
   station: string
-  truckId: string
+  truckId: string // Airtable Record ID
+  truckName: string // Display Name
+  truckingHeroClientId: string
+  fuelExpense: string
   updatedAt: number
   supplierOrderNr?: string
   supplierOrderDocUrl?: string
   litersPumped?: number
   odometer?: number
   amountRand?: number
+  refuelingLocationName?: string
 }
 
 export interface LoadRow {

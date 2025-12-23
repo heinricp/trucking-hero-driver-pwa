@@ -1,8 +1,10 @@
 import { useDb, type LoadRow, type ProfileRow, type TruckRow, log } from '~/composables/useDb'
+import { useAppStore } from '~/stores/app'
 
 export function useSync() {
   const db = useDb()
-  const isSyncing = ref(false)
+  const appStore = useAppStore()
+  const { isSyncing } = storeToRefs(appStore)
   
   const getAuthHeader = () => {
     if (process.client) {
@@ -41,9 +43,34 @@ export function useSync() {
     }
   }
 
+  const syncOrders = async () => {
+    try {
+      const data = await $fetch<{ orders: OrderRow[] }>('/api/sync/orders', {
+        headers: getAuthHeader()
+      })
+      if (data.orders && Array.isArray(data.orders)) {
+        // Enrich orders with truckName from local trucks table (User Requirement)
+        const trucks = await db.trucks.toArray()
+        const truckMap = new Map(trucks.map(t => [t.id, t.name]))
+        
+        const enrichedOrders = data.orders.map(o => ({
+          ...o,
+          truckName: truckMap.get(o.truckId) || o.truckName || ''
+        }))
+
+        await db.orders.clear()
+        await db.orders.bulkPut(enrichedOrders)
+        await log('info', `Synced ${enrichedOrders.length} orders`)
+      }
+    } catch (e) {
+      console.error('Failed to sync orders:', e)
+      await log('error', 'Failed to sync orders')
+    }
+  }
+
   const syncLoads = async () => {
-    if (isSyncing.value) return
-    isSyncing.value = true
+    if (appStore.isSyncing) return
+    appStore.setIsSyncing(true)
     
     try {
       // 1. Always sync profile first to ensure we have client context
@@ -52,7 +79,10 @@ export function useSync() {
       // 2. Sync trucks (needed for selection)
       await syncTrucks()
 
-      // 3. Sync loads
+      // 3. Sync orders
+      await syncOrders()
+
+      // 4. Sync loads
       const data = await $fetch<{ loads: LoadRow[] }>('/api/sync/loads', {
         headers: getAuthHeader()
       })
@@ -76,18 +106,27 @@ export function useSync() {
       console.error('Failed to sync loads:', e)
       await log('error', 'Failed to sync loads')
     } finally {
-      isSyncing.value = false
+      appStore.setIsSyncing(false)
     }
   }
 
   // Initial sync and background interval
   const startBackgroundSync = () => {
+    if (appStore.backgroundSyncStarted) {
+      console.log('[DEBUG_LOG] Background sync already started, skipping initial call.')
+      return
+    }
+
+    console.log('[DEBUG_LOG] Starting background sync process.')
+    appStore.setBackgroundSyncStarted(true)
+
     // Initial sync
     syncLoads()
     
     // Every 10 minutes as per Spec F2.2
     if (process.client) {
         setInterval(() => {
+            console.log('[DEBUG_LOG] Scheduled background sync running...')
             syncLoads()
         }, 10 * 60 * 1000)
     }

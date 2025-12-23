@@ -1,0 +1,293 @@
+<template>
+  <div class="page-container">
+    <div class="page-card">
+      <div class="header-section">
+        <div class="brand">
+          <h1>Trucking Hero</h1>
+        </div>
+        <div class="header-right">
+          <button type="button" class="btn-home" @click="goHome">
+            <span>🏠</span>
+            Home
+          </button>
+          <button type="button" class="btn-truck" @click="goBack">
+            <span>🚚</span>
+            Truck
+          </button>
+          <button type="button" class="btn-logout" @click="logout">
+            <span>🚪</span>
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <div class="content-section">
+        <h1>Add fuel expense</h1>
+        <h2 v-if="truck">Select your fuel order for {{ truck.name }}</h2>
+        <h2 v-else>Loading truck...</h2>
+
+        <div class="orders-list">
+          <button 
+            v-for="order in (openOrders || [])" 
+            :key="order.id"
+            class="order-card"
+            @click="selectOrder(order)"
+          >
+            <div class="order-info">
+              <div class="info-row">
+                <span class="label">Truck:</span>
+                <span class="value">{{ order.truckName || truck?.name || 'N/A' }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Supplier order nr:</span>
+                <span class="value">{{ order.supplierOrderNr || 'N/A' }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Refueling location:</span>
+                <span class="value">{{ order.refuelingLocationName || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="order-action">
+              <span>➡️</span>
+            </div>
+          </button>
+          
+          <div v-if="truck && (openOrders || []).length === 0" class="empty-state">
+            No open fuel orders found for this truck.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watchEffect } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { liveQuery } from 'dexie'
+import { useDb, clearDatabase, type OrderRow, type TruckRow } from '~/composables/useDb'
+
+const route = useRoute()
+const router = useRouter()
+const db = useDb()
+
+const truckId = computed(() => route.query.truckId as string)
+
+// Robust reactivity using watchEffect instead of complex RxJS streams
+const truck = ref<TruckRow | undefined>()
+const openOrders = ref<OrderRow[]>([])
+const loading = ref(true)
+
+watchEffect((onCleanup) => {
+  const id = truckId.value
+  console.log('[DEBUG_LOG] truckId updated:', id)
+  
+  if (!id) {
+    truck.value = undefined
+    openOrders.value = []
+    loading.value = false
+    return
+  }
+
+  loading.value = true
+
+  // Subscribe to Truck details
+  const tSub = liveQuery(() => db.trucks.get(id)).subscribe({
+    next: (val) => {
+      console.log('[DEBUG_LOG] Truck data received from IndexedDB:', val?.name)
+      truck.value = val as TruckRow
+      loading.value = false
+    },
+    error: (err) => {
+      console.error('[DEBUG_LOG] Truck liveQuery error:', err)
+      loading.value = false
+    }
+  })
+
+  // Subscribe to Open Orders
+  const oSub = liveQuery(() => 
+    db.orders
+      .where('truckId')
+      .equals(id)
+      .and(order => !order.litersPumped)
+      .toArray()
+  ).subscribe({
+    next: (val) => {
+      console.log('[DEBUG_LOG] Open orders received from IndexedDB. Count:', val?.length)
+      openOrders.value = val as OrderRow[]
+    },
+    error: (err) => {
+      console.error('[DEBUG_LOG] Orders liveQuery error:', err)
+    }
+  })
+
+  onCleanup(() => {
+    console.log('[DEBUG_LOG] Cleaning up subscriptions for truckId:', id)
+    tSub.unsubscribe()
+    oSub.unsubscribe()
+  })
+})
+
+function goHome() {
+  router.push('/')
+}
+
+function goBack() {
+  router.push('/fuel-expense/select-truck')
+}
+
+async function logout() {
+  if (process.client) {
+    try {
+      localStorage.removeItem('hero_token')
+      localStorage.removeItem('hero_token_ts')
+      await clearDatabase()
+    } catch (e) { /* noop */ }
+  }
+  router.push('/login')
+}
+
+function selectOrder(order: OrderRow) {
+  // Navigation to F3.4 will be implemented later
+  console.log('Selected order:', order.id)
+  // For now just navigate to a placeholder or stay here
+}
+</script>
+
+<style scoped>
+.page-container {
+  min-height: 100vh;
+  background-color: #f3f4f6;
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.page-card {
+  background: white;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.header-section {
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.header-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.btn-home, .btn-truck, .btn-logout {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.75rem;
+  color: #374151;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.btn-home span, .btn-truck span, .btn-logout span {
+  font-size: 1.25rem;
+}
+
+.content-section {
+  padding: 1.25rem;
+}
+
+.content-section h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.5rem;
+}
+
+.content-section h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: #6b7280;
+}
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.order-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  background: white;
+  text-align: left;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.order-card:hover {
+  background-color: #f9fafb;
+}
+
+.order-info {
+  flex: 1;
+}
+
+.info-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.25rem;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-row .label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.info-row .value {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #111827;
+}
+
+.order-action {
+  font-size: 1.25rem;
+  color: #d1d5db;
+  margin-left: 1rem;
+}
+
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: #6b7280;
+}
+</style>

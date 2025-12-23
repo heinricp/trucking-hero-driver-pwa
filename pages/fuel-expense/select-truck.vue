@@ -21,58 +21,60 @@
         <h1>Add fuel expense</h1>
         <h2>Select your truck</h2>
       
-      <div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input 
-          v-model="searchQuery" 
-          type="text" 
-          placeholder="Search" 
-          class="search-input"
-        >
-      </div>
-
-      <!-- Assigned Truck Section (F3.2) -->
-      <div v-if="assignedTruck && !searchQuery" class="truck-section">
-        <h3 class="section-label">Your Assigned Truck</h3>
-        <button 
-          class="truck-card assigned" 
-          @click="selectTruck(assignedTruck)"
-        >
-          <div class="truck-name">{{ assignedTruck.name }}</div>
-          <div class="truck-reg">{{ assignedTruck.reg }}</div>
-        </button>
-      </div>
-
-      <!-- All Other Trucks Section (F3.2) -->
-      <div class="truck-section">
-        <h3 v-if="assignedTruck && !searchQuery" class="section-label">All Other Trucks</h3>
-        <div class="truck-list">
-          <button 
-            v-for="truck in filteredTrucks" 
-            :key="truck.id"
-            class="truck-card"
-            @click="selectTruck(truck)"
+        <div class="search-container">
+          <span class="search-icon">🔍</span>
+          <input 
+            v-model="searchQuery" 
+            type="text" 
+            placeholder="Search" 
+            class="search-input"
           >
-            <div class="truck-name">{{ truck.name }}</div>
-            <div class="truck-reg">{{ truck.reg }}</div>
+        </div>
+
+        <!-- Assigned Truck Section (F3.2) -->
+        <div v-if="assignedTruck && !searchQuery" class="truck-section">
+          <h3 class="section-label">Your Assigned Truck</h3>
+          <button 
+            class="truck-card assigned" 
+            @click="selectTruck(assignedTruck)"
+          >
+            <div class="truck-name">{{ assignedTruck.name }}</div>
+            <div class="truck-reg">{{ assignedTruck.reg }}</div>
           </button>
         </div>
-        <div v-if="filteredTrucks.length === 0" class="empty-state">
-          No trucks found.
+
+        <!-- All Other Trucks Section (F3.2) -->
+        <div class="truck-section">
+          <h3 v-if="assignedTruck && !searchQuery" class="section-label">All Other Trucks</h3>
+          <div class="truck-list">
+            <button 
+              v-for="truck in filteredTrucks" 
+              :key="truck.id"
+              class="truck-card"
+              @click="selectTruck(truck)"
+            >
+              <div class="truck-name">{{ truck.name }}</div>
+              <div class="truck-reg">{{ truck.reg }}</div>
+            </button>
+          </div>
+          <div v-if="filteredTrucks.length === 0" class="empty-state">
+            No trucks found.
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { liveQuery } from 'dexie'
 import { useObservable } from '@vueuse/rxjs'
 import { useDb, type TruckRow, type ProfileRow, clearDatabase } from '~/composables/useDb'
 
 const db = useDb()
+const router = useRouter()
 const searchQuery = ref('')
 
 // Reactive data from Dexie
@@ -111,7 +113,7 @@ const filteredTrucks = computed(() => {
 })
 
 function goHome() {
-  navigateTo('/')
+  router.push('/')
 }
 
 async function logout() {
@@ -122,13 +124,14 @@ async function logout() {
       await clearDatabase()
     } catch (e) { /* noop */ }
   }
-  navigateTo('/login')
+  router.push('/login')
 }
 
 function selectTruck(truck: TruckRow) {
-  // Navigation to F3.3 (out of scope for now as per instructions)
-  console.log('Selected truck:', truck.name)
-  // navigateTo(`/fuel-expense/orders?truckId=${truck.id}`)
+  router.push({
+    path: '/fuel-expense/truck-orders',
+    query: { truckId: truck.id }
+  })
 }
 </script>
 
