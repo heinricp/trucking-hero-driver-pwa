@@ -34,6 +34,7 @@ export interface LoadRow {
   truckName: string
   latestNote?: string
   pickupLocation1?: string
+  multipleLoadsDriverUpdate?: string
   updatedAt: number
 }
 

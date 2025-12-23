@@ -34,12 +34,16 @@
             <div class="load-value">{{ currentLoad.truckName }}</div>
           </div>
           <div class="load-info">
-            <div class="load-label">Pickup Location 1</div>
-            <div class="load-value">{{ currentLoad.pickupLocation1 || 'Not specified' }}</div>
-          </div>
-          <div class="load-info">
             <div class="load-label">Latest Driver Note</div>
             <div class="load-value text-sm italic">{{ currentLoad.latestNote || 'No notes' }}</div>
+          </div>
+          <div class="load-info">
+            <div class="load-label">Multiple Loads Driver Update</div>
+            <div class="load-value">{{ currentLoad.multipleLoadsDriverUpdate || 'Not specified' }}</div>
+          </div>
+          <div class="load-info">
+            <div class="load-label">Pickup Location 1</div>
+            <div class="load-value">{{ currentLoad.pickupLocation1 || 'Not specified' }}</div>
           </div>
         </div>
         <div v-else class="muted">No active load assigned.</div>
