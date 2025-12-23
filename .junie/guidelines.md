@@ -65,6 +65,21 @@ These guidelines define the architectural patterns, coding standards, and best p
 
 -  When using the Airtable Web API, you can generally use either column (field) names or column IDs as they are largely interchangeable in requests
 - When using filterByFormula in your API calls, you must use field names (field IDs are not supported within the formula string) 
+- In Airtable formulas, linked record fields evaluate to the display name of the linked record, not its ID
+
+### 4.5. Airtable Formula Syntax & Escaping Guidelines
+
+To ensure `filterByFormula` queries are reliable, follow these syntax rules:
+
+- **Field Escaping:** Always wrap field names in curly braces `{}` if they contain spaces or special characters (e.g., `{Trucking hero client}`).
+- **String Literals:** Use single quotes `'` for string values within formulas (e.g., `{Status} = 'Active'`).
+- **Logical Operators:** Use uppercase `AND()`, `OR()`, and `NOT()` functions rather than `&&` or `||`.
+    - *Example:* `AND({Truck} = 'T101', {Liters pumped} = BLANK())`
+- **Link/Lookup Array Handling:** Airtable returns linked records and lookups as arrays, but formulas treat them as comma-separated strings. 
+    - To check for a specific ID in a linked field, use `SEARCH()` or `FIND()`:
+      `SEARCH('rec123456', {Driver Record ID} & "")` (Appending `& ""` ensures the value is treated as a string).
+- **Empty Checks:** Use `BLANK()` or `{Field} = BLANK()` to check for empty values rather than `null`.
+- **Case Sensitivity:** Field names in formulas are case-sensitive and must match the Airtable schema exactly.
 
 ## 6. Coding Standards & Patterns
 

@@ -1,4 +1,4 @@
-import { useDb, type LoadRow, type ProfileRow, log } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, type TruckRow, log } from '~/composables/useDb'
 
 export function useSync() {
   const db = useDb()
@@ -25,6 +25,22 @@ export function useSync() {
     }
   }
 
+  const syncTrucks = async () => {
+    try {
+      const data = await $fetch<{ trucks: TruckRow[] }>('/api/sync/trucks', {
+        headers: getAuthHeader()
+      })
+      if (data.trucks && Array.isArray(data.trucks)) {
+        await db.trucks.clear()
+        await db.trucks.bulkPut(data.trucks)
+        await log('info', `Synced ${data.trucks.length} trucks`)
+      }
+    } catch (e) {
+      console.error('Failed to sync trucks:', e)
+      await log('error', 'Failed to sync trucks')
+    }
+  }
+
   const syncLoads = async () => {
     if (isSyncing.value) return
     isSyncing.value = true
@@ -33,7 +49,10 @@ export function useSync() {
       // 1. Always sync profile first to ensure we have client context
       await syncProfile()
 
-      // 2. Sync loads
+      // 2. Sync trucks (needed for selection)
+      await syncTrucks()
+
+      // 3. Sync loads
       const data = await $fetch<{ loads: LoadRow[] }>('/api/sync/loads', {
         headers: getAuthHeader()
       })

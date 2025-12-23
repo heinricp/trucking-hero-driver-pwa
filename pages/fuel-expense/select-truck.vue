@@ -1,0 +1,228 @@
+<template>
+  <div class="page-container">
+    <div class="header-nav">
+      <button class="btn-home" @click="goHome">
+        <span class="icon">🏠</span> Home
+      </button>
+      <h1>Add fuel expense</h1>
+    </div>
+
+    <div class="content-section">
+      <h2>Select your truck</h2>
+      
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input 
+          v-model="searchQuery" 
+          type="text" 
+          placeholder="Search" 
+          class="search-input"
+        >
+      </div>
+
+      <!-- Assigned Truck Section (F3.2) -->
+      <div v-if="assignedTruck && !searchQuery" class="truck-section">
+        <h3 class="section-label">Your Assigned Truck</h3>
+        <button 
+          class="truck-card assigned" 
+          @click="selectTruck(assignedTruck)"
+        >
+          <div class="truck-name">{{ assignedTruck.name }}</div>
+          <div class="truck-reg">{{ assignedTruck.reg }}</div>
+        </button>
+      </div>
+
+      <!-- All Other Trucks Section (F3.2) -->
+      <div class="truck-section">
+        <h3 v-if="assignedTruck && !searchQuery" class="section-label">All Other Trucks</h3>
+        <div class="truck-list">
+          <button 
+            v-for="truck in filteredTrucks" 
+            :key="truck.id"
+            class="truck-card"
+            @click="selectTruck(truck)"
+          >
+            <div class="truck-name">{{ truck.name }}</div>
+            <div class="truck-reg">{{ truck.reg }}</div>
+          </button>
+        </div>
+        <div v-if="filteredTrucks.length === 0" class="empty-state">
+          No trucks found.
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { liveQuery } from 'dexie'
+import { useObservable } from '@vueuse/rxjs'
+import { useDb, type TruckRow, type ProfileRow } from '~/composables/useDb'
+
+const db = useDb()
+const searchQuery = ref('')
+
+// Reactive data from Dexie
+const profile = useObservable<ProfileRow>(
+  liveQuery(() => db.profile.get('me')) as any
+)
+
+const allTrucks = useObservable<TruckRow[]>(
+  liveQuery(() => db.trucks.toArray()) as any,
+  { initialValue: [] }
+)
+
+// Computed logic for F3.2
+const assignedTruck = computed(() => {
+  if (!profile.value?.currentTruckId || !allTrucks.value) return null
+  return allTrucks.value.find(t => t.id === profile.value.currentTruckId) || null
+})
+
+const otherTrucks = computed(() => {
+  const assignedId = assignedTruck.value?.id
+  return allTrucks.value.filter(t => t.id !== assignedId)
+})
+
+const filteredTrucks = computed(() => {
+  let list = searchQuery.value ? allTrucks.value : otherTrucks.value
+  
+  if (searchQuery.value) {
+    const q = searchQuery.value.toLowerCase()
+    list = list.filter(t => 
+      t.name.toLowerCase().includes(q) || 
+      t.reg.toLowerCase().includes(q)
+    )
+  }
+  
+  return list
+})
+
+function goHome() {
+  navigateTo('/')
+}
+
+function selectTruck(truck: TruckRow) {
+  // Navigation to F3.3 (out of scope for now as per instructions)
+  console.log('Selected truck:', truck.name)
+  // navigateTo(`/fuel-expense/orders?truckId=${truck.id}`)
+}
+</script>
+
+<style scoped>
+.page-container {
+  min-height: 100vh;
+  background-color: #f9fafb;
+  padding: 1rem;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2rem;
+  gap: 1rem;
+}
+
+.header-nav h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.btn-home {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: white;
+  border: 1px solid #d1d5db;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+}
+
+.content-section h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: #111827;
+}
+
+.search-container {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.75rem 0.75rem 0.75rem 2.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  background: white;
+  font-size: 1rem;
+}
+
+.section-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.truck-section {
+  margin-bottom: 1.5rem;
+}
+
+.truck-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.truck-card {
+  width: 100%;
+  text-align: left;
+  padding: 1rem;
+  background-color: #dbeafe; /* Light blue from mockup */
+  border-radius: 1rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.truck-card:active {
+  background-color: #bfdbfe;
+}
+
+.truck-card.assigned {
+  border: 2px solid #2563eb;
+}
+
+.truck-name {
+  font-weight: 600;
+  color: #1e3a8a;
+  font-size: 1.125rem;
+}
+
+.truck-reg {
+  color: #1e40af;
+  font-size: 1rem;
+}
+
+.empty-state {
+  text-align: center;
+  color: #6b7280;
+  margin-top: 2rem;
+}
+</style>

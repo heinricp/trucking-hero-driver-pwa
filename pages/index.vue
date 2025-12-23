@@ -140,8 +140,7 @@ function logout() {
 }
 
 function addFuelExpense() {
-  // TODO: Implement F3.2 navigation
-  console.log('Navigate to Add Fuel Expense')
+  navigateTo('/fuel-expense/select-truck')
 }
 
 function viewHistory() {
