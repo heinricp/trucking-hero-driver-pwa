@@ -233,8 +233,12 @@ Based on the provided schema, the following tables are relevant for the MVP.
 - Welcome message (e.g., “Welcome John Doe”).
 - Current Load Card:
 - Truck (fldXlVcp7WHaVO5HM)
-- Latest note (fldlikt87CL2Hjp1e)
+- Load Reference
+- Client
+- Multiple Loads Driver Update
+- Latest Driver Note (fldlikt87CL2Hjp1e)
 - Pickup location 1 (fldPjTMrsqZjQv67q)
+- Drop Off Location 1
 
 - Actions: “Add Fuel Expense” (F3.2) and “View Fuel History” (F3.5).
 

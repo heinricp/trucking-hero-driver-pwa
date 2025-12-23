@@ -71,23 +71,6 @@
         </button>
       </div>
 
-      <!-- Fuel Orders Preview (F3.5 / History stub) -->
-      <div class="section">
-        <div class="section-header">
-          <h3>Recent Fuel Orders</h3>
-          <button class="btn-link" @click="viewHistory">View All</button>
-        </div>
-        <div v-if="orders.length === 0" class="muted">No fuel orders yet.</div>
-        <ul v-else class="orders">
-          <li v-for="o in orders.slice(0, 3)" :key="o.id" class="order">
-            <div class="order-main">
-              <div class="order-title">{{ o.station }}</div>
-              <div class="order-sub">{{ o.date }} • {{ o.status }}</div>
-            </div>
-            <div class="order-meta">Truck: {{ o.truckId }}</div>
-          </li>
-        </ul>
-      </div>
     </div>
   </div>
 </template>
@@ -96,7 +79,7 @@
 import { onMounted, ref } from 'vue'
 import { liveQuery } from 'dexie'
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type ProfileRow, type OrderRow, type LoadRow } from '~/composables/useDb'
+import { useDb, type ProfileRow, type LoadRow } from '~/composables/useDb'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 import { useSync } from '~/composables/useSync'
 
@@ -109,11 +92,6 @@ const darkMode = ref(false)
 // Use liveQuery for reactive data from Dexie
 const profile = useObservable<ProfileRow>(
   liveQuery(() => db.profile.get('me')) as any
-)
-
-const orders = useObservable<OrderRow[]>(
-  liveQuery(() => db.orders.orderBy('updatedAt').reverse().toArray()) as any,
-  { initialValue: [] }
 )
 
 const loads = useObservable<LoadRow[]>(
@@ -343,62 +321,6 @@ function viewHistory() {
   font-size: 0.875rem;
 }
 
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-
-.section-header h3 {
-  margin-bottom: 0;
-}
-
-.btn-link {
-  background: none;
-  border: none;
-  color: #2563eb;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.orders {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.order {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.order:last-child {
-  border-bottom: none;
-}
-
-.order-title {
-  font-weight: 600;
-  color: #111827;
-}
-
-.order-sub {
-  font-size: 0.75rem;
-  color: #6b7280;
-}
-
-.order-meta {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #374151;
-  background: #f3f4f6;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-}
 
 .muted {
   font-size: 0.875rem;
@@ -410,8 +332,7 @@ function viewHistory() {
 /* Dark mode */
 .dark .home-container { background: #111827; }
 .dark .home-card { background: #1f2937; border: 1px solid #374151; }
-.dark .brand h1, .dark .welcome h2, .dark .load-value, .dark .order-title { color: #f9fafb; }
+.dark .brand h1, .dark .welcome h2, .dark .load-value { color: #f9fafb; }
 .dark .load-card { background: #111827; border-color: #374151; }
 .dark .action-btn.outline { background: #1f2937; border-color: #374151; color: #f9fafb; }
-.dark .order-meta { background: #374151; color: #f9fafb; }
 </style>
