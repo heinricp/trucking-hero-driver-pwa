@@ -45,9 +45,15 @@
             <div class="load-label">Latest Driver Update</div>
             <div class="load-value text-sm italic">{{ currentLoad.latestNote || 'No notes' }}</div>
           </div>
-          <div class="load-info">
-            <div class="load-label">Pickup Location 1</div>
-            <div class="load-value">{{ currentLoad.pickupLocation1 || 'Not specified' }}</div>
+          <div class="load-info grid grid-cols-2 gap-4">
+            <div>
+              <div class="load-label">Pickup Location 1</div>
+              <div class="load-value">{{ currentLoad.pickupLocation1 || 'Not specified' }}</div>
+            </div>
+            <div>
+              <div class="load-label">Drop off location 1</div>
+              <div class="load-value">{{ currentLoad.dropOffLocation1 || 'Not specified' }}</div>
+            </div>
           </div>
         </div>
         <div v-else class="muted">No active load assigned.</div>

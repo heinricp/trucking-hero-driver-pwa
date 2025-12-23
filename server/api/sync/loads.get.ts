@@ -46,6 +46,7 @@ export default defineEventHandler(async (event) => {
                 clientName: r.fields['Clients'] || '',
                 latestNote: r.fields['Latest note from driver'],
                 pickupLocation1: r.fields['Pickup location 1'] || '',
+                dropOffLocation1: r.fields['Drop off location 1'] || '',
                 multipleLoadsDriverUpdate: r.fields['Multiple loads driver update'] || '',
                 updatedAt: Date.now()
             }))

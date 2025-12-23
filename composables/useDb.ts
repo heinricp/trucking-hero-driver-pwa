@@ -35,6 +35,7 @@ export interface LoadRow {
   latestNote?: string
   clientName?: string
   pickupLocation1?: string
+  dropOffLocation1?: string
   multipleLoadsDriverUpdate?: string
   updatedAt: number
 }
