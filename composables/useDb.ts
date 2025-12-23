@@ -33,6 +33,7 @@ export interface LoadRow {
   truckId: string
   truckName: string
   latestNote?: string
+  clientName?: string
   pickupLocation1?: string
   multipleLoadsDriverUpdate?: string
   updatedAt: number

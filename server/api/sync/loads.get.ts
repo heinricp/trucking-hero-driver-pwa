@@ -43,6 +43,7 @@ export default defineEventHandler(async (event) => {
                 referenceNumber: parseInt(r.fields['Our reference number']) || 0,
                 truckId: r.fields['Truck'] || '', 
                 truckName: r.fields['Truck'] || 'Unknown Truck', 
+                clientName: r.fields['Clients'] || '',
                 latestNote: r.fields['Latest note from driver'],
                 pickupLocation1: r.fields['Pickup location 1'] || '',
                 multipleLoadsDriverUpdate: r.fields['Multiple loads driver update'] || '',

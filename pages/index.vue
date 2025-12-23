@@ -26,20 +26,24 @@
         <h3>Current Load</h3>
         <div v-if="currentLoad" class="load-card">
           <div class="load-info">
-            <div class="load-label">Load Reference</div>
-            <div class="load-value">{{ currentLoad.referenceNumber }}</div>
-          </div>
-          <div class="load-info">
             <div class="load-label">Truck</div>
             <div class="load-value">{{ currentLoad.truckName }}</div>
           </div>
           <div class="load-info">
-            <div class="load-label">Latest Driver Note</div>
-            <div class="load-value text-sm italic">{{ currentLoad.latestNote || 'No notes' }}</div>
+            <div class="load-label">Load Reference</div>
+            <div class="load-value">{{ currentLoad.referenceNumber }}</div>
+          </div>
+          <div class="load-info">
+            <div class="load-label">Client</div>
+            <div class="load-value">{{ currentLoad.clientName || 'Not specified' }}</div>
           </div>
           <div class="load-info">
             <div class="load-label">Multiple Loads Driver Update</div>
             <div class="load-value">{{ currentLoad.multipleLoadsDriverUpdate || 'Not specified' }}</div>
+          </div>
+          <div class="load-info">
+            <div class="load-label">Latest Driver Update</div>
+            <div class="load-value text-sm italic">{{ currentLoad.latestNote || 'No notes' }}</div>
           </div>
           <div class="load-info">
             <div class="load-label">Pickup Location 1</div>
