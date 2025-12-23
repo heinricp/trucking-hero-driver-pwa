@@ -82,7 +82,7 @@
 import { onMounted, ref } from 'vue'
 import { liveQuery } from 'dexie'
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type ProfileRow, type LoadRow } from '~/composables/useDb'
+import { useDb, type ProfileRow, type LoadRow, clearDatabase } from '~/composables/useDb'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 import { useSync } from '~/composables/useSync'
 
@@ -132,11 +132,12 @@ onMounted(async () => {
   }
 })
 
-function logout() {
+async function logout() {
   if (process.client) {
     try {
       localStorage.removeItem('hero_token')
       localStorage.removeItem('hero_token_ts')
+      await clearDatabase()
     } catch (e) { /* noop */ }
   }
   navigateTo('/login')

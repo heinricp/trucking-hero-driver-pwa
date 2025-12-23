@@ -117,6 +117,18 @@ export async function getLoads(): Promise<LoadRow[]> {
   return db.loads.toArray()
 }
 
+export async function clearDatabase() {
+  const db = useDb()
+  await Promise.all([
+    db.profile.clear(),
+    db.orders.clear(),
+    db.loads.clear(),
+    db.trucks.clear(),
+    db.syncQueue.clear(),
+    db.logs.clear()
+  ])
+}
+
 export async function log(level: LogRow['level'], message: string) {
   const db = useDb()
   await db.logs.add({ level, message, ts: Date.now() })

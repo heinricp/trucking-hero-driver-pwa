@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { upsertProfile } from '~/composables/useDb'
+import { upsertProfile, clearDatabase } from '~/composables/useDb'
 
 const route = useRoute()
 const loading = ref(true)
@@ -46,6 +46,9 @@ onMounted(async () => {
       localStorage.setItem('hero_token', data.token)
       localStorage.setItem('hero_token_ts', String(Date.now()))
     }
+
+    // Clear any previous user's data
+    await clearDatabase()
 
     // Store minimal profile in Dexie for offline access
     await upsertProfile({ id: 'me', name: data.user.name, email: data.user.email })

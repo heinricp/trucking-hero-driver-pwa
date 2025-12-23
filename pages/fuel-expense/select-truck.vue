@@ -70,7 +70,7 @@
 import { ref, computed } from 'vue'
 import { liveQuery } from 'dexie'
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type TruckRow, type ProfileRow } from '~/composables/useDb'
+import { useDb, type TruckRow, type ProfileRow, clearDatabase } from '~/composables/useDb'
 
 const db = useDb()
 const searchQuery = ref('')
@@ -114,11 +114,12 @@ function goHome() {
   navigateTo('/')
 }
 
-function logout() {
+async function logout() {
   if (process.client) {
     try {
       localStorage.removeItem('hero_token')
       localStorage.removeItem('hero_token_ts')
+      await clearDatabase()
     } catch (e) { /* noop */ }
   }
   navigateTo('/login')
