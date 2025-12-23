@@ -1,14 +1,25 @@
 <template>
   <div class="page-container">
-    <div class="header-nav">
-      <button class="btn-home" @click="goHome">
-        <span class="icon">🏠</span> Home
-      </button>
-      <h1>Add fuel expense</h1>
-    </div>
+    <div class="page-card">
+      <div class="header-section">
+        <div class="brand">
+          <h1>Trucking Hero</h1>
+        </div>
+        <div class="header-right">
+          <button type="button" class="btn-home" @click="goHome">
+            <span>🏠</span>
+            Home
+          </button>
+          <button type="button" class="btn-logout" @click="logout">
+            <span>🚪</span>
+            Logout
+          </button>
+        </div>
+      </div>
 
-    <div class="content-section">
-      <h2>Select your truck</h2>
+      <div class="content-section">
+        <h1>Add fuel expense</h1>
+        <h2>Select your truck</h2>
       
       <div class="search-container">
         <span class="search-icon">🔍</span>
@@ -52,6 +63,7 @@
       </div>
     </div>
   </div>
+</div>
 </template>
 
 <script setup lang="ts">
@@ -102,6 +114,16 @@ function goHome() {
   navigateTo('/')
 }
 
+function logout() {
+  if (process.client) {
+    try {
+      localStorage.removeItem('hero_token')
+      localStorage.removeItem('hero_token_ts')
+    } catch (e) { /* noop */ }
+  }
+  navigateTo('/login')
+}
+
 function selectTruck(truck: TruckRow) {
   // Navigation to F3.3 (out of scope for now as per instructions)
   console.log('Selected truck:', truck.name)
@@ -112,41 +134,71 @@ function selectTruck(truck: TruckRow) {
 <style scoped>
 .page-container {
   min-height: 100vh;
-  background-color: #f9fafb;
+  background-color: #f3f4f6;
   padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
-.header-nav {
+.page-card {
+  background: white;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.header-section {
+  padding: 1.25rem;
   display: flex;
   align-items: center;
-  margin-bottom: 2rem;
-  gap: 1rem;
+  justify-content: space-between;
 }
 
-.header-nav h1 {
-  font-size: 1.5rem;
+.brand h1 {
+  margin: 0;
+  font-size: 1.25rem;
   font-weight: 700;
   color: #111827;
 }
 
-.btn-home {
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-home, .btn-logout {
+  background: none;
+  border: 1px solid #e5e7eb;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: #374151;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  background: white;
-  border: 1px solid #d1d5db;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  font-weight: 500;
-  color: #374151;
-  cursor: pointer;
+}
+
+.content-section {
+  padding: 1.25rem;
+}
+
+.content-section h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.5rem;
 }
 
 .content-section h2 {
   font-size: 1.25rem;
   font-weight: 600;
-  margin-bottom: 1rem;
-  color: #111827;
+  margin-bottom: 1.5rem;
+  color: #6b7280;
 }
 
 .search-container {

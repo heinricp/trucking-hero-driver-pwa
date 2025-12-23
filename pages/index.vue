@@ -12,7 +12,10 @@
             <span v-else>🔄</span>
             Sync
           </button>
-          <button type="button" class="btn-logout" @click="logout">Logout</button>
+          <button type="button" class="btn-logout" @click="logout">
+            <span>🚪</span>
+            Logout
+          </button>
         </div>
       </div>
 
@@ -219,6 +222,9 @@ function viewHistory() {
   font-size: 0.75rem;
   color: #374151;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .welcome {
