@@ -18,8 +18,8 @@
       </div>
 
       <div class="content-section">
-        <h1>Add fuel expense</h1>
-        <h2>Select your truck</h2>
+        <h1>Add Fuel Expense</h1>
+        <h2>Step 1: Select your truck</h2>
       
         <div class="search-container">
           <span class="search-icon">🔍</span>

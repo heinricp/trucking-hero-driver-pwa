@@ -24,6 +24,7 @@
 import { upsertProfile, clearDatabase } from '~/composables/useDb'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 import { useSync } from '~/composables/useSync'
+import { useAppStore } from '~/stores/app'
 
 const route = useRoute()
 const loading = ref(true)
@@ -52,14 +53,19 @@ onMounted(async () => {
 
     // Clear any previous user's data
     await clearDatabase()
+    
+    // Reset app store state for new session
+    const appStore = useAppStore()
+    appStore.setBackgroundSyncStarted(false)
+    appStore.setIsSyncing(false)
 
     // Store minimal profile in Dexie for offline access
-    await upsertProfile({ id: 'me', name: data.user.name, email: data.user.email })
+    await upsertProfile({ id: 'me', name: data.user.name, email: data.user.email, truckingHeroClientId: '' })
 
     // Bootstrap and Start background sync immediately after verification
     console.log('[DEBUG_LOG] Initializing app from verify.vue')
     await bootstrapAfterLogin()
-    startBackgroundSync()
+    await startBackgroundSync()
 
     // Redirect to home immediately
     await navigateTo('/')

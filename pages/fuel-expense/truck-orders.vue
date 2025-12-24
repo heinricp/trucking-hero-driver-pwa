@@ -22,8 +22,8 @@
       </div>
 
       <div class="content-section">
-        <h1>Add fuel expense</h1>
-        <h2 v-if="truck">Select your fuel order for {{ truck.name }}</h2>
+        <h1>Add Fuel Expense</h1>
+        <h2 v-if="truck">Step 2: Select your fuel order for {{ truck.name }}</h2>
         <h2 v-else>Loading truck...</h2>
 
         <div class="orders-list">

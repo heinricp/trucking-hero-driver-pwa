@@ -84,6 +84,7 @@ import { liveQuery } from 'dexie'
 import { useObservable } from '@vueuse/rxjs'
 import { useDb, type ProfileRow, type LoadRow, clearDatabase } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
+import { useAppStore } from '~/stores/app'
 
 const db = useDb()
 const { startBackgroundSync, isSyncing, syncLoads } = useSync()
@@ -130,6 +131,9 @@ async function logout() {
     try {
       localStorage.removeItem('hero_token')
       localStorage.removeItem('hero_token_ts')
+      const appStore = useAppStore()
+      appStore.setBackgroundSyncStarted(false)
+      appStore.setIsSyncing(false)
       await clearDatabase()
     } catch (e) { /* noop */ }
   }

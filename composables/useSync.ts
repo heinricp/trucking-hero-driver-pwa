@@ -89,24 +89,33 @@ export function useSync() {
     }
   }
 
-  const syncLoads = async () => {
-    if (appStore.isSyncing) return
+  const syncLoads = async (force = false) => {
+    if (appStore.isSyncing && !force) {
+      console.log('[DEBUG_LOG] syncLoads already in progress, skipping.')
+      return
+    }
     appStore.setIsSyncing(true)
     
     try {
+      console.log('[DEBUG_LOG] syncLoads started')
       // 1. Always sync profile first to ensure we have client context
       await syncProfile()
+      console.log('[DEBUG_LOG] Profile synced')
 
       // 2. Sync trucks (needed for selection)
       await syncTrucks()
+      console.log('[DEBUG_LOG] Trucks synced')
 
       // 3. Sync orders
       await syncOrders()
+      console.log('[DEBUG_LOG] Orders synced')
 
       // 4. Sync refueling locations
       await syncRefuelingLocations()
+      console.log('[DEBUG_LOG] Refueling locations synced')
 
       // 5. Sync loads
+      console.log('[DEBUG_LOG] Fetching loads...')
       const data = await $fetch<{ loads: LoadRow[] }>('/api/sync/loads', {
         headers: getAuthHeader()
       })
@@ -125,19 +134,26 @@ export function useSync() {
         }
         
         await log('info', `Synced ${data.loads.length} loads`)
+        console.log(`[DEBUG_LOG] Synced ${data.loads.length} loads`)
       }
     } catch (e) {
       console.error('Failed to sync loads:', e)
       await log('error', 'Failed to sync loads')
     } finally {
       appStore.setIsSyncing(false)
+      console.log('[DEBUG_LOG] syncLoads finished')
     }
   }
 
   // Initial sync and background interval
-  const startBackgroundSync = () => {
+  const startBackgroundSync = async () => {
     if (appStore.backgroundSyncStarted) {
       console.log('[DEBUG_LOG] Background sync already started, skipping initial call.')
+      // Ensure syncLoads is not stuck if we think it started but it's not syncing
+      if (!appStore.isSyncing) {
+        console.log('[DEBUG_LOG] Sync not running, triggering opportunistic sync.')
+        syncLoads()
+      }
       return
     }
 
@@ -145,7 +161,9 @@ export function useSync() {
     appStore.setBackgroundSyncStarted(true)
 
     // Initial sync
-    syncLoads()
+    console.log('[DEBUG_LOG] Triggering initial syncLoads')
+    await syncLoads()
+    console.log('[DEBUG_LOG] Initial syncLoads completed')
     
     // Every 10 minutes as per Spec F2.2
     if (process.client) {

@@ -31,7 +31,7 @@ onMounted(async () => {
     if (localStorage.getItem('hero_token')) {
       console.log('[DEBUG_LOG] Initializing app from app.vue')
       await bootstrapAfterLogin()
-      startBackgroundSync()
+      await startBackgroundSync()
     }
   }
 })
