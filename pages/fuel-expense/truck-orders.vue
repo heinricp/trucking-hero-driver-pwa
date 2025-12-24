@@ -48,7 +48,23 @@
               </div>
             </div>
             <div class="order-action">
-              <span>➡️</span>
+              <button 
+                v-if="order.supplierOrderDocUrl" 
+                type="button" 
+                class="icon-btn action-icon" 
+                title="View Document"
+                @click.stop="openUrl(order.supplierOrderDocUrl)"
+              >
+                📄
+              </button>
+              <button 
+                type="button" 
+                class="icon-btn action-icon" 
+                title="View on Map"
+                @click.stop="openMap(order)"
+              >
+                📍
+              </button>
             </div>
           </button>
           
@@ -77,7 +93,7 @@ const truckId = computed(() => route.query.truckId as string)
 const truck = ref<TruckRow | undefined>()
 const openOrders = ref<OrderRow[]>([])
 const loading = ref(true)
-const refuelingLocationsMap = ref<Record<string, string>>({})
+const refuelingLocationsMap = ref<Record<string, { name: string, gisLink?: string }>>({})
 
 watchEffect((onCleanup) => {
   const id = truckId.value
@@ -125,9 +141,9 @@ watchEffect((onCleanup) => {
   // Subscribe to Refueling Locations for name resolution
   const rlSub = liveQuery(() => db.refuelingLocations.toArray()).subscribe({
     next: (locations) => {
-      const map: Record<string, string> = {}
+      const map: Record<string, { name: string, gisLink?: string }> = {}
       locations.forEach(loc => {
-        map[loc.id] = loc.shortName
+        map[loc.id] = { name: loc.shortName, gisLink: loc.gisLink }
       })
       refuelingLocationsMap.value = map
     },
@@ -147,7 +163,28 @@ watchEffect((onCleanup) => {
 function getRefuelingLocationName(location: string | string[] | undefined) {
   if (!location) return 'N/A'
   const id = Array.isArray(location) ? location[0] : location
-  return refuelingLocationsMap.value[id] || id || 'N/A'
+  return refuelingLocationsMap.value[id]?.name || id || 'N/A'
+}
+
+function getGisLink(location: string | string[] | undefined) {
+  if (!location) return 'https://www.google.co.za/maps'
+  const id = Array.isArray(location) ? location[0] : location
+  return refuelingLocationsMap.value[id]?.gisLink || 'https://www.google.co.za/maps'
+}
+
+function openUrl(url: string | undefined) {
+  if (!url) return
+  // Ensure the URL is absolute for external links
+  let targetUrl = url.trim()
+  if (targetUrl && !/^https?:\/\//i.test(targetUrl)) {
+    targetUrl = `https://${targetUrl}`
+  }
+  window.open(targetUrl, '_blank')
+}
+
+function openMap(order: OrderRow) {
+  const url = getGisLink(order.refuelingLocationName)
+  openUrl(url)
 }
 
 function goHome() {
@@ -301,10 +338,46 @@ function selectOrder(order: OrderRow) {
   color: #111827;
 }
 
-.order-action {
+.icon-btn {
+  background: none;
+  border: none;
+  padding: 0.25rem;
   font-size: 1.25rem;
-  color: #d1d5db;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: all 0.2s;
+  color: inherit;
+}
+
+.order-action {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
   margin-left: 1rem;
+  min-width: 3rem;
+}
+
+.action-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.action-icon:hover {
+  background-color: #f9fafb;
+  border-color: #d1d5db;
+  transform: translateY(-1px);
+}
+
+.action-icon:active {
+  transform: translateY(0);
 }
 
 .empty-state {
