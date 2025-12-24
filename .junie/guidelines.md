@@ -52,6 +52,7 @@ These guidelines define the architectural patterns, coding standards, and best p
 
 ### 4.2. Sync Logic
 
+- The first (initial) sync for all offline tables should happen after the user has been verified and authenticated. 
 - Implement a **Sync Queue** in Dexie (table: `sync_queue`).
 - Retry Logic: Failed requests should be retried up to 5 times.
 - **Zombie Records:** If a remote record is deleted (404), mark the record status as 'Orphaned'.
@@ -61,55 +62,26 @@ These guidelines define the architectural patterns, coding standards, and best p
 - **UI:** Use toast notifications for non-blocking errors.
 - **Logging:** Log sync failures to a local log table in Dexie for debugging.
 
-### 4.4. Airtable use of filterByFormula in API calls
+### 4.4. Airtable API & filterByFormula Syntax
 
--  When using the Airtable Web API, you can generally use either column (field) names or column IDs as they are largely interchangeable in requests
-- When using filterByFormula in your API calls, you must use field names (field IDs are not supported within the formula string) 
-- In Airtable formulas, linked record fields evaluate to the display name of the linked record, not its ID
+When interacting with Airtable via the BFF, follow these rules to ensure query reliability:
 
-### 4.5. Airtable Formula Syntax & Escaping Guidelines
-
-To ensure `filterByFormula` queries are reliable, follow these syntax rules:
-
-- **Field Escaping:** Always wrap field names in curly braces `{}` if they contain spaces or special characters (e.g., `{Trucking hero client}`).
-- **String Literals:** Use single quotes `'` for string values within formulas (e.g., `{Status} = 'Active'`).
-- **Logical Operators:** Use uppercase `AND()`, `OR()`, and `NOT()` functions rather than `&&` or `||`.
+1.  **Field Referencing:** While Field IDs are preferred for general API requests, **`filterByFormula` ONLY supports Field Names**.
+2.  **Escaping & Case Sensitivity:** Always wrap field names in curly braces `{}` (e.g., `{Trucking hero client}`). Names are case-sensitive and must match the Airtable schema exactly.
+3.  **String Literals:** Use single quotes `'` for values (e.g., `{Status} = 'Active'`).
+4.  **Logical Operators:** Use uppercase functions `AND()`, `OR()`, and `NOT()`.
     - *Example:* `AND({Truck} = 'T101', {Liters pumped} = BLANK())`
-- **Link/Lookup Array Handling:** Airtable returns linked records and lookups as arrays, but formulas treat them as comma-separated strings. 
-    - To check for a specific ID in a linked field, use `SEARCH()` or `FIND()`:
-      `SEARCH('rec123456', {Driver Record ID} & "")` (Appending `& ""` ensures the value is treated as a string).
-- **Empty Checks:** Use `BLANK()` or `{Field} = BLANK()` to check for empty values rather than `null`.
-- **Case Sensitivity:** Field names in formulas are case-sensitive and must match the Airtable schema exactly.
+5.  **Empty Checks:** Use `BLANK()` to check for empty values instead of `null`.
 
-## 6. Coding Standards & Patterns
+### 4.5. Linked Record Filtering Strategy (CRITICAL)
 
-### 6.1. Tailwind CSS
+Airtable formulas treat linked record fields as a comma-separated string of **Display Names** (the primary field of the linked record), not technical Record IDs.
 
-- Use standard utility classes.
-- Avoid `@apply` in CSS files unless creating a highly reusable atomic component.
-- **Responsive Design:** Use `md:` and `lg:` prefixes to ensure layouts work on both tablets and mobile phones.
+1.  **The Fetch-Before-Filter Pattern:** If you only have a Record ID (e.g., `recABC123`), you must:
+    - First, fetch the record for that ID to retrieve its **Display Name**.
+    - Then, use that Name in your `filterByFormula` (e.g., `{Client} = 'Trucking Hero'`).
+2.  **Searching for IDs (The Exception):** If you must search by ID without a pre-fetch, you can use `SEARCH('rec123', {Field} & "")`. Note that this is less performant and only works if the ID is actually present in the formula's string representation of the field. **Prefer the Fetch-Before-Filter pattern for reliability.**
+3.  **Data Integrity (Dexie):** Always store and reference technical Record IDs in IndexedDB and the Sync Queue. Display names are for "on-the-fly" filtering only.
+4.  **Avoid `cellFormat: 'string'`:** When fetching data for the local database, ensure `cellFormat` is NOT set to `'string'`. This ensures you receive actual Record IDs for linked fields rather than just their display strings.
 
-### 6.2. Data Management (Pinia vs. Dexie)
-
-- **Use Pinia for:** Transient UI state (e.g., `isSidebarOpen`, `currentSyncStatus`, `userSession`).
-- **Use Dexie for:** Domain data (e.g., `Expenses`, `Trucks`, `Orders`).
-
-## 7. Directory Structure Preference
-
-```
-root/
-├─ app.vue
-├─ nuxt.config.ts
-├─ tsconfig.json
-├─ assets/
-├─ components/                 # Reusable UI components
-├─ composables/                # Business logic (useSync, useAuth)
-├─ pages/                      # File-based routing
-├─ server/
-│  └─ api/                     # API Routes (BFF)
-│  ├─ utils/                   # Server-side helpers (Airtable client)
-├─ utils/                      # Client-side helpers
-├─ public/                     # Static assets
-└─ docs/                       # Project documentation
-   └─ architecture/            # Project architecture documentation
-```
+## 5. Coding Standards & Patterns

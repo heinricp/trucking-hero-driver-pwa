@@ -21,10 +21,12 @@ graph TD
         API[Server API Routes]
         Auth[Auth Middleware]
         AirtableClient[Airtable Proxy]
+        ContentAPI[Airtable Content API Proxy]
     end
 
     subgraph "External"
         Airtable[(Airtable Base)]
+        AirtableStorage[(Airtable Attachment Storage)]
     end
 
     UI <--> Pinia
@@ -33,7 +35,9 @@ graph TD
     Sync <--> API
     API <--> Auth
     Auth <--> AirtableClient
+    Auth <--> ContentAPI
     AirtableClient <--> Airtable
+    ContentAPI <--> AirtableStorage
 ```
 
 ### 2.2 Core Architectural Principles
@@ -45,8 +49,12 @@ graph TD
 
 #### 2.2.2 Backend-for-Frontend (BFF)
 *   **Security:** Airtable API keys never leave the server.
-*   **Abstraction:** The client interacts with a clean API, while the server handles Airtable-specific logic, pagination, and file uploads to the Content API.
+*   **Abstraction:** The client interacts with a clean API, while the server handles Airtable-specific logic, pagination, and file uploads.
 *   **Filtering:** The BFF ensures that users only ever see data belonging to their respective "Trucking Hero Client" ID.
+
+#### 2.2.3 Image Handling & Compression
+*   **Client-side Compression:** Images (Odometer, Pump, Slip photos) are compressed client-side (max 1024px) before being stored in IndexedDB or uploaded.
+*   **Secure Upload:** The PWA uploads images to the Nuxt BFF, which acts as a secure proxy to relay binary data to the Airtable Content API, protecting sensitive keys.
 
 ### 2.3 Data Flow & Synchronization
 
@@ -61,31 +69,49 @@ graph TD
 
 #### 2.3.2 Read Flow
 1. The app performs an initial sync on launch to populate Dexie.
-2. UI components use `liveQuery` from Dexie to reactively update when local data changes (either from user action or background sync).
+2. UI components use `liveQuery` from Dexie to reactively update when local data changes.
+3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates.
+
+#### 2.3.3 Error & Conflict Handling
+*   **Retry Logic:** Failed sync requests are retried up to 5 times.
+*   **Zombie Records:** If a remote record is deleted (404), the local record is marked as 'Orphaned'.
+*   **Logging:** Sync failures and system events are logged to a local `logs` table in Dexie.
 
 ### 2.4 Authentication Flow (Magic Link)
-1. **Request:** User enters email -> BFF validates -> Airtable generates token.
+1. **Request:** User enters email -> BFF validates user existence -> BFF generates token/expiry -> Airtable stores token.
 2. **Delivery:** Airtable Automation sends email with link: `https://domain/auth/verify?token=XYZ`.
-3. **Verification:** User clicks link -> PWA sends token to BFF -> BFF validates and returns a long-lived JWT.
-4. **Session:** The JWT is stored locally to allow offline access.
+3. **Verification:** User clicks link -> PWA sends token to BFF -> BFF validates (token matches & not expired) -> BFF returns long-lived JWT.
+4. **Session:** The JWT is stored locally to allow offline access. If the token expires while offline, the user can continue working.
 
 ## 3. Technology Stack
 
 | Layer | Technology |
 | :--- | :--- |
-| **Framework** | Nuxt 4 (Vue 3) |
+| **Framework** | Nuxt `^4.2.2` (Vue `^3.5.25`) |
 | **Styling** | Tailwind CSS |
 | **State Management** | Pinia |
-| **Local Storage** | Dexie.js (IndexedDB) |
-| **PWA Support** | @vite-pwa/nuxt |
+| **Local Storage** | Dexie `^4.2.1` (IndexedDB) |
+| **PWA Support** | @vite-pwa/nuxt `^1.1.0` |
+| **Utilities** | @vueuse/nuxt `^14.1.0` |
 | **Runtime** | Node.js / Docker |
-| **Database** | Airtable |
+| **Database** | Airtable (Web API & Content API) |
 
 ## 4. Directory Structure
-*   `assets/`: Global styles and static assets.
-*   `components/`: Reusable Vue components.
-*   `composables/`: Shared logic (e.g., `useSync`, `useAuth`, `useDexie`).
-*   `pages/`: Application routes and views.
-*   `server/`: BFF logic (API routes and server utilities).
-*   `utils/`: Client-side helper functions.
-*   `docs/`: Project documentation (Architecture, Specifications).
+```
+root/
+├─ app.vue
+├─ nuxt.config.ts
+├─ tsconfig.json
+├─ assets/                     # Global styles and static assets
+├─ components/                 # Reusable UI components
+├─ composables/                # Business logic (useSync, useAuth, useDb)
+├─ pages/                      # File-based routing (Application views)
+├─ server/
+│  ├─ api/                     # BFF API Routes
+│  └─ utils/                   # Server-side helpers (Airtable client)
+├─ stores/                     # Pinia state stores
+├─ utils/                      # Client-side helpers
+├─ public/                     # Static assets (icons, manifest)
+└─ docs/                       # Project documentation
+   └─ architecture/            # Project architecture documentation
+```

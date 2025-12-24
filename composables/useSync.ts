@@ -1,4 +1,4 @@
-import { useDb, type LoadRow, type ProfileRow, type TruckRow, log } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, log } from '~/composables/useDb'
 import { useAppStore } from '~/stores/app'
 
 export function useSync() {
@@ -68,6 +68,27 @@ export function useSync() {
     }
   }
 
+  const syncRefuelingLocations = async () => {
+    try {
+      const data = await $fetch<{ refuelingLocations: RefuelingLocationRow[], truckingHeroClients: TruckingHeroClientRow[] }>('/api/sync/refueling-locations', {
+        headers: getAuthHeader()
+      })
+      if (data.refuelingLocations && Array.isArray(data.refuelingLocations)) {
+        await db.refuelingLocations.clear()
+        await db.refuelingLocations.bulkPut(data.refuelingLocations)
+        await log('info', `Synced ${data.refuelingLocations.length} refueling locations`)
+      }
+      if (data.truckingHeroClients && Array.isArray(data.truckingHeroClients)) {
+        await db.truckingHeroClients.clear()
+        await db.truckingHeroClients.bulkPut(data.truckingHeroClients)
+        await log('info', `Synced ${data.truckingHeroClients.length} trucking hero clients`)
+      }
+    } catch (e) {
+      console.error('Failed to sync refueling locations:', e)
+      await log('error', 'Failed to sync refueling locations')
+    }
+  }
+
   const syncLoads = async () => {
     if (appStore.isSyncing) return
     appStore.setIsSyncing(true)
@@ -82,7 +103,10 @@ export function useSync() {
       // 3. Sync orders
       await syncOrders()
 
-      // 4. Sync loads
+      // 4. Sync refueling locations
+      await syncRefuelingLocations()
+
+      // 5. Sync loads
       const data = await $fetch<{ loads: LoadRow[] }>('/api/sync/loads', {
         headers: getAuthHeader()
       })

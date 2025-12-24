@@ -44,7 +44,7 @@
               </div>
               <div class="info-row">
                 <span class="label">Refueling location:</span>
-                <span class="value">{{ order.refuelingLocationName || 'N/A' }}</span>
+                <span class="value">{{ getRefuelingLocationName(order.refuelingLocationName) }}</span>
               </div>
             </div>
             <div class="order-action">
@@ -77,6 +77,7 @@ const truckId = computed(() => route.query.truckId as string)
 const truck = ref<TruckRow | undefined>()
 const openOrders = ref<OrderRow[]>([])
 const loading = ref(true)
+const refuelingLocationsMap = ref<Record<string, string>>({})
 
 watchEffect((onCleanup) => {
   const id = truckId.value
@@ -121,12 +122,33 @@ watchEffect((onCleanup) => {
     }
   })
 
+  // Subscribe to Refueling Locations for name resolution
+  const rlSub = liveQuery(() => db.refuelingLocations.toArray()).subscribe({
+    next: (locations) => {
+      const map: Record<string, string> = {}
+      locations.forEach(loc => {
+        map[loc.id] = loc.shortName
+      })
+      refuelingLocationsMap.value = map
+    },
+    error: (err) => {
+      console.error('[DEBUG_LOG] RefuelingLocations liveQuery error:', err)
+    }
+  })
+
   onCleanup(() => {
     console.log('[DEBUG_LOG] Cleaning up subscriptions for truckId:', id)
     tSub.unsubscribe()
     oSub.unsubscribe()
+    rlSub.unsubscribe()
   })
 })
+
+function getRefuelingLocationName(location: string | string[] | undefined) {
+  if (!location) return 'N/A'
+  const id = Array.isArray(location) ? location[0] : location
+  return refuelingLocationsMap.value[id] || id || 'N/A'
+}
 
 function goHome() {
   router.push('/')

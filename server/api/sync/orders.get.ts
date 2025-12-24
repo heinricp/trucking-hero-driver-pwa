@@ -5,10 +5,7 @@ export default defineEventHandler(async (event) => {
     try {
         // 1. Get User's Client ID
         const userResponse: any = await fetchTable('Users', {
-            filterByFormula: `RECORD_ID() = '${userId}'`,
-            cellFormat: 'string',
-            timeZone: 'Africa/Johannesburg',
-            userLocale: 'en-US'
+            filterByFormula: `RECORD_ID() = '${userId}'`
         })
         
         if (!userResponse.records || userResponse.records.length === 0) {
@@ -22,21 +19,27 @@ export default defineEventHandler(async (event) => {
             return { orders: [] }
         }
 
-        // 2. Fetch Open Fuel Orders from "All driver expenses"
-        // - Same client as user
-        // - Fuel expense = Fuel
-        // - Liters pumped is EMPTY
+        // 2. Fetch the Client details (to get Name for filtering)
+        const clientResponse: any = await fetchTable('Trucking hero clients', {
+            filterByFormula: `RECORD_ID() = '${userClientId}'`
+        })
+
+        if (!clientResponse.records || clientResponse.records.length === 0) {
+            return { orders: [] }
+        }
+
+        const clientName = clientResponse.records[0].fields['Client']
+
+        // 3. Fetch Open Fuel Orders from "All driver expenses"
+        // Formula must use Name because linked fields evaluate to names in formulas
         const filterFormula = `AND(` +
-            `SEARCH('${userClientId}', {Trucking hero clients} & ""), ` +
+            `SEARCH('${clientName}', {Trucking hero clients} & ""), ` +
             `{Fuel expense} = 'Fuel', ` +
             `{Liters pumped} = BLANK()` +
         `)`
 
         const ordersResponse: any = await fetchTable('All driver expenses', {
             filterByFormula: filterFormula,
-            // Guideline: Link/Lookup fields return IDs in arrays if cellFormat is json
-            // but we need the name for display too.
-            // If we use 'json', we get IDs.
             timeZone: 'Africa/Johannesburg',
             userLocale: 'en-US'
         })

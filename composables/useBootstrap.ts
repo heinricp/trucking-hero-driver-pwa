@@ -20,6 +20,8 @@ export async function bootstrapAfterLogin() {
   await db.orders.count()
   await db.trucks.count()
   await db.loads.count()
+  await db.refuelingLocations.count()
+  await db.truckingHeroClients.count()
 
   await log('info', 'Bootstrap completed')
 }
