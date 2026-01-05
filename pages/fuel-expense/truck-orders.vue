@@ -27,46 +27,57 @@
         <h2 v-else>Loading truck...</h2>
 
         <div class="orders-list">
-          <button 
+          <div 
             v-for="order in (openOrders || [])" 
             :key="order.id"
             class="order-card"
             @click="selectOrder(order)"
           >
-            <div class="order-info">
-              <div class="info-row">
-                <span class="label">Truck:</span>
-                <span class="value">{{ order.truckName || truck?.name || 'N/A' }}</span>
+            <div class="order-main-row">
+              <div class="order-info">
+                <div class="info-row">
+                  <span class="label">Truck:</span>
+                  <span class="value">{{ order.truckName || truck?.name || 'N/A' }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Supplier order nr:</span>
+                  <span class="value">{{ order.supplierOrderNr || 'N/A' }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Refueling location:</span>
+                  <span class="value">{{ getRefuelingLocationName(order.refuelingLocationName) }}</span>
+                </div>
               </div>
-              <div class="info-row">
-                <span class="label">Supplier order nr:</span>
-                <span class="value">{{ order.supplierOrderNr || 'N/A' }}</span>
-              </div>
-              <div class="info-row">
-                <span class="label">Refueling location:</span>
-                <span class="value">{{ getRefuelingLocationName(order.refuelingLocationName) }}</span>
+              <div class="order-action">
+                <button 
+                  v-if="order.supplierOrderDocUrl" 
+                  type="button" 
+                  class="icon-btn action-icon" 
+                  title="View Document"
+                  @click.stop="openUrl(order.supplierOrderDocUrl)"
+                >
+                  📄
+                </button>
+                <button 
+                  type="button" 
+                  class="icon-btn action-icon" 
+                  title="View on Map"
+                  @click.stop="openMap(order)"
+                >
+                  📍
+                </button>
               </div>
             </div>
-            <div class="order-action">
+            <div class="order-footer">
               <button 
-                v-if="order.supplierOrderDocUrl" 
-                type="button" 
-                class="icon-btn action-icon" 
-                title="View Document"
-                @click.stop="openUrl(order.supplierOrderDocUrl)"
+                type="button"
+                class="btn-update-order"
+                @click.stop="selectOrder(order)"
               >
-                📄
-              </button>
-              <button 
-                type="button" 
-                class="icon-btn action-icon" 
-                title="View on Map"
-                @click.stop="openMap(order)"
-              >
-                📍
+                Update Order
               </button>
             </div>
-          </button>
+          </div>
           
           <div v-if="truck && (openOrders || []).length === 0" class="empty-state">
             No open fuel orders found for this truck.
@@ -207,9 +218,10 @@ async function logout() {
 }
 
 function selectOrder(order: OrderRow) {
-  // Navigation to F3.4 will be implemented later
-  console.log('Selected order:', order.id)
-  // For now just navigate to a placeholder or stay here
+  router.push({
+    path: '/fuel-expense/complete-order',
+    query: { orderId: order.id }
+  })
 }
 </script>
 
@@ -269,6 +281,7 @@ function selectOrder(order: OrderRow) {
   font-size: 1.25rem;
 }
 
+
 .content-section {
   padding: 1.25rem;
 }
@@ -295,8 +308,7 @@ function selectOrder(order: OrderRow) {
 
 .order-card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   padding: 1rem;
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
@@ -304,10 +316,18 @@ function selectOrder(order: OrderRow) {
   text-align: left;
   transition: background-color 0.2s;
   cursor: pointer;
+  gap: 1rem;
 }
 
 .order-card:hover {
   background-color: #f9fafb;
+}
+
+.order-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .order-info {
@@ -360,6 +380,30 @@ function selectOrder(order: OrderRow) {
   justify-content: center;
   margin-left: 1rem;
   min-width: 3rem;
+}
+
+.order-footer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 0.75rem;
+}
+
+.btn-update-order {
+  background-color: #2563eb;
+  color: white;
+  padding: 0.5rem 1.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-update-order:hover {
+  background-color: #1d4ed8;
 }
 
 .action-icon {

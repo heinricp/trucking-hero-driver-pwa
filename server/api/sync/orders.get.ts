@@ -76,7 +76,12 @@ export default defineEventHandler(async (event) => {
                 litersPumped: r.fields['Liters pumped'] ? parseFloat(r.fields['Liters pumped']) : undefined,
                 odometer: r.fields['Odometer'] ? parseInt(r.fields['Odometer']) : undefined,
                 amountRand: r.fields['Amount (Rand)'] ? parseFloat(r.fields['Amount (Rand)']) : undefined,
-                refuelingLocationName: r.fields['Refueling location'] || ''
+                refuelingLocationName: r.fields['Refueling location'] || '',
+                hasPredefinedRate: (Array.isArray(r.fields['Has predefined rate (from Refueling location)']) ? r.fields['Has predefined rate (from Refueling location)'][0] === 'Yes' : r.fields['Has predefined rate (from Refueling location)'] === 'Yes'),
+                fuelPrice: (
+                    (Array.isArray(r.fields['Current fuel price/L (pre neg) (from Refueling location)']) ? parseFloat(r.fields['Current fuel price/L (pre neg) (from Refueling location)'][0]) : undefined) ||
+                    (Array.isArray(r.fields['Current fuel price/L (pre neg)']) ? parseFloat(r.fields['Current fuel price/L (pre neg)'][0]) : (r.fields['Current fuel price/L (pre neg)'] ? parseFloat(r.fields['Current fuel price/L (pre neg)']) : undefined))
+                )
             }))
         }
     } catch (e: any) {

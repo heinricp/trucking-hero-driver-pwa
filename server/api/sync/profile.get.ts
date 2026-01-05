@@ -24,6 +24,7 @@ export default defineEventHandler(async (event) => {
         return {
             profile: {
                 id: 'me', // Local DB uses 'me' as ID
+                airtableId: userId,
                 name: fields['Name'],
                 username: fields['Username'],
                 email: fields['Email'],

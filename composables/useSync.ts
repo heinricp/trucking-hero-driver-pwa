@@ -14,6 +14,83 @@ export function useSync() {
     return {}
   }
 
+  const processSyncQueue = async () => {
+    const queue = await db.syncQueue.where('status').equals('pending').toArray()
+    if (queue.length === 0) return
+
+    console.log(`[DEBUG_LOG] Processing ${queue.length} items from syncQueue`)
+    
+    for (const item of queue) {
+      try {
+        if (item.payload._isImage) {
+          // Handle Image Upload
+          const formData = new FormData()
+          formData.append('recordId', item.recordId)
+          formData.append('fieldId', item.payload.fieldId)
+          formData.append('file', item.payload.blob, item.payload.fileName)
+
+          await $fetch('/api/sync/upload-image', {
+            method: 'POST',
+            headers: getAuthHeader(),
+            body: formData
+          })
+        } else {
+          // Robust check for NaN in payload values
+          const payload = { ...item.payload }
+          for (const key in payload) {
+            if (typeof payload[key] === 'number' && isNaN(payload[key])) {
+              console.warn(`[DEBUG_LOG] NaN detected in field ${key} for record ${item.recordId}. Setting to 0.`)
+              payload[key] = 0
+            }
+          }
+
+          // Handle Record Update
+          await $fetch('/api/sync/expenses', {
+            method: 'POST',
+            headers: getAuthHeader(),
+            body: {
+              recordId: item.recordId,
+              fields: payload
+            }
+          })
+        }
+
+        // Success: Remove from queue
+        await db.syncQueue.delete(item.id!)
+        console.log(`[DEBUG_LOG] Sync success for ${item.recordId}`)
+        
+        // Update local record status if it's an order
+        if (item.table === 'All driver expenses') {
+          const order = await db.orders.get(item.recordId)
+          if (order) {
+            await db.orders.update(item.recordId, { status: 'synced' })
+          }
+        }
+      } catch (e: any) {
+        const errorMsg = e.data?.statusMessage || e.message || 'Unknown sync error'
+        console.error(`Sync failed for item ${item.id}:`, errorMsg, e.data)
+        const retries = (item.retries || 0) + 1
+        
+        if (e.statusCode === 404) {
+           // Orphaned record
+           await db.syncQueue.update(item.id!, { status: 'failed', error: 'Orphaned (404)' })
+           if (item.table === 'All driver expenses') {
+              await db.orders.update(item.recordId, { status: 'orphaned' })
+           }
+        } else if (retries >= 5) {
+          // Permanent failure
+          await db.syncQueue.update(item.id!, { status: 'failed', error: e.message, retries })
+          if (item.table === 'All driver expenses') {
+            await db.orders.update(item.recordId, { status: 'failed' })
+          }
+        } else {
+          // Just update retry count, keep pending for next run
+          await db.syncQueue.update(item.id!, { retries })
+        }
+      }
+    }
+  }
+
   const syncProfile = async () => {
     try {
       const data = await $fetch<{ profile: ProfileRow }>('/api/sync/profile', {
@@ -98,6 +175,9 @@ export function useSync() {
     
     try {
       console.log('[DEBUG_LOG] syncLoads started')
+      // 0. Process Sync Queue before fetching fresh data
+      await processSyncQueue()
+
       // 1. Always sync profile first to ensure we have client context
       await syncProfile()
       console.log('[DEBUG_LOG] Profile synced')

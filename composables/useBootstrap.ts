@@ -10,6 +10,7 @@ export async function bootstrapAfterLogin() {
   if (!existingProfile) {
     await upsertProfile({ 
       id: 'me', 
+      airtableId: 'recSampleUser',
       name: 'Driver', 
       email: '',
       truckingHeroClientId: 'client-1'

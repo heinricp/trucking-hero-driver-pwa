@@ -2,6 +2,7 @@ import { Dexie, type Table } from 'dexie'
 
 export interface ProfileRow {
   id: string
+  airtableId?: string
   name: string
   username?: string
   email: string
@@ -29,6 +30,8 @@ export interface OrderRow {
   odometer?: number
   amountRand?: number
   refuelingLocationName?: string | string[]
+  hasPredefinedRate?: boolean
+  fuelPrice?: number
 }
 
 export interface RefuelingLocationRow {

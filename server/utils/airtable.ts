@@ -47,12 +47,22 @@ export const useAirtable = () => {
         const url = `https://api.airtable.com/v0/${baseId}/${tableName}/${recordId}`
 
         try {
-            const response = await $fetch(url, {
+            const response = await fetch(url, {
                 method: 'PATCH',
                 headers: getHeaders(),
-                body: { fields }
+                body: JSON.stringify({ fields })
             })
-            return response
+
+            if (!response.ok) {
+                const errorText = await response.text()
+                console.error(`DEBUG: Airtable Update Error [${response.status}]:`, errorText)
+                throw createError({
+                    statusCode: response.status,
+                    statusMessage: `Airtable Update Error: ${errorText}`
+                })
+            }
+
+            return await response.json()
         } catch (error) {
             console.error('Airtable update error:', error)
             throw error

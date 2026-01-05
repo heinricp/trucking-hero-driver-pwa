@@ -1,0 +1,588 @@
+<template>
+  <div class="page-container">
+    <div class="page-card">
+      <div class="header-section">
+        <div class="brand">
+          <h1>Trucking Hero</h1>
+        </div>
+        <div class="header-right">
+          <button type="button" class="btn-home" @click="goHome">
+            <span>🏠</span>
+            Home
+          </button>
+          <button type="button" class="btn-orders" @click="goOrders">
+            <span>📄</span>
+            Orders
+          </button>
+          <button type="button" class="btn-logout" @click="logout">
+            <span>🚪</span>
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <div class="content-section">
+        <h1>Complete Order</h1>
+        <h2 v-if="order">Complete order: {{ order.supplierOrderNr || 'N/A' }}</h2>
+        <h2 v-else-if="loading">Loading order details...</h2>
+        <h2 v-else>Order not found</h2>
+
+        <form v-if="order" @submit.prevent="saveOrder" class="order-form">
+          <!-- Odometer -->
+          <div class="form-group">
+            <label for="odometer">Odometer</label>
+            <input 
+              id="odometer" 
+              v-model.number="formData.odometer" 
+              type="number" 
+              inputmode="numeric" 
+              required
+              placeholder="Enter current odometer"
+            />
+          </div>
+
+          <!-- Odometer Photo -->
+          <div class="form-group">
+            <label>Odometer photo</label>
+            <div class="photo-upload">
+              <input 
+                type="file" 
+                accept="image/*" 
+                capture="environment" 
+                @change="onFileChange($event, 'odometerPhoto')"
+                ref="odometerFile"
+                style="display: none"
+              />
+              <button type="button" class="btn-photo" @click="$refs.odometerFile.click()">
+                {{ formData.odometerPhoto ? 'Change Photo' : 'Take Photo' }}
+              </button>
+              <div v-if="previews.odometerPhoto" class="photo-preview">
+                <img :src="previews.odometerPhoto" alt="Odometer Preview" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Liters pumped -->
+          <div class="form-group">
+            <label for="liters">Liters pumped</label>
+            <input 
+              id="liters" 
+              v-model.number="formData.litersPumped" 
+              type="number" 
+              step="0.01" 
+              inputmode="decimal" 
+              required
+              placeholder="Enter liters pumped"
+            />
+            <div v-if="order.hasPredefinedRate && order.fuelPrice" class="rate-info">
+              Predefined rate: R{{ order.fuelPrice.toFixed(2) }}/L
+            </div>
+          </div>
+
+          <!-- Pump Photo -->
+          <div class="form-group">
+            <label>Pump photo</label>
+            <div class="photo-upload">
+              <input 
+                type="file" 
+                accept="image/*" 
+                capture="environment" 
+                @change="onFileChange($event, 'pumpPhoto')"
+                ref="pumpFile"
+                style="display: none"
+              />
+              <button type="button" class="btn-photo" @click="$refs.pumpFile.click()">
+                {{ formData.pumpPhoto ? 'Change Photo' : 'Take Photo' }}
+              </button>
+              <div v-if="previews.pumpPhoto" class="photo-preview">
+                <img :src="previews.pumpPhoto" alt="Pump Preview" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Amount (Rand) - Conditional -->
+          <div v-if="!order.hasPredefinedRate" class="form-group">
+            <label for="amount">Amount (Rand)</label>
+            <input 
+              id="amount" 
+              v-model.number="formData.amountRand" 
+              type="number" 
+              step="0.01" 
+              inputmode="decimal" 
+              required
+              placeholder="Enter total amount from slip"
+            />
+          </div>
+
+          <!-- Slip Photo -->
+          <div class="form-group">
+            <label>Slip photo</label>
+            <div class="photo-upload">
+              <input 
+                type="file" 
+                accept="image/*" 
+                capture="environment" 
+                @change="onFileChange($event, 'slipPhoto')"
+                ref="slipFile"
+                style="display: none"
+              />
+              <button type="button" class="btn-photo" @click="$refs.slipFile.click()">
+                {{ formData.slipPhoto ? 'Change Photo' : 'Take Photo' }}
+              </button>
+              <div v-if="previews.slipPhoto" class="photo-preview">
+                <img :src="previews.slipPhoto" alt="Slip Preview" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <div v-if="savedLocally" class="success-message">
+              ✅ Order saved locally! It will be synced in the background.
+            </div>
+            <button v-if="!savedLocally" type="submit" class="btn-submit" :disabled="saving">
+              {{ saving ? 'Saving...' : 'Save Fuel Expense' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive, onMounted, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useDb, clearDatabase, type OrderRow } from '~/composables/useDb'
+
+const route = useRoute()
+const router = useRouter()
+const db = useDb()
+
+const orderId = computed(() => route.query.orderId as string)
+const order = ref<OrderRow | undefined>()
+const loading = ref(true)
+const saving = ref(false)
+const savedLocally = ref(false)
+
+const formData = reactive({
+  odometer: undefined as number | undefined,
+  litersPumped: undefined as number | undefined,
+  amountRand: undefined as number | undefined,
+  odometerPhoto: null as Blob | null,
+  pumpPhoto: null as Blob | null,
+  slipPhoto: null as Blob | null
+})
+
+const previews = reactive({
+  odometerPhoto: '',
+  pumpPhoto: '',
+  slipPhoto: ''
+})
+
+onMounted(async () => {
+  if (!orderId.value) {
+    loading.value = false
+    return
+  }
+
+  const foundOrder = await db.orders.get(orderId.value)
+  if (foundOrder) {
+    order.value = foundOrder
+    // Pre-fill if exists (unlikely for open orders but good practice)
+    formData.odometer = foundOrder.odometer
+    formData.litersPumped = foundOrder.litersPumped
+    formData.amountRand = foundOrder.amountRand
+  }
+  loading.value = false
+})
+
+async function onFileChange(event: Event, field: 'odometerPhoto' | 'pumpPhoto' | 'slipPhoto') {
+  const input = event.target as HTMLInputElement
+  if (input.files && input.files[0]) {
+    const file = input.files[0]
+    
+    // Compression logic (max 1024px)
+    try {
+      const compressedBlob = await compressImage(file, 1024, 1024)
+      formData[field] = compressedBlob
+      previews[field] = URL.createObjectURL(compressedBlob)
+    } catch (e) {
+      console.error('Image compression failed:', e)
+      // Fallback to original file if compression fails (though we should handle it better)
+      formData[field] = file
+      previews[field] = URL.createObjectURL(file)
+    }
+  }
+}
+
+async function compressImage(file: File, maxWidth: number, maxHeight: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      const img = new Image()
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        let width = img.width
+        let height = img.height
+
+        if (width > height) {
+          if (width > maxWidth) {
+            height *= maxWidth / width
+            width = maxWidth
+          }
+        } else {
+          if (height > maxHeight) {
+            width *= maxHeight / height
+            height = maxHeight
+          }
+        }
+
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d')
+        ctx?.drawImage(img, 0, 0, width, height)
+
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob)
+          else reject(new Error('Canvas to Blob failed'))
+        }, 'image/jpeg', 0.8)
+      }
+      img.onerror = reject
+      img.src = e.target?.result as string
+    }
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+}
+
+async function saveOrder() {
+  if (!order.value) return
+  saving.value = true
+
+  try {
+    const profile = await db.profile.get('me')
+    if (!profile) throw new Error('User profile not found')
+
+    let finalAmount = formData.amountRand || 0
+    if (order.value.hasPredefinedRate && formData.litersPumped) {
+      if (order.value.fuelPrice) {
+        finalAmount = formData.litersPumped * order.value.fuelPrice
+      } else {
+        console.warn('[DEBUG_LOG] Predefined rate is true but fuelPrice is missing.')
+      }
+    }
+
+    // Ensure we don't send NaN to Airtable
+    if (isNaN(finalAmount)) {
+      finalAmount = 0
+    }
+
+    const updatedOrder: OrderRow = {
+      ...order.value,
+      status: 'completed',
+      date: new Date().toISOString(), // Actual completion time
+      odometer: formData.odometer || 0,
+      litersPumped: formData.litersPumped || 0,
+      amountRand: finalAmount,
+      updatedAt: Date.now()
+    }
+
+    // 1. Update Dexie
+    await db.orders.put(JSON.parse(JSON.stringify(updatedOrder)))
+
+    // 2. Add to Sync Queue
+    const syncPayload: any = {
+      'Odometer': Number(formData.odometer || 0),
+      'Liters pumped': Number(formData.litersPumped || 0),
+      'Amount (Rand)': Number(finalAmount),
+      'Date and time': updatedOrder.date.split('T')[0],
+      'Payment option': 'Account'
+    }
+
+    // Only add Driver if we have a valid airtableId
+    if (profile.airtableId) {
+      syncPayload['Driver'] = [profile.airtableId]
+    }
+
+    await db.syncQueue.add({
+      table: 'All driver expenses',
+      recordId: order.value.id,
+      action: 'update',
+      payload: syncPayload,
+      status: 'pending',
+      retries: 0,
+      ts: Date.now()
+    })
+
+    // 3. Handle Images in Sync Queue
+    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12)
+    const truckName = order.value.truckName?.replace(/\s+/g, '_') || 'Truck'
+
+    if (formData.odometerPhoto) {
+      await db.syncQueue.add({
+        table: 'All driver expenses',
+        recordId: order.value.id,
+        action: 'update',
+        payload: {
+          _isImage: true,
+          fieldId: 'fldb7Ylixn8PqXgCy', // Odometer photo
+          fileName: `${truckName}_${timestamp}_Odometer.jpg`,
+          blob: formData.odometerPhoto
+        },
+        status: 'pending',
+        retries: 0,
+        ts: Date.now()
+      })
+    }
+
+    if (formData.pumpPhoto) {
+      await db.syncQueue.add({
+        table: 'All driver expenses',
+        recordId: order.value.id,
+        action: 'update',
+        payload: {
+          _isImage: true,
+          fieldId: 'fldyG3GJWbzgPukGg', // Pump photo
+          fileName: `${truckName}_${timestamp}_Pump.jpg`,
+          blob: formData.pumpPhoto
+        },
+        status: 'pending',
+        retries: 0,
+        ts: Date.now()
+      })
+    }
+
+    if (formData.slipPhoto) {
+      await db.syncQueue.add({
+        table: 'All driver expenses',
+        recordId: order.value.id,
+        action: 'update',
+        payload: {
+          _isImage: true,
+          fieldId: 'fldUOTLe6dqv9ovHf', // Slip photo
+          fileName: `${truckName}_${timestamp}_Slip.jpg`,
+          blob: formData.slipPhoto
+        },
+        status: 'pending',
+        retries: 0,
+        ts: Date.now()
+      })
+    }
+    
+    // Success!
+    savedLocally.value = true
+    // No longer redirecting automatically
+  } catch (e: any) {
+    console.error('Save failed:', e)
+    alert(`Failed to save order: ${e.message || 'Unknown error'}. Please try again.`)
+  } finally {
+    saving.value = false
+  }
+}
+
+function goHome() {
+  router.push('/')
+}
+
+function goOrders() {
+  if (order.value?.truckId) {
+    router.push({
+      path: '/fuel-expense/truck-orders',
+      query: { truckId: order.value.truckId }
+    })
+  } else {
+    router.push('/fuel-expense/select-truck')
+  }
+}
+
+async function logout() {
+  if (confirm('Are you sure you want to logout? All local data will be cleared.')) {
+    try {
+      await clearDatabase()
+    } catch (e) { /* noop */ }
+    router.push('/login')
+  }
+}
+</script>
+
+<style scoped>
+.page-container {
+  min-height: 100vh;
+  background-color: #f3f4f6;
+  padding: 1rem;
+}
+
+.page-card {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.header-section {
+  background-color: white;
+  padding: 1.25rem;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.header-right {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.header-right button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  font-size: 0.75rem;
+  color: #4b5563;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+}
+
+.header-right button span {
+  font-size: 1.25rem;
+  margin-bottom: 0.125rem;
+}
+
+.content-section {
+  padding: 1.5rem;
+}
+
+.content-section h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.5rem;
+}
+
+.content-section h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 1.5rem;
+}
+
+.order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.875rem;
+}
+
+.form-group input {
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}
+
+.rate-info {
+  font-size: 0.875rem;
+  color: #2563eb;
+  font-weight: 500;
+  margin-top: -0.25rem;
+}
+
+.photo-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.btn-photo {
+  background-color: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photo-preview {
+  width: 100%;
+  max-height: 200px;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+}
+
+.photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.form-actions {
+  margin-top: 1rem;
+}
+
+.btn-submit {
+  width: 100%;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.btn-submit:disabled {
+  background-color: #93c5fd;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: #6b7280;
+}
+
+.btn-secondary:hover {
+  background-color: #4b5563;
+}
+
+.success-message {
+  background-color: #d1fae5;
+  color: #065f46;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: 600;
+  border: 1px solid #10b981;
+}
+
+@media (max-width: 640px) {
+  .page-card {
+    border-radius: 0;
+  }
+}
+</style>

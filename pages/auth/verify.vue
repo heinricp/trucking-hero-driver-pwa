@@ -60,7 +60,13 @@ onMounted(async () => {
     appStore.setIsSyncing(false)
 
     // Store minimal profile in Dexie for offline access
-    await upsertProfile({ id: 'me', name: data.user.name, email: data.user.email, truckingHeroClientId: '' })
+    await upsertProfile({ 
+      id: 'me', 
+      airtableId: data.user.id,
+      name: data.user.name, 
+      email: data.user.email, 
+      truckingHeroClientId: '' 
+    })
 
     // Bootstrap and Start background sync immediately after verification
     console.log('[DEBUG_LOG] Initializing app from verify.vue')
