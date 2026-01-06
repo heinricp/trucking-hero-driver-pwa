@@ -49,6 +49,12 @@ These guidelines define the architectural patterns, coding standards, and best p
 - Images must be captured via standard HTML `<input type="file" capture>` or camera API.
 - **Compression:** Compress images client-side (max 1024px width/height) before storing in IndexedDB.
 - **Upload:** Convert to Base64 only when syncing to the Nuxt BFF.
+- Acording to the Airtable API Docs (https://airtable.com/developers/web/api/upload-attachment) the endpoint requires the following:
+    - **Header:** Content-Type: application/json (NOT image/jpeg or multipart/form-data)
+    - **Body:** A JSON object with these specific fields:
+      - "filename": The name of the file (string).
+      - "contentType": The MIME type of the file (e.g., "image/jpeg").
+      - "file": The Base64 encoded string of the file content.
 
 ### 4.2. Sync Logic
 

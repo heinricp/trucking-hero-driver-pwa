@@ -284,6 +284,7 @@ export function useSync() {
   return {
     isSyncing,
     syncLoads,
+    processSyncQueue,
     startBackgroundSync
   }
 }

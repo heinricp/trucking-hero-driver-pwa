@@ -136,10 +136,16 @@
           </div>
 
           <div class="form-actions">
-            <div v-if="savedLocally" class="success-message">
+            <div v-if="saveError" class="error-message">
+              ⚠️ {{ saveError }}
+            </div>
+            <div v-else-if="savedOnline" class="success-message online">
+              ✅ Order saved online!
+            </div>
+            <div v-else-if="savedLocally" class="success-message">
               ✅ Order saved locally! It will be synced in the background.
             </div>
-            <button v-if="!savedLocally" type="submit" class="btn-submit" :disabled="saving">
+            <button v-if="!savedLocally || saveError" type="submit" class="btn-submit" :disabled="saving">
               {{ saving ? 'Saving...' : 'Save Fuel Expense' }}
             </button>
           </div>
@@ -153,16 +159,20 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDb, clearDatabase, type OrderRow } from '~/composables/useDb'
+import { useSync } from '~/composables/useSync'
 
 const route = useRoute()
 const router = useRouter()
 const db = useDb()
+const { processSyncQueue } = useSync()
 
 const orderId = computed(() => route.query.orderId as string)
 const order = ref<OrderRow | undefined>()
 const loading = ref(true)
 const saving = ref(false)
 const savedLocally = ref(false)
+const savedOnline = ref(false)
+const saveError = ref('')
 
 const formData = reactive({
   odometer: undefined as number | undefined,
@@ -379,10 +389,34 @@ async function saveOrder() {
     
     // Success!
     savedLocally.value = true
-    // No longer redirecting automatically
+    saveError.value = ''
+    
+    // Now kick off sync
+    try {
+      console.log('[DEBUG_LOG] Manual sync trigger after local save.')
+      await processSyncQueue()
+      // Check if the order was actually synced
+      const finalOrder = await db.orders.get(order.value.id)
+      console.log('[DEBUG_LOG] Order status after sync:', finalOrder?.status)
+      if (finalOrder?.status === 'synced') {
+        savedOnline.value = true
+      } else {
+        // If it's not synced, it might have failed or still be in queue
+        const syncItems = await db.syncQueue.where('recordId').equals(order.value.id).toArray()
+        console.log('[DEBUG_LOG] Sync items for this record:', syncItems.length)
+        const failedItem = syncItems.find(item => item.status === 'failed')
+        if (failedItem) {
+          console.error('[DEBUG_LOG] Sync failed item:', failedItem.error)
+          saveError.value = 'The data could not be saved. Please try again!'
+        }
+      }
+    } catch (syncErr) {
+      console.error('Sync failed:', syncErr)
+      saveError.value = 'The data could not be saved. Please try again!'
+    }
   } catch (e: any) {
     console.error('Save failed:', e)
-    alert(`Failed to save order: ${e.message || 'Unknown error'}. Please try again.`)
+    saveError.value = 'The data could not be saved. Please try again!'
   } finally {
     saving.value = false
   }
@@ -586,6 +620,22 @@ async function logout() {
   text-align: center;
   font-weight: 600;
   border: 1px solid #10b981;
+}
+
+.success-message.online {
+  background-color: #10b981;
+  color: white;
+}
+
+.error-message {
+  background-color: #fff7ed;
+  color: #c2410c;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: 600;
+  border: 1px solid #f97316;
 }
 
 @media (max-width: 640px) {
