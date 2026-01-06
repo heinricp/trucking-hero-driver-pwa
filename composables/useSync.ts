@@ -162,8 +162,19 @@ export function useSync() {
           truckName: truckMap.get(o.truckId) || o.truckName || ''
         }))
 
-        await db.orders.clear()
-        await db.orders.bulkPut(enrichedOrders)
+        // Merge instead of clear to preserve offline changes that are not yet synced
+        // await db.orders.clear()
+        // We only clear if we want to ensure we don't have zombie records, but we have housekeeping for that.
+        // The spec says: "The data stored by the driver while offline will take preference over changes made by the office staff online."
+        
+        for (const order of enrichedOrders) {
+          const local = await db.orders.get(order.id)
+          if (local && local.status !== 'synced' && local.status !== 'orphaned') {
+            // Keep local version if it's pending/failed
+            continue
+          }
+          await db.orders.put(order)
+        }
         await log('info', `Synced ${enrichedOrders.length} orders`)
       }
     } catch (e) {
@@ -193,6 +204,28 @@ export function useSync() {
     }
   }
 
+  const housekeeping = async () => {
+    try {
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+      // An old order is one that has not been updated in the last 7 days 
+      // AND where Liters pumped is not empty 
+      // AND where it was successfully synced to the airtable base.
+      const oldOrders = await db.orders
+        .where('updatedAt').below(sevenDaysAgo)
+        .and(order => !!order.litersPumped && order.status === 'synced')
+        .toArray()
+
+      if (oldOrders.length > 0) {
+        const idsToDelete = oldOrders.map(o => o.id)
+        await db.orders.bulkDelete(idsToDelete)
+        await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced orders`)
+      }
+    } catch (e) {
+      console.error('Housekeeping failed:', e)
+      await log('error', 'Housekeeping failed')
+    }
+  }
+
   const syncLoads = async (force = false) => {
     if (appStore.isSyncing && !force) {
       console.log('[DEBUG_LOG] syncLoads already in progress, skipping.')
@@ -204,6 +237,9 @@ export function useSync() {
       console.log('[DEBUG_LOG] syncLoads started')
       // 0. Process Sync Queue before fetching fresh data
       await processSyncQueue()
+
+      // Housekeeping
+      await housekeeping()
 
       // 1. Always sync profile first to ensure we have client context
       await syncProfile()

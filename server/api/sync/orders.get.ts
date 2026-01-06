@@ -30,12 +30,14 @@ export default defineEventHandler(async (event) => {
 
         const clientName = clientResponse.records[0].fields['Client']
 
-        // 3. Fetch Open Fuel Orders from "All driver expenses"
-        // Formula must use Name because linked fields evaluate to names in formulas
+        // 3. Fetch Recent Fuel Orders from "All driver expenses"
+        // Show Open orders OR completed in last 7 days
+        const sevenDaysAgoDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+        
         const filterFormula = `AND(` +
             `SEARCH('${clientName}', {Trucking hero clients} & ""), ` +
             `{Fuel expense} = 'Fuel', ` +
-            `{Liters pumped} = BLANK()` +
+            `OR({Liters pumped} = BLANK(), IS_AFTER({Date and time}, '${sevenDaysAgoDate}'))` +
         `)`
 
         const ordersResponse: any = await fetchTable('All driver expenses', {
@@ -54,7 +56,7 @@ export default defineEventHandler(async (event) => {
         return {
             orders: ordersResponse.records.map((r: any) => ({
                 id: r.id,
-                status: 'pending',
+                status: r.fields['Liters pumped'] ? 'synced' : 'pending',
                 date: r.fields['Date and time'] || new Date().toISOString(),
                 station: '',
                 // In json format, linked fields are arrays of IDs
@@ -70,7 +72,7 @@ export default defineEventHandler(async (event) => {
                 ),
                 truckingHeroClientId: userClientId,
                 fuelExpense: r.fields['Fuel expense'] || '',
-                updatedAt: Date.now(),
+                updatedAt: r.fields['Date and time'] ? new Date(r.fields['Date and time']).getTime() : Date.now(),
                 supplierOrderNr: r.fields['Supplier order nr'],
                 supplierOrderDocUrl: r.fields['Supplier order doc']?.[0]?.url,
                 litersPumped: r.fields['Liters pumped'] ? parseFloat(r.fields['Liters pumped']) : undefined,

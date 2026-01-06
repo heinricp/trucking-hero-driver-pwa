@@ -87,6 +87,7 @@ import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
 
 const db = useDb()
+const router = useRouter()
 const { startBackgroundSync, isSyncing, syncLoads } = useSync()
 
 // Local dark mode flag
@@ -145,8 +146,7 @@ function addFuelExpense() {
 }
 
 function viewHistory() {
-  // TODO: Implement F3.5 navigation
-  console.log('Navigate to Fuel History')
+  router.push('/fuel-expense/fuel-order-hist')
 }
 </script>
 
