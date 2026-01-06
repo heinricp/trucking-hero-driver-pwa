@@ -24,15 +24,42 @@ export function useSync() {
       try {
         if (item.payload._isImage) {
           // Handle Image Upload
-          const formData = new FormData()
-          formData.append('recordId', item.recordId)
-          formData.append('fieldId', item.payload.fieldId)
-          formData.append('file', item.payload.blob, item.payload.fileName)
+          console.log(`[DEBUG_LOG] Syncing image for record ${item.recordId}, field ${item.payload.fieldId}`)
+          
+          const blob = item.payload.blob
+          console.log(`[DEBUG_LOG] Converting Blob to Base64. Type: ${blob.type}, size: ${blob.size}`)
+          
+          if (blob.size > 5 * 1024 * 1024) {
+            console.error(`[DEBUG_LOG] Image too large for record ${item.recordId}: ${blob.size} bytes. Skipping.`)
+            await db.syncQueue.update(item.id!, { status: 'failed', error: 'Image exceeds 5MB limit' })
+            continue
+          }
+
+          // Convert Blob to Base64
+          const reader = new FileReader()
+          const base64Promise = new Promise<string>((resolve, reject) => {
+            reader.onload = () => {
+              const result = reader.result as string
+              // Remove the data URL prefix (e.g., "data:image/jpeg;base64,")
+              const base64 = result.split(',')[1]
+              resolve(base64)
+            }
+            reader.onerror = reject
+            reader.readAsDataURL(blob)
+          })
+          
+          const base64Content = await base64Promise
 
           await $fetch('/api/sync/upload-image', {
             method: 'POST',
             headers: getAuthHeader(),
-            body: formData
+            body: {
+              recordId: item.recordId,
+              fieldId: item.payload.fieldId,
+              filename: item.payload.fileName,
+              contentType: blob.type,
+              file: base64Content
+            }
           })
         } else {
           // Robust check for NaN in payload values

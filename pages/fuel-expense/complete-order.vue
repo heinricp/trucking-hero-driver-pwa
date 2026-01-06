@@ -204,6 +204,13 @@ async function onFileChange(event: Event, field: 'odometerPhoto' | 'pumpPhoto' |
     // Compression logic (max 1024px)
     try {
       const compressedBlob = await compressImage(file, 1024, 1024)
+      
+      // Check if the compressed blob is still over 5MB
+      if (compressedBlob.size > 5 * 1024 * 1024) {
+        alert('The compressed image is too large (over 5MB). Please try a different photo.')
+        return
+      }
+
       formData[field] = compressedBlob
       previews[field] = URL.createObjectURL(compressedBlob)
     } catch (e) {
@@ -319,6 +326,7 @@ async function saveOrder() {
     const truckName = order.value.truckName?.replace(/\s+/g, '_') || 'Truck'
 
     if (formData.odometerPhoto) {
+      console.log(`[DEBUG_LOG] Adding Odometer Photo to sync queue. Type: ${formData.odometerPhoto.type}, Size: ${formData.odometerPhoto.size}`)
       await db.syncQueue.add({
         table: 'All driver expenses',
         recordId: order.value.id,
