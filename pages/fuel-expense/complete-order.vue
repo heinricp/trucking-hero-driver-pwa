@@ -319,6 +319,8 @@ async function saveOrder() {
     // Only add Driver if we have a valid airtableId
     if (profile.airtableId) {
       syncPayload['Driver'] = [profile.airtableId]
+      // Use username if available, otherwise fallback to airtableId
+      syncPayload['Last edited by'] = profile.username || profile.airtableId
     }
 
     await db.syncQueue.add({

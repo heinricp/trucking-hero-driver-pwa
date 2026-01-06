@@ -11,6 +11,7 @@ export async function bootstrapAfterLogin() {
     await upsertProfile({ 
       id: 'me', 
       airtableId: 'recSampleUser',
+      username: 'sample_driver',
       name: 'Driver', 
       email: '',
       truckingHeroClientId: 'client-1'

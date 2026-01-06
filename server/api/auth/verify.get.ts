@@ -63,6 +63,7 @@ export default defineEventHandler(async (event) => {
         token: 'mock-jwt-token-' + userId, // In real app, sign this
         user: {
             id: userId,
+            username: user.fields['Username'],
             name: user.fields['Name'],
             email: user.fields['Email']
         }

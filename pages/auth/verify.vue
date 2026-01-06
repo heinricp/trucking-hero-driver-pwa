@@ -63,6 +63,7 @@ onMounted(async () => {
     await upsertProfile({ 
       id: 'me', 
       airtableId: data.user.id,
+      username: data.user.username,
       name: data.user.name, 
       email: data.user.email, 
       truckingHeroClientId: '' 
