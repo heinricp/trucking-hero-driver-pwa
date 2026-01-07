@@ -1,9 +1,28 @@
 <template>
-  <div>
+  <div class="app-layout">
     <NuxtPwaManifest />
-    <NuxtPage />
+    <Sidebar />
+    <div :class="['main-content', { 'no-padding': isAuthPage }]">
+      <NuxtPage />
+    </div>
   </div>
 </template>
+
+<style>
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+}
+
+.main-content:not(.no-padding) {
+  padding-top: 4rem;
+}
+</style>
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
@@ -12,6 +31,12 @@ import { useSync } from '~/composables/useSync'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 
 const { startBackgroundSync } = useSync()
+const route = useRoute()
+
+const isAuthPage = computed(() => {
+  const excludedPaths = ['/login', '/auth/verify']
+  return excludedPaths.includes(route.path)
+})
 
 onMounted(async () => {
   // 1. Clean up legacy IndexedDB if it exists
