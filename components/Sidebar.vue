@@ -34,14 +34,23 @@
       </div>
       
       <nav class="sidebar-nav">
-        <button 
-          v-if="canInstall" 
-          @click="installApp" 
-          class="nav-item"
-        >
-          <span class="icon">📲</span>
-          <span>Install App</span>
-        </button>
+        <!-- Always show Install option unless explicitly in standalone mode -->
+        <div v-if="!isInstalled">
+          <button 
+            @click="installApp" 
+            class="nav-item"
+          >
+            <span class="icon">📲</span>
+            <span>Install App</span>
+          </button>
+          
+          <!-- Manual Install Hint -->
+          <div v-if="showManualHint" class="manual-hint">
+            <p>If the install prompt didn't appear, you can install it manually via your browser menu (usually "Install App" or "Add to Home screen").</p>
+          </div>
+        </div>
+        
+        <!-- Already installed state -->
         <div v-else class="nav-item disabled">
           <span class="icon">✅</span>
           <span>App Installed</span>
@@ -59,6 +68,8 @@ const route = useRoute()
 const isOpen = ref(false)
 const deferredPrompt = ref<any>(null)
 const canInstall = ref(false)
+const isInstalled = ref(false)
+const showManualHint = ref(false)
 
 // Don't show the sidebar button on login or verify pages
 const showSidebarButton = computed(() => {
@@ -67,46 +78,59 @@ const showSidebarButton = computed(() => {
 })
 
 onMounted(() => {
+  // Check if already installed
+  if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true) {
+    isInstalled.value = true
+    canInstall.value = false
+  }
+
   // PWA Install Logic
-  window.addEventListener('beforeinstallprompt', (e) => {
+  window.addEventListener('beforeinstallprompt', (e: any) => {
     // Prevent the mini-infobar from appearing on mobile
     e.preventDefault()
     // Stash the event so it can be triggered later.
     deferredPrompt.value = e
     // Update UI notify the user they can install the PWA
     canInstall.value = true
+    isInstalled.value = false
   })
 
   window.addEventListener('appinstalled', () => {
     // Log install to analytics
     console.log('PWA was installed')
+    isInstalled.value = true
     canInstall.value = false
     deferredPrompt.value = null
   })
-
-  // Check if already installed
-  if (window.matchMedia('(display-mode: standalone)').matches) {
-    canInstall.value = false
-  } else {
-    // In some browsers we might not get beforeinstallprompt if it's already possible to install
-    // but usually we need that event.
-  }
 })
 
 const installApp = async () => {
-  if (!deferredPrompt.value) return
+  if (!deferredPrompt.value) {
+    // If we don't have the automated prompt, show the manual hint
+    showManualHint.value = true
+    return
+  }
   
-  // Show the install prompt
-  deferredPrompt.value.prompt()
-  
-  // Wait for the user to respond to the prompt
-  const { outcome } = await deferredPrompt.value.userChoice
-  console.log(`User response to the install prompt: ${outcome}`)
-  
-  // We've used the prompt, and can't use it again, throw it away
-  deferredPrompt.value = null
-  canInstall.value = false
-  isOpen.value = false
+  try {
+    // Show the install prompt
+    deferredPrompt.value.prompt()
+    
+    // Wait for the user to respond to the prompt
+    const { outcome } = await deferredPrompt.value.userChoice
+    console.log(`User response to the install prompt: ${outcome}`)
+    
+    if (outcome === 'accepted') {
+      isInstalled.value = true
+    }
+  } catch (error) {
+    console.error('PWA Install Error:', error)
+    showManualHint.value = true
+  } finally {
+    // We've used the prompt, and can't use it again, throw it away
+    deferredPrompt.value = null
+    canInstall.value = false
+    isOpen.value = false
+  }
 }
 </script>
 
@@ -217,4 +241,20 @@ const installApp = async () => {
   margin-right: 0.75rem;
   font-size: 1.25rem;
 }
+
+.manual-hint {
+  margin: 0.5rem 1rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-left: 4px solid #3b82f6;
+  border-radius: 4px;
+}
+
+.manual-hint p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
 </style>
