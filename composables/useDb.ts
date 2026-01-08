@@ -1,4 +1,6 @@
-import { Dexie, type Table } from 'dexie'
+import pkg from 'dexie'
+const { Dexie } = pkg
+import type { Table } from 'dexie'
 
 export interface ProfileRow {
   id: string

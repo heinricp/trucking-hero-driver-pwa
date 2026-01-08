@@ -54,7 +54,7 @@ export default defineNuxtConfig({
       globPatterns: process.env.NODE_ENV === 'production' ? ['**/*.{js,css,html,png,svg,ico}'] : []
     },
     devOptions: {
-      enabled: true,
+      enabled: false,
       type: 'module'
     }
   },

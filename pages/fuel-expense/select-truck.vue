@@ -69,7 +69,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { liveQuery } from 'dexie'
+import pkg from 'dexie'
+const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
 import { useDb, type TruckRow, type ProfileRow, clearDatabase } from '~/composables/useDb'
 

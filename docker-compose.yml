@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: trucking-hero-pwa
+    ports:
+      - "3001:3001"
+    environment:
+      - NUXT_AIRTABLE_PAT=${NUXT_AIRTABLE_PAT}
+      - NUXT_AIRTABLE_BASE_ID=${NUXT_AIRTABLE_BASE_ID}
+      - JWT_SECRET=${JWT_SECRET}
+    restart: unless-stopped

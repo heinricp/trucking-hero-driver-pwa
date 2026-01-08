@@ -81,7 +81,8 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { liveQuery } from 'dexie'
+import pkg from 'dexie'
+const { liveQuery } = pkg
 import { useDb, clearDatabase, type OrderRow } from '~/composables/useDb'
 
 const router = useRouter()

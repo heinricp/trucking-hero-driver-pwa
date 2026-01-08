@@ -91,7 +91,8 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { liveQuery } from 'dexie'
+import pkg from 'dexie'
+const { liveQuery } = pkg
 import { useDb, clearDatabase, type OrderRow, type TruckRow } from '~/composables/useDb'
 
 const route = useRoute()

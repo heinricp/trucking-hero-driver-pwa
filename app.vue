@@ -62,7 +62,8 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { Dexie } from 'dexie'
+import pkg from 'dexie'
+const { Dexie } = pkg
 import { useAppStore } from '~/stores/app'
 import { useSync } from '~/composables/useSync'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'

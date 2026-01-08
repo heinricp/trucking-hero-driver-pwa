@@ -1,0 +1,11 @@
+.output
+.nuxt
+node_modules
+*.log
+.env
+.git
+.github
+.gitignore
+.editorconfig
+README.md
+docs

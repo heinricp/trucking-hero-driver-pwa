@@ -80,7 +80,8 @@
 
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
-import { liveQuery } from 'dexie'
+import pkg from 'dexie'
+const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
 import { useDb, type ProfileRow, type LoadRow, clearDatabase } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
