@@ -6,9 +6,29 @@ export const useAppStore = defineStore('app', {
     isSyncing: false as boolean,
     syncProgress: 0 as number,
     syncStatusText: '' as string,
-    backgroundSyncStarted: false as boolean
+    backgroundSyncStarted: false as boolean,
+    toast: {
+      show: false as boolean,
+      message: '' as string,
+      type: 'info' as 'info' | 'success' | 'error' | 'warning'
+    }
   }),
   actions: {
+    showToast(message: string, type: 'info' | 'success' | 'error' | 'warning' = 'info') {
+      this.toast.message = message
+      this.toast.type = type
+      this.toast.show = true
+      
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        if (this.toast.message === message) {
+          this.toast.show = false
+        }
+      }, 5000)
+    },
+    hideToast() {
+      this.toast.show = false
+    },
     toggleDarkMode() {
       this.darkMode = !this.darkMode
     },

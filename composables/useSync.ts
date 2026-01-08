@@ -18,6 +18,7 @@ export function useSync() {
   const handleAuthError = async (e: any) => {
     if (e.statusCode === 401 && process.client && navigator.onLine) {
         console.error('[DEBUG_LOG] Session expired or invalid. Clearing session.')
+        appStore.showToast('Your session has expired. Please log in again.', 'warning')
         localStorage.removeItem('hero_token')
         localStorage.removeItem('hero_token_ts')
         await db.profile.clear()

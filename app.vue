@@ -2,6 +2,7 @@
   <div class="app-layout">
     <NuxtPwaManifest />
     <Sidebar />
+    <Toast />
     
     <!-- Global Sync Progress Bar -->
     <div v-if="appStore.isSyncing && appStore.syncProgress > 0" class="sync-progress-container">
