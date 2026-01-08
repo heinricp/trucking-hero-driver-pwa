@@ -4,6 +4,8 @@ export const useAppStore = defineStore('app', {
   state: () => ({
     darkMode: false as boolean,
     isSyncing: false as boolean,
+    syncProgress: 0 as number,
+    syncStatusText: '' as string,
     backgroundSyncStarted: false as boolean
   }),
   actions: {
@@ -15,6 +17,12 @@ export const useAppStore = defineStore('app', {
     },
     setIsSyncing(value: boolean) {
       this.isSyncing = value
+    },
+    setSyncProgress(value: number) {
+      this.syncProgress = value
+    },
+    setSyncStatusText(value: string) {
+      this.syncStatusText = value
     },
     setBackgroundSyncStarted(value: boolean) {
       this.backgroundSyncStarted = value

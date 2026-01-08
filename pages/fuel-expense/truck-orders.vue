@@ -54,7 +54,7 @@
                   type="button" 
                   class="icon-btn action-icon" 
                   title="View Document"
-                  @click.stop="openUrl(order.supplierOrderDocUrl)"
+                  @click.stop="viewDocument(order)"
                 >
                   📄
                 </button>
@@ -181,6 +181,20 @@ function getGisLink(location: string | string[] | undefined) {
   if (!location) return 'https://www.google.co.za/maps'
   const id = Array.isArray(location) ? location[0] : location
   return refuelingLocationsMap.value[id]?.gisLink || 'https://www.google.co.za/maps'
+}
+
+function viewDocument(order: OrderRow) {
+  if (order.supplierOrderDocBlob) {
+    try {
+      const url = URL.createObjectURL(order.supplierOrderDocBlob)
+      window.open(url, '_blank')
+    } catch (e) {
+      console.error('Failed to open local document:', e)
+      if (order.supplierOrderDocUrl) openUrl(order.supplierOrderDocUrl)
+    }
+  } else if (order.supplierOrderDocUrl) {
+    openUrl(order.supplierOrderDocUrl)
+  }
 }
 
 function openUrl(url: string | undefined) {

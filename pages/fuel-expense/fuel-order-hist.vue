@@ -61,8 +61,8 @@
                 </div>
                 <div class="status-indicator">
                   <span class="label">Sync Status:</span>
-                  <span :class="['badge', order.status === 'synced' ? 'badge-uploaded' : 'badge-pending']">
-                    {{ order.status === 'synced' ? 'Uploaded' : 'Pending' }}
+                  <span :class="['badge', getSyncStatusClass(order.status)]">
+                    {{ getSyncStatusLabel(order.status) }}
                   </span>
                 </div>
               </div>
@@ -162,6 +162,24 @@ function formatDate(dateStr: string) {
     return d.toLocaleString()
   } catch (e) {
     return dateStr
+  }
+}
+
+function getSyncStatusLabel(status: string) {
+  switch (status) {
+    case 'synced': return 'Uploaded'
+    case 'failed': return 'Failed'
+    case 'orphaned': return 'Orphaned'
+    default: return 'Pending'
+  }
+}
+
+function getSyncStatusClass(status: string) {
+  switch (status) {
+    case 'synced': return 'badge-uploaded'
+    case 'failed': return 'badge-failed'
+    case 'orphaned': return 'badge-orphaned'
+    default: return 'badge-pending'
   }
 }
 </script>
@@ -318,6 +336,17 @@ function formatDate(dateStr: string) {
 .badge-pending {
   background-color: #f3f4f6;
   color: #374151;
+}
+
+.badge-failed {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-orphaned {
+  background-color: #e5e7eb;
+  color: #374151;
+  border: 1px dashed #9ca3af;
 }
 
 @media (max-width: 480px) {

@@ -2,6 +2,13 @@
   <div class="app-layout">
     <NuxtPwaManifest />
     <Sidebar />
+    
+    <!-- Global Sync Progress Bar -->
+    <div v-if="appStore.isSyncing && appStore.syncProgress > 0" class="sync-progress-container">
+      <div class="sync-progress-bar" :style="{ width: appStore.syncProgress + '%' }"></div>
+      <div class="sync-status-text">{{ appStore.syncStatusText }} {{ appStore.syncProgress }}%</div>
+    </div>
+
     <div :class="['main-content', { 'no-padding': isAuthPage }]">
       <NuxtPage />
     </div>
@@ -22,14 +29,44 @@
 .main-content:not(.no-padding) {
   padding-top: 4rem;
 }
+
+.sync-progress-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #e5e7eb;
+  z-index: 9999;
+}
+
+.sync-progress-bar {
+  height: 100%;
+  background: #3b82f6;
+  transition: width 0.3s ease;
+}
+
+.sync-status-text {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: #1e40af;
+  pointer-events: none;
+}
 </style>
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { Dexie } from 'dexie'
+import { useAppStore } from '~/stores/app'
 import { useSync } from '~/composables/useSync'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 
+const appStore = useAppStore()
 const { startBackgroundSync } = useSync()
 const route = useRoute()
 

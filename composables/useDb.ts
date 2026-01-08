@@ -26,6 +26,7 @@ export interface OrderRow {
   updatedAt: number
   supplierOrderNr?: string
   supplierOrderDocUrl?: string
+  supplierOrderDocBlob?: Blob
   litersPumped?: number
   odometer?: number
   amountRand?: number

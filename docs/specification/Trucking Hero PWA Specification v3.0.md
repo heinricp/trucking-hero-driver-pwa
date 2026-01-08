@@ -293,9 +293,8 @@ Based on the provided schema, the following tables are relevant for the MVP.
 
 
 - The app must identify the Supplier order doc (fldxS9e9oB0e9K7pA) attachment.
-
-- On initial sync, the app must download the actual binary files for all open orders to IndexedDB.
-
+- On initial sync, the app must download the actual binary files for all open orders to IndexedDB. Store the document as a blob to enable offline viewing.
+- The Supplier order doc is only downloaded for viewing purposes, and the online version can always be viewed as the correct version of the document.
 - UI Feedback: Display a progress bar ("Downloading documents...") to encourage the user to keep the app open during this process.
 
 

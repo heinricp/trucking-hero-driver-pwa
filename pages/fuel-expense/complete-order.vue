@@ -23,7 +23,17 @@
 
       <div class="content-section">
         <h1>Complete Order</h1>
-        <h2 v-if="order">Complete order: {{ order.supplierOrderNr || 'N/A' }}</h2>
+        <h2 v-if="order" class="order-subtitle">
+          Complete order: {{ order.supplierOrderNr || 'N/A' }}
+          <button 
+            v-if="order.supplierOrderDocUrl" 
+            type="button" 
+            class="btn-view-doc" 
+            @click="viewDocument(order)"
+          >
+            📄 View Doc
+          </button>
+        </h2>
         <h2 v-else-if="loading">Loading order details...</h2>
         <h2 v-else>Order not found</h2>
 
@@ -143,9 +153,9 @@
               ✅ Order saved online!
             </div>
             <div v-else-if="savedLocally" class="success-message">
-              ✅ Order saved locally! It will be synced in the background.
+              ✅ The data could not be saved online and will be saved later!
             </div>
-            <button v-if="!savedLocally || saveError" type="submit" class="btn-submit" :disabled="saving">
+            <button v-if="(!savedLocally && !savedOnline) || saveError" type="submit" class="btn-submit" :disabled="saving">
               {{ saving ? 'Saving...' : 'Save Fuel Expense' }}
             </button>
           </div>
@@ -389,7 +399,7 @@ async function saveOrder() {
       })
     }
     
-    // Success!
+    // Initial Success Message
     savedLocally.value = true
     saveError.value = ''
     
@@ -402,19 +412,16 @@ async function saveOrder() {
       console.log('[DEBUG_LOG] Order status after sync:', finalOrder?.status)
       if (finalOrder?.status === 'synced') {
         savedOnline.value = true
+        // Optional: clear savedLocally to only show "saved online"
+        // savedLocally.value = false 
       } else {
         // If it's not synced, it might have failed or still be in queue
-        const syncItems = await db.syncQueue.where('recordId').equals(order.value.id).toArray()
-        console.log('[DEBUG_LOG] Sync items for this record:', syncItems.length)
-        const failedItem = syncItems.find(item => item.status === 'failed')
-        if (failedItem) {
-          console.error('[DEBUG_LOG] Sync failed item:', failedItem.error)
-          saveError.value = 'The data could not be saved. Please try again!'
-        }
+        // But it was saved locally, so we don't show a red error.
+        console.log('[DEBUG_LOG] Sync did not complete immediately.')
       }
     } catch (syncErr) {
       console.error('Sync failed:', syncErr)
-      saveError.value = 'The data could not be saved. Please try again!'
+      // We don't set saveError here because it was saved locally
     }
   } catch (e: any) {
     console.error('Save failed:', e)
@@ -437,6 +444,29 @@ function goOrders() {
   } else {
     router.push('/fuel-expense/select-truck')
   }
+}
+
+function viewDocument(order: OrderRow) {
+  if (order.supplierOrderDocBlob) {
+    try {
+      const url = URL.createObjectURL(order.supplierOrderDocBlob)
+      window.open(url, '_blank')
+    } catch (e) {
+      console.error('Failed to open local document:', e)
+      if (order.supplierOrderDocUrl) openUrl(order.supplierOrderDocUrl)
+    }
+  } else if (order.supplierOrderDocUrl) {
+    openUrl(order.supplierOrderDocUrl)
+  }
+}
+
+function openUrl(url: string | undefined) {
+  if (!url) return
+  let targetUrl = url.trim()
+  if (targetUrl && !/^https?:\/\//i.test(targetUrl)) {
+    targetUrl = `https://${targetUrl}`
+  }
+  window.open(targetUrl, '_blank')
 }
 
 async function logout() {
@@ -520,6 +550,35 @@ async function logout() {
   font-weight: 600;
   color: #4b5563;
   margin-bottom: 1.5rem;
+}
+
+.order-subtitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.btn-view-doc {
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.btn-view-doc:hover {
+  background: #e5e7eb;
 }
 
 .order-form {

@@ -163,18 +163,46 @@ export function useSync() {
         }))
 
         // Merge instead of clear to preserve offline changes that are not yet synced
-        // await db.orders.clear()
-        // We only clear if we want to ensure we don't have zombie records, but we have housekeeping for that.
-        // The spec says: "The data stored by the driver while offline will take preference over changes made by the office staff online."
-        
         for (const order of enrichedOrders) {
           const local = await db.orders.get(order.id)
-          if (local && local.status !== 'synced' && local.status !== 'orphaned') {
-            // Keep local version if it's pending/failed
+          // Protect user-entered data that hasn't synced yet (completed/failed)
+          if (local && (local.status === 'completed' || local.status === 'failed')) {
             continue
           }
+          // The user confirmed that the local blob can always be overwritten with the latest document stored online.
+          // This ensures that any updates to the document by the office are reflected locally.
           await db.orders.put(order)
         }
+
+        // F3.3: Aggressive Pre-fetch of Supplier order documents
+        const openOrders = enrichedOrders.filter(o => !o.litersPumped && o.supplierOrderDocUrl)
+        if (openOrders.length > 0) {
+          console.log(`[DEBUG_LOG] Pre-fetching ${openOrders.length} documents...`)
+          appStore.setSyncStatusText('Downloading documents...')
+          let downloaded = 0
+          for (const order of openOrders) {
+            try {
+              const localOrder = await db.orders.get(order.id)
+              if (localOrder && localOrder.supplierOrderDocBlob) {
+                // Already downloaded
+                downloaded++
+                continue
+              }
+
+              const blob = await $fetch<Blob>(order.supplierOrderDocUrl!, {
+                responseType: 'blob'
+              })
+              await db.orders.update(order.id, { supplierOrderDocBlob: blob })
+              downloaded++
+              appStore.setSyncProgress(Math.round((downloaded / openOrders.length) * 100))
+            } catch (err) {
+              console.error(`Failed to download doc for order ${order.id}:`, err)
+            }
+          }
+          appStore.setSyncProgress(0)
+          appStore.setSyncStatusText('')
+        }
+
         await log('info', `Synced ${enrichedOrders.length} orders`)
       }
     } catch (e) {
@@ -206,19 +234,19 @@ export function useSync() {
 
   const housekeeping = async () => {
     try {
-      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-      // An old order is one that has not been updated in the last 7 days 
-      // AND where Liters pumped is not empty 
-      // AND where it was successfully synced to the airtable base.
-      const oldOrders = await db.orders
-        .where('updatedAt').below(sevenDaysAgo)
-        .and(order => !!order.litersPumped && order.status === 'synced')
+      const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000
+      
+      // Successful and Orphaned records can be deleted from local storage 
+      // after 30 days from the last status update (updatedAt).
+      const oldRecords = await db.orders
+        .where('updatedAt').below(thirtyDaysAgo)
+        .and(order => order.status === 'synced' || order.status === 'orphaned')
         .toArray()
 
-      if (oldOrders.length > 0) {
-        const idsToDelete = oldOrders.map(o => o.id)
+      if (oldRecords.length > 0) {
+        const idsToDelete = oldRecords.map(o => o.id)
         await db.orders.bulkDelete(idsToDelete)
-        await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced orders`)
+        await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced/orphaned orders`)
       }
     } catch (e) {
       console.error('Housekeeping failed:', e)
