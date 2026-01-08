@@ -1,35 +1,11 @@
 export default defineEventHandler(async (event) => {
-    const { userId } = await useAuth(event)
+    const { userId, clientId, clientName } = await useAuth(event)
     const { fetchTable } = useAirtable()
 
     try {
-        // 1. Get User's Client ID
-        const userResponse: any = await fetchTable('Users', {
-            filterByFormula: `RECORD_ID() = '${userId}'`
-        })
-        
-        if (!userResponse.records || userResponse.records.length === 0) {
-            return { error: 'User not found' }
-        }
-
-        const userClientIdRaw = userResponse.records[0].fields['Trucking hero clients']
-        const userClientId = Array.isArray(userClientIdRaw) ? userClientIdRaw[0] : userClientIdRaw
-
-        if (!userClientId) {
+        if (!clientId || !clientName) {
             return { refuelingLocations: [], truckingHeroClients: [] }
         }
-
-        // 2. Fetch the Client details (to get Name for filtering locations and for client table)
-        const clientResponse: any = await fetchTable('Trucking hero clients', {
-            filterByFormula: `RECORD_ID() = '${userClientId}'`
-        })
-
-        if (!clientResponse.records || clientResponse.records.length === 0) {
-            return { refuelingLocations: [], truckingHeroClients: [] }
-        }
-
-        const clientRecord = clientResponse.records[0]
-        const clientName = clientRecord.fields['Client']
 
         // 3. Fetch Refueling Locations for this client
         // Formula must use Name because linked fields evaluate to names in formulas
@@ -50,11 +26,11 @@ export default defineEventHandler(async (event) => {
                 province: r.fields['Province'],
                 updatedAt: Date.now()
             })),
-            truckingHeroClients: clientResponse.records.map((r: any) => ({
-                id: r.id,
-                name: r.fields['Client'] || '',
+            truckingHeroClients: [{
+                id: clientId,
+                name: clientName,
                 updatedAt: Date.now()
-            }))
+            }]
         }
     } catch (e: any) {
         console.error('Refueling locations sync error:', e)

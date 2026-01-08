@@ -1,11 +1,12 @@
 export default defineEventHandler(async (event) => {
-    const { userId } = await useAuth(event)
+    const { userId, clientId, clientName } = await useAuth(event)
     const { fetchTable } = useAirtable()
 
     try {
-        // 1. Get User's Client ID first
+        // 1. Get User's Current Load reference
         const userResponse: any = await fetchTable('Users', {
-            filterByFormula: `RECORD_ID() = '${userId}'`
+            filterByFormula: `RECORD_ID() = '${userId}'`,
+            fields: ['Current load']
         })
         
         if (!userResponse.records || userResponse.records.length === 0) {
@@ -22,31 +23,35 @@ export default defineEventHandler(async (event) => {
 
         // 2. Fetch the specific Load by its Reference Number
         // We filter by reference number and ensure it's not marked as done
-        const filterFormula = `AND(` +
+        // We also optionally verify the client if clientName is available
+        let filterFormula = `AND(` +
             `{Our reference number} = '${currentLoadRef}', ` +
             `{Multiple loads driver update} != 'Done with loads trip'` +
         `)`
+        
+        if (clientName) {
+            // Adding client filter for extra security as per Requirement 3.5
+            filterFormula = `AND(` +
+                `{Our reference number} = '${currentLoadRef}', ` +
+                `{Multiple loads driver update} != 'Done with loads trip', ` +
+                `SEARCH('${clientName}', {Trucking hero clients} & "")` +
+            `)`
+        }
 
-        // Use cellFormat: 'string' to get display names for linked records (Truck, Locations)
-        // Note: timeZone and userLocale are REQUIRED when using cellFormat: 'string'
         const loadsResponse: any = await fetchTable('LoadsOrders', {
-            filterByFormula: filterFormula,
-            cellFormat: 'string',
-            timeZone: 'Africa/Johannesburg',
-            userLocale: 'en-US'
+            filterByFormula: filterFormula
         })
 
         return {
             loads: loadsResponse.records.map((r: any) => ({
                 id: r.id,
-                // With cellFormat: 'string', we might need to parse the reference number
                 referenceNumber: parseInt(r.fields['Our reference number']) || 0,
-                truckId: r.fields['Truck'] || '', 
-                truckName: r.fields['Truck'] || 'Unknown Truck', 
-                clientName: r.fields['Clients'] || '',
+                truckId: Array.isArray(r.fields['Truck']) ? r.fields['Truck'][0] : (r.fields['Truck'] || ''), 
+                truckName: '', // Will be enriched client-side
+                clientName: Array.isArray(r.fields['Trucking hero clients']) ? r.fields['Trucking hero clients'][0] : (r.fields['Trucking hero clients'] || ''),
                 latestNote: r.fields['Latest note from driver'],
-                pickupLocation1: r.fields['Pickup location 1'] || '',
-                dropOffLocation1: r.fields['Drop off location 1'] || '',
+                pickupLocation1: Array.isArray(r.fields['Pickup location 1']) ? r.fields['Pickup location 1'][0] : (r.fields['Pickup location 1'] || ''),
+                dropOffLocation1: Array.isArray(r.fields['Drop off location 1']) ? r.fields['Drop off location 1'][0] : (r.fields['Drop off location 1'] || ''),
                 multipleLoadsDriverUpdate: r.fields['Multiple loads driver update'] || '',
                 updatedAt: Date.now()
             }))

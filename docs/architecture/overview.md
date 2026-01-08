@@ -83,6 +83,47 @@ graph TD
 3. **Verification:** User clicks link -> PWA sends token to BFF -> BFF validates (token matches & not expired) -> BFF returns long-lived JWT.
 4. **Session:** The JWT is stored locally to allow offline access. If the token expires while offline, the user can continue working.
 
+### 2.5 Local Database Schema (IndexedDB)
+
+The application uses **Dexie.js** to manage IndexedDB. All data displayed in the UI is queried from these local tables to ensure offline-first functionality.
+
+#### 2.5.1 Tables and Indexes
+
+| Table | Primary Key | Indexes | Description |
+| :--- | :--- | :--- | :--- |
+| `profile` | `id` | - | Stores current user profile and session metadata. |
+| `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders (both open and completed). |
+| `loads` | `id` | `truckId`, `updatedAt` | Current and historical load information. |
+| `locations` | `id` | `name`, `updatedAt` | Lookup table for pickup/drop-off location names. |
+| `trucks` | `id` | `reg`, `name`, `updatedAt` | List of available trucks for the client. |
+| `refuelingLocations` | `id` | `shortName`, `updatedAt` | List of authorized refueling stations. |
+| `truckingHeroClients` | `id` | `name`, `updatedAt` | Organization/Client details. |
+| `syncQueue` | `++id` | `status`, `table`, `ts` | Background synchronization tasks. |
+| `logs` | `++id` | `ts` | Local system and sync logs for debugging. |
+
+#### 2.5.2 Data Models (Key Entities)
+
+**Profile (`ProfileRow`)**
+Stores the logged-in user's context. `id` is always set to `'me'`.
+- `airtableId`: Technical Record ID for the user from the Users Airtable.
+- `truckingHeroClientId`: Used for data filtering.
+- `lastSync`: Timestamp of the last successful full synchronization.
+
+**Fuel Order (`OrderRow`)**
+Represents a fuel expense record. 
+- `status`: Tracks the lifecycle of the record (`pending`, `synced`, `failed`, `orphaned`).
+- `supplierOrderDocBlob`: Stores the PDF document as a binary blob for offline access.
+- `truckId` & `truckName`: Technical and display identifiers for the vehicle.
+
+**Load (`LoadRow`)**
+Stores information about assigned loads.
+- `pickupLocation1` & `dropOffLocation1`: These fields store the technical ID from Airtable, but are enriched with display names from the `locations` table during sync.
+
+**Sync Queue (`SyncQueueRow`)**
+The backbone of the offline-first write strategy.
+- `payload`: Contains the changed fields to be sent to the BFF.
+- `retries`: Number of failed sync attempts (max 5).
+
 ## 3. Technology Stack
 
 | Layer | Technology |

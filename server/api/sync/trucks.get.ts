@@ -1,28 +1,8 @@
 export default defineEventHandler(async (event) => {
-    const { userId } = await useAuth(event)
+    const { userId, clientId, clientName } = await useAuth(event)
     const { fetchTable } = useAirtable()
 
     try {
-        // 1. Get User's Client Name first
-        // We use cellFormat: 'string' to get the display name of the client
-        const userResponse: any = await fetchTable('Users', {
-            filterByFormula: `RECORD_ID() = '${userId}'`,
-            cellFormat: 'string',
-            timeZone: 'Africa/Johannesburg',
-            userLocale: 'en-US'
-        })
-        
-        if (!userResponse.records || userResponse.records.length === 0) {
-            throw createError({
-                statusCode: 404,
-                statusMessage: 'User not found'
-            })
-        }
-
-        const userFields = userResponse.records[0].fields
-        // When using cellFormat: 'string', linked fields return the display name(s)
-        const clientName = userFields['Trucking hero clients'] || ''
-
         if (!clientName) {
             return { trucks: [] }
         }

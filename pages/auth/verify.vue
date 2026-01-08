@@ -66,7 +66,7 @@ onMounted(async () => {
       username: data.user.username,
       name: data.user.name, 
       email: data.user.email, 
-      truckingHeroClientId: '' 
+      truckingHeroClientId: data.user.truckingHeroClientId 
     })
 
     // Bootstrap and Start background sync immediately after verification

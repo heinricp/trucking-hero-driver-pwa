@@ -15,7 +15,17 @@ export const useAirtable = () => {
     })
 
     const fetchTable = async (tableName: string, options: any = {}) => {
-        const query = new URLSearchParams(options).toString()
+        const params = new URLSearchParams()
+        for (const [key, value] of Object.entries(options)) {
+            if (value === undefined || value === null) continue
+            
+            if (Array.isArray(value)) {
+                value.forEach(v => params.append(`${key}[]`, v))
+            } else {
+                params.append(key, String(value))
+            }
+        }
+        const query = params.toString()
         const url = `https://api.airtable.com/v0/${baseId}/${tableName}?${query}`
 
         const headers = {

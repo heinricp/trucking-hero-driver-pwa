@@ -21,6 +21,7 @@ export async function bootstrapAfterLogin() {
   // create tables (Dexie does this on first open), and ensure arrays exist
   await db.orders.count()
   await db.trucks.count()
+  await db.locations.count()
   await db.loads.count()
   await db.refuelingLocations.count()
   await db.truckingHeroClients.count()

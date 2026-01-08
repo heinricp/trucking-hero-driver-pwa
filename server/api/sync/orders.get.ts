@@ -1,34 +1,11 @@
 export default defineEventHandler(async (event) => {
-    const { userId } = await useAuth(event)
+    const { userId, clientId, clientName } = await useAuth(event)
     const { fetchTable } = useAirtable()
 
     try {
-        // 1. Get User's Client ID
-        const userResponse: any = await fetchTable('Users', {
-            filterByFormula: `RECORD_ID() = '${userId}'`
-        })
-        
-        if (!userResponse.records || userResponse.records.length === 0) {
-            return { error: 'User not found' }
-        }
-
-        const userClientIdRaw = userResponse.records[0].fields['Trucking hero clients']
-        const userClientId = Array.isArray(userClientIdRaw) ? userClientIdRaw[0] : userClientIdRaw
-
-        if (!userClientId) {
+        if (!clientId || !clientName) {
             return { orders: [] }
         }
-
-        // 2. Fetch the Client details (to get Name for filtering)
-        const clientResponse: any = await fetchTable('Trucking hero clients', {
-            filterByFormula: `RECORD_ID() = '${userClientId}'`
-        })
-
-        if (!clientResponse.records || clientResponse.records.length === 0) {
-            return { orders: [] }
-        }
-
-        const clientName = clientResponse.records[0].fields['Client']
 
         // 3. Fetch Recent Fuel Orders from "All driver expenses"
         // Show Open orders OR completed in last 7 days
@@ -41,9 +18,7 @@ export default defineEventHandler(async (event) => {
         `)`
 
         const ordersResponse: any = await fetchTable('All driver expenses', {
-            filterByFormula: filterFormula,
-            timeZone: 'Africa/Johannesburg',
-            userLocale: 'en-US'
+            filterByFormula: filterFormula
         })
 
         // Fetching Truck names from Truck table is expensive per record.
@@ -70,7 +45,7 @@ export default defineEventHandler(async (event) => {
                     (Array.isArray(r.fields['Truck Name/Number (from Truck)']) ? r.fields['Truck Name/Number (from Truck)'][0] : r.fields['Truck Name/Number (from Truck)']) ||
                     ''
                 ),
-                truckingHeroClientId: userClientId,
+                truckingHeroClientId: clientId,
                 fuelExpense: r.fields['Fuel expense'] || '',
                 updatedAt: r.fields['Date and time'] ? new Date(r.fields['Date and time']).getTime() : Date.now(),
                 supplierOrderNr: r.fields['Supplier order nr'],

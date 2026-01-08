@@ -30,8 +30,17 @@ export default defineEventHandler(async (event) => {
 
     const user = users.records[0]
     const userId = user.id
-    const expiryStr = user.fields['magicauthexpiry']
+    
+    // 2. Check Active user status
+    const status = user.fields['Active user status']
+    if (status !== 'Active') {
+        throw createError({
+            statusCode: 403,
+            statusMessage: 'Account is inactive'
+        })
+    }
 
+    const expiryStr = user.fields['magicauthexpiry']
     if (!expiryStr) {
         throw createError({
             statusCode: 401,
@@ -42,7 +51,7 @@ export default defineEventHandler(async (event) => {
     const expiry = new Date(expiryStr)
     const now = new Date()
 
-    // 2. Check Expiry
+    // 3. Check Expiry
     if (now > expiry) {
         throw createError({
             statusCode: 401,
@@ -50,15 +59,31 @@ export default defineEventHandler(async (event) => {
         })
     }
 
-    // 3. Clear Token
+    // 4. Get Client Info
+    // Trucking hero clients is a linked field, in JSON mode it returns an array of IDs
+    const clientIds = user.fields['Trucking hero clients']
+    const clientId = Array.isArray(clientIds) ? clientIds[0] : ''
+    let clientName = ''
+
+    if (clientId) {
+        const clientResponse: any = await fetchTable('Trucking hero clients', {
+            filterByFormula: `RECORD_ID() = '${clientId}'`,
+            maxRecords: 1
+        })
+        if (clientResponse.records && clientResponse.records.length > 0) {
+            clientName = clientResponse.records[0].fields['Client'] || ''
+        }
+    }
+
+    // 5. Clear Token
     await updateRecord('Users', userId, {
         'magicauthtoken': '',
         'magicauthexpiry': null
     })
 
-    // 4. Return User Info with Signed JWT
+    // 6. Return User Info with Signed JWT
     const { signToken } = useJwt()
-    const sessionToken = await signToken(userId)
+    const sessionToken = await signToken(userId, clientId, clientName)
 
     return {
         token: sessionToken,
@@ -66,7 +91,9 @@ export default defineEventHandler(async (event) => {
             id: userId,
             username: user.fields['Username'],
             name: user.fields['Name'],
-            email: user.fields['Email']
+            email: user.fields['Email'],
+            truckingHeroClientId: clientId,
+            truckingHeroClientName: clientName
         }
     }
 })

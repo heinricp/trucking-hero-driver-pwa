@@ -1,10 +1,11 @@
-import { useDb, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, log } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type LocationRow, log } from '~/composables/useDb'
 import { useAppStore } from '~/stores/app'
 
 export function useSync() {
   const db = useDb()
   const appStore = useAppStore()
   const { isSyncing } = storeToRefs(appStore)
+  const router = useRouter()
   
   const getAuthHeader = () => {
     if (process.client) {
@@ -12,6 +13,18 @@ export function useSync() {
         return token ? { Authorization: `Bearer ${token}` } : {}
     }
     return {}
+  }
+
+  const handleAuthError = async (e: any) => {
+    if (e.statusCode === 401 && process.client && navigator.onLine) {
+        console.error('[DEBUG_LOG] Session expired or invalid. Clearing session.')
+        localStorage.removeItem('hero_token')
+        localStorage.removeItem('hero_token_ts')
+        await db.profile.clear()
+        router.push('/login')
+        return true
+    }
+    return false
   }
 
   const processSyncQueue = async () => {
@@ -94,6 +107,8 @@ export function useSync() {
           }
         }
       } catch (e: any) {
+        if (await handleAuthError(e)) return
+
         const errorMsg = e.data?.statusMessage || e.message || 'Unknown sync error'
         console.error(`Sync failed for item ${item.id}:`, errorMsg, e.data)
         const retries = (item.retries || 0) + 1
@@ -127,6 +142,7 @@ export function useSync() {
         await db.profile.put(data.profile)
       }
     } catch (e) {
+      if (await handleAuthError(e)) return
       console.error('Failed to sync profile:', e)
     }
   }
@@ -142,6 +158,7 @@ export function useSync() {
         await log('info', `Synced ${data.trucks.length} trucks`)
       }
     } catch (e) {
+      if (await handleAuthError(e)) return
       console.error('Failed to sync trucks:', e)
       await log('error', 'Failed to sync trucks')
     }
@@ -196,6 +213,7 @@ export function useSync() {
               downloaded++
               appStore.setSyncProgress(Math.round((downloaded / openOrders.length) * 100))
             } catch (err) {
+              if (await handleAuthError(err)) return
               console.error(`Failed to download doc for order ${order.id}:`, err)
             }
           }
@@ -206,6 +224,7 @@ export function useSync() {
         await log('info', `Synced ${enrichedOrders.length} orders`)
       }
     } catch (e) {
+      if (await handleAuthError(e)) return
       console.error('Failed to sync orders:', e)
       await log('error', 'Failed to sync orders')
     }
@@ -227,8 +246,26 @@ export function useSync() {
         await log('info', `Synced ${data.truckingHeroClients.length} trucking hero clients`)
       }
     } catch (e) {
+      if (await handleAuthError(e)) return
       console.error('Failed to sync refueling locations:', e)
       await log('error', 'Failed to sync refueling locations')
+    }
+  }
+
+  const syncLocations = async () => {
+    try {
+      const data = await $fetch<{ locations: LocationRow[] }>('/api/sync/locations', {
+        headers: getAuthHeader()
+      })
+      if (data.locations && Array.isArray(data.locations)) {
+        await db.locations.clear()
+        await db.locations.bulkPut(data.locations)
+        await log('info', `Synced ${data.locations.length} locations`)
+      }
+    } catch (e) {
+      if (await handleAuthError(e)) return
+      console.error('Failed to sync locations:', e)
+      await log('error', 'Failed to sync locations')
     }
   }
 
@@ -285,16 +322,38 @@ export function useSync() {
       await syncRefuelingLocations()
       console.log('[DEBUG_LOG] Refueling locations synced')
 
-      // 5. Sync loads
+      // 5. Sync locations (for loads)
+      await syncLocations()
+      console.log('[DEBUG_LOG] Locations synced')
+
+      // 6. Sync loads
       console.log('[DEBUG_LOG] Fetching loads...')
       const data = await $fetch<{ loads: LoadRow[] }>('/api/sync/loads', {
         headers: getAuthHeader()
       })
       
       if (data.loads && Array.isArray(data.loads)) {
+        // Enrich loads with truck, client and location names from local db
+        const trucks = await db.trucks.toArray()
+        const truckMap = new Map(trucks.map(t => [t.id, t.name]))
+        
+        const clients = await db.truckingHeroClients.toArray()
+        const clientMap = new Map(clients.map(c => [c.id, c.name]))
+
+        const locations = await db.locations.toArray()
+        const locationMap = new Map(locations.map(l => [l.id, l.name]))
+        
+        const enrichedLoads = data.loads.map(l => ({
+          ...l,
+          truckName: truckMap.get(l.truckId) || l.truckName || 'Unknown Truck',
+          clientName: clientMap.get(l.clientName) || l.clientName || '',
+          pickupLocation1: locationMap.get(l.pickupLocation1 || '') || l.pickupLocation1 || '',
+          dropOffLocation1: locationMap.get(l.dropOffLocation1 || '') || l.dropOffLocation1 || ''
+        }))
+
         // Clear old loads and insert new ones
         await db.loads.clear()
-        await db.loads.bulkPut(data.loads)
+        await db.loads.bulkPut(enrichedLoads)
         
         const now = Date.now()
         
@@ -304,10 +363,11 @@ export function useSync() {
           await db.profile.update('me', { lastSync: now })
         }
         
-        await log('info', `Synced ${data.loads.length} loads`)
-        console.log(`[DEBUG_LOG] Synced ${data.loads.length} loads`)
+        await log('info', `Synced ${enrichedLoads.length} loads`)
+        console.log(`[DEBUG_LOG] Synced ${enrichedLoads.length} loads`)
       }
     } catch (e) {
+      if (await handleAuthError(e)) return
       console.error('Failed to sync loads:', e)
       await log('error', 'Failed to sync loads')
     } finally {

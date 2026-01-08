@@ -19,5 +19,9 @@ export const useAuth = async (event: any) => {
     })
   }
 
-  return { userId: payload.userId }
+  return { 
+    userId: payload.userId,
+    clientId: payload.clientId,
+    clientName: payload.clientName
+  }
 }

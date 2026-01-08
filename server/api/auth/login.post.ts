@@ -42,6 +42,14 @@ export default defineEventHandler(async (event) => {
     const user = users.records[0]
     const userId = user.id
 
+    // Check Active user status
+    if (user.fields['Active user status'] !== 'Active') {
+        throw createError({
+            statusCode: 403,
+            statusMessage: 'Account is inactive'
+        })
+    }
+
     // 2. Generate Token
     const token = Math.floor(100000 + Math.random() * 900000).toString() // 6 digit code
 
