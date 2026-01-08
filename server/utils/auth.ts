@@ -1,20 +1,23 @@
-export const useAuth = (event: any) => {
-  // In a real app, this would verify a JWT from the Authorization header.
-  // For the MVP with mock JWTs, we extract the user ID from the 'mock-jwt-token-rec...' string.
-  
+export const useAuth = async (event: any) => {
   const authHeader = getHeader(event, 'Authorization')
   
-  // Default fallback for development if header is missing
-  if (!authHeader) {
-    return { userId: 'recSampleUser' }
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Unauthorized: Missing or invalid token'
+    })
   }
 
-  const token = authHeader.replace('Bearer ', '')
-  
-  if (token.startsWith('mock-jwt-token-')) {
-    return { userId: token.replace('mock-jwt-token-', '') }
+  const token = authHeader.split(' ')[1]
+  const { verifyToken } = useJwt()
+  const payload = await verifyToken(token)
+
+  if (!payload) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Unauthorized: Token invalid or expired'
+    })
   }
 
-  // Fallback
-  return { userId: 'recSampleUser' }
+  return { userId: payload.userId }
 }

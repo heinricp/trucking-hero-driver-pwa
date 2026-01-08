@@ -56,11 +56,12 @@ export default defineEventHandler(async (event) => {
         'magicauthexpiry': null
     })
 
-    // 4. Return User Info (Mock JWT for MVP)
-    // In a real app, we'd sign a JWT here.
-    // We'll return a simple object that the frontend can store.
+    // 4. Return User Info with Signed JWT
+    const { signToken } = useJwt()
+    const sessionToken = await signToken(userId)
+
     return {
-        token: 'mock-jwt-token-' + userId, // In real app, sign this
+        token: sessionToken,
         user: {
             id: userId,
             username: user.fields['Username'],

@@ -14,6 +14,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     airtablePat: process.env.NUXT_AIRTABLE_PAT || '',
     airtableBaseId: process.env.NUXT_AIRTABLE_BASE_ID || '',
+    jwtSecret: process.env.JWT_SECRET || 'fallback-secret-for-dev-only',
     public: {
       // Public keys if any
     }

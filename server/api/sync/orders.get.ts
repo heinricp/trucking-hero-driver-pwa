@@ -1,5 +1,5 @@
 export default defineEventHandler(async (event) => {
-    const { userId } = useAuth(event)
+    const { userId } = await useAuth(event)
     const { fetchTable } = useAirtable()
 
     try {
