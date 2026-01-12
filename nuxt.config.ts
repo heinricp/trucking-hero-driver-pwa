@@ -5,6 +5,8 @@ import { config } from 'dotenv'
 config()
 
 export default defineNuxtConfig({
+  ssr: false, // Switches to SPA mode so index.html is static and cacheable for offline boot
+
   modules: [
     '@vite-pwa/nuxt',
     '@vueuse/nuxt',
@@ -31,6 +33,7 @@ export default defineNuxtConfig({
     ]
   },
   pwa: {
+    registerType: 'autoUpdate', // Ensures the Service Worker takes control immediately
     manifest: {
       name: 'Trucking Hero',
       short_name: 'TruckingHero',
@@ -51,10 +54,10 @@ export default defineNuxtConfig({
     },
     workbox: {
       navigateFallback: '/',
-      globPatterns: process.env.NODE_ENV === 'production' ? ['**/*.{js,css,html,png,svg,ico}'] : []
+      globPatterns: ['**/*.{js,css,html,png,svg,ico}']
     },
     devOptions: {
-      enabled: false,
+      enabled: true, // Set to true to test offline/PWA features in dev mode
       type: 'module'
     }
   },
