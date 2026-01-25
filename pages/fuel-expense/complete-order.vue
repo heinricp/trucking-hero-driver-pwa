@@ -3,7 +3,7 @@
     <div class="page-card">
       <div class="header-section">
         <div class="brand">
-          <h1>Trucking Hero</h1>
+          <BrandLogo />
         </div>
         <div class="header-right">
           <button type="button" class="btn-home" @click="goHome">
@@ -505,11 +505,9 @@ async function logout() {
   align-items: center;
 }
 
-.brand h1 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #111827;
-  margin: 0;
+.brand {
+  display: flex;
+  align-items: center;
 }
 
 .header-right {

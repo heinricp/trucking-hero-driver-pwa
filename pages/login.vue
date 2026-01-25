@@ -1,7 +1,7 @@
 <template>
   <div class="login-container">
     <div class="login-card">
-      <img src="/pwa-192x192.png" alt="Trucking Hero" class="logo" />
+      <BrandLogo class="login-logo" />
       <h1>Trucking Hero</h1>
       <p class="subtitle">Sign in with your email</p>
 
@@ -93,12 +93,14 @@ h1 {
   font-size: 1.75rem;
 }
 
-.logo {
+.login-logo {
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+:deep(.login-logo .logo-img) {
   width: 64px;
   height: 64px;
-  border-radius: 12px;
-  margin: 0 auto 0.75rem;
-  display: block;
 }
 
 .subtitle {

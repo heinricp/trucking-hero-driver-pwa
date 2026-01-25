@@ -3,7 +3,7 @@
     <div class="home-card">
       <div class="home-header">
         <div class="brand">
-          <h1>Trucking Hero</h1>
+          <BrandLogo />
         </div>
         <div class="header-right">
           <span class="status">{{ statusText }}</span>
@@ -175,13 +175,12 @@ function viewHistory() {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1.5rem;
+  gap: 1rem;
 }
 
-.brand h1 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #111827;
+.brand {
+  display: flex;
+  align-items: center;
 }
 
 .header-right {
@@ -193,6 +192,7 @@ function viewHistory() {
 .status {
   font-size: 0.75rem;
   color: #6b7280;
+  white-space: nowrap;
 }
 
 .btn-sync {
