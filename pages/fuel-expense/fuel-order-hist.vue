@@ -51,6 +51,10 @@
                 <span class="label">Liters pumped:</span>
                 <span class="value">{{ order.litersPumped || 'N/A' }}</span>
               </div>
+              <div v-if="order.lastEditedBy" class="info-row">
+                <span class="label">Edited by:</span>
+                <span class="value">{{ order.lastEditedBy }}</span>
+              </div>
               
               <div class="status-row">
                 <div class="status-indicator">
@@ -95,8 +99,9 @@ const refuelingLocationsMap = ref<Record<string, { name: string }>>({})
 let ordersSub: any = null
 let locationsSub: any = null
 
-onMounted(() => {
-  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+onMounted(async () => {
+  const profile = await db.profile.get('me')
+  const currentUserIdentifier = profile ? (profile.username || profile.airtableId) : null
 
   // pending and recently (last 7 days) completed fuel orders
   ordersSub = liveQuery(() => 
@@ -108,6 +113,11 @@ onMounted(() => {
     next: (val) => {
       const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
       historyOrders.value = (val as OrderRow[]).filter(o => {
+        // Requirement: Only display those where the last edited by is not empty and where it matches the current user
+        if (!o.lastEditedBy || !currentUserIdentifier || o.lastEditedBy !== currentUserIdentifier) {
+          return false
+        }
+        
         if (o.status !== 'synced') return true 
         return o.updatedAt > sevenDaysAgo 
       })

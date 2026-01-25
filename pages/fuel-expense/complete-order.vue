@@ -311,6 +311,7 @@ async function saveOrder() {
       odometer: formData.odometer || 0,
       litersPumped: formData.litersPumped || 0,
       amountRand: finalAmount,
+      lastEditedBy: profile.username || profile.airtableId || '',
       updatedAt: Date.now()
     }
 

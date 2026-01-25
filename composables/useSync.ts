@@ -177,7 +177,8 @@ export function useSync() {
         
         const enrichedOrders = data.orders.map(o => ({
           ...o,
-          truckName: truckMap.get(o.truckId) || o.truckName || ''
+          truckName: truckMap.get(o.truckId) || o.truckName || '',
+          lastEditedBy: o.lastEditedBy || ''
         }))
 
         // Merge instead of clear to preserve offline changes that are not yet synced

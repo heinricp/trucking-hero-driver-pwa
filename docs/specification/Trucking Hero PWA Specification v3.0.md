@@ -370,7 +370,7 @@ The visibility of the Amount (Rand) (fld9QsrxSoLalReoZ) field depends on the val
 
 - Flag items that have "Failed" after 5 retries.
 
-- All synced items should be displayed.
+- Only display fuel orders which the user last updated. Do not dispay orders where the last updated by is empty or not the current looged-in user.
 
 
 ### 5.4. F4: Image Handling (Content API)

@@ -33,6 +33,7 @@ export interface OrderRow {
   odometer?: number
   amountRand?: number
   refuelingLocationName?: string | string[]
+  lastEditedBy?: string
   hasPredefinedRate?: boolean
   fuelPrice?: number
 }

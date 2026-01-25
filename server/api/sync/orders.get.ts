@@ -54,6 +54,7 @@ export default defineEventHandler(async (event) => {
                 odometer: r.fields['Odometer'] ? parseInt(r.fields['Odometer']) : undefined,
                 amountRand: r.fields['Amount (Rand)'] ? parseFloat(r.fields['Amount (Rand)']) : undefined,
                 refuelingLocationName: r.fields['Refueling location'] || '',
+                lastEditedBy: r.fields['Last edited by'] || '',
                 hasPredefinedRate: (Array.isArray(r.fields['Has predefined rate (from Refueling location)']) ? r.fields['Has predefined rate (from Refueling location)'][0] === 'Yes' : r.fields['Has predefined rate (from Refueling location)'] === 'Yes'),
                 fuelPrice: (
                     (Array.isArray(r.fields['Current fuel price/L (pre neg) (from Refueling location)']) ? parseFloat(r.fields['Current fuel price/L (pre neg) (from Refueling location)'][0]) : undefined) ||
