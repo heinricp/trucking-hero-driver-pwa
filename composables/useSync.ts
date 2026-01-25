@@ -21,6 +21,8 @@ export function useSync() {
         appStore.showToast('Your session has expired. Please log in again.', 'warning')
         localStorage.removeItem('hero_token')
         localStorage.removeItem('hero_token_ts')
+        appStore.resetSyncStatus()
+        appStore.setBackgroundSyncStarted(false)
         await db.profile.clear()
         router.push('/login')
         return true
@@ -315,6 +317,10 @@ export function useSync() {
       console.log('[DEBUG_LOG] syncLoads already in progress, skipping.')
       return
     }
+    
+    // Safety check: if we're here, we're starting a fresh sync.
+    // Reset status just in case it was partially set
+    appStore.resetSyncStatus()
     appStore.setIsSyncing(true)
     
     try {
@@ -394,11 +400,14 @@ export function useSync() {
         console.log(`[DEBUG_LOG] Synced ${enrichedLoads.length} loads`)
       }
     } catch (e) {
-      if (await handleAuthError(e)) return
+      if (await handleAuthError(e)) {
+        appStore.resetSyncStatus()
+        return
+      }
       console.error('Failed to sync loads:', e)
       await log('error', 'Failed to sync loads')
     } finally {
-      appStore.setIsSyncing(false)
+      appStore.resetSyncStatus()
       console.log('[DEBUG_LOG] syncLoads finished')
     }
   }
@@ -414,6 +423,9 @@ export function useSync() {
       }
       return
     }
+
+    // Reset status on start to be safe
+    appStore.resetSyncStatus()
 
     console.log('[DEBUG_LOG] Starting background sync process.')
     appStore.setBackgroundSyncStarted(true)

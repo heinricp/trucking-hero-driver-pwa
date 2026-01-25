@@ -135,7 +135,7 @@ async function logout() {
       localStorage.removeItem('hero_token_ts')
       const appStore = useAppStore()
       appStore.setBackgroundSyncStarted(false)
-      appStore.setIsSyncing(false)
+      appStore.resetSyncStatus()
       await clearDatabase()
     } catch (e) { /* noop */ }
   }

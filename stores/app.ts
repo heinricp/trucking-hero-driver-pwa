@@ -38,6 +38,11 @@ export const useAppStore = defineStore('app', {
     setIsSyncing(value: boolean) {
       this.isSyncing = value
     },
+    resetSyncStatus() {
+      this.isSyncing = false
+      this.syncProgress = 0
+      this.syncStatusText = ''
+    },
     setSyncProgress(value: number) {
       this.syncProgress = value
     },

@@ -78,6 +78,9 @@ const isAuthPage = computed(() => {
 })
 
 onMounted(async () => {
+  // 0. Reset stuck sync state on boot
+  appStore.resetSyncStatus()
+
   // 1. Clean up legacy IndexedDB if it exists
   if (process.client) {
     try {

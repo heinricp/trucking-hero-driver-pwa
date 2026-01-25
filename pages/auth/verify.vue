@@ -57,7 +57,7 @@ onMounted(async () => {
     // Reset app store state for new session
     const appStore = useAppStore()
     appStore.setBackgroundSyncStarted(false)
-    appStore.setIsSyncing(false)
+    appStore.resetSyncStatus()
 
     // Store minimal profile in Dexie for offline access
     await upsertProfile({ 
