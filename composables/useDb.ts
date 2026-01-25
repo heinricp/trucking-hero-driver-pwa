@@ -56,13 +56,23 @@ export interface TruckingHeroClientRow {
   updatedAt: number
 }
 
+export interface ClientRow {
+  id: string
+  name: string
+  truckingHeroClientId: string[]
+  updatedAt: number
+}
+
 export interface LoadRow {
   id: string
   referenceNumber: number
   truckId: string
   truckName: string
   latestNote?: string
-  clientName?: string
+  truckingHeroClientId?: string
+  truckingHeroClientName?: string
+  loadClientId?: string
+  loadClientName?: string
   pickupLocation1?: string
   dropOffLocation1?: string
   multipleLoadsDriverUpdate?: string
@@ -106,6 +116,7 @@ class HeroDb extends Dexie {
   profile!: Table<ProfileRow, string>
   orders!: Table<OrderRow, string>
   loads!: Table<LoadRow, string>
+  clients!: Table<ClientRow, string>
   locations!: Table<LocationRow, string>
   trucks!: Table<TruckRow, string>
   refuelingLocations!: Table<RefuelingLocationRow, string>
@@ -115,10 +126,11 @@ class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(4).stores({
+    this.version(6).stores({
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',
+      clients: 'id, name, updatedAt',
       locations: 'id, name, updatedAt',
       trucks: 'id, reg, name, updatedAt',
       refuelingLocations: 'id, shortName, updatedAt',
@@ -164,6 +176,7 @@ export async function clearDatabase() {
     db.profile.clear(),
     db.orders.clear(),
     db.loads.clear(),
+    db.clients.clear(),
     db.locations.clear(),
     db.trucks.clear(),
     db.refuelingLocations.clear(),

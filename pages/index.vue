@@ -38,7 +38,7 @@
           </div>
           <div class="load-info">
             <div class="load-label">Client</div>
-            <div class="load-value">{{ currentLoad.clientName || 'Not specified' }}</div>
+            <div class="load-value">{{ currentLoad.loadClientName || 'Not specified' }}</div>
           </div>
           <div class="load-info">
             <div class="load-label">Multiple Loads Driver Update</div>

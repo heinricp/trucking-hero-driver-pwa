@@ -48,7 +48,9 @@ export default defineEventHandler(async (event) => {
                 referenceNumber: parseInt(r.fields['Our reference number']) || 0,
                 truckId: Array.isArray(r.fields['Truck']) ? r.fields['Truck'][0] : (r.fields['Truck'] || ''), 
                 truckName: '', // Will be enriched client-side
-                clientName: Array.isArray(r.fields['Trucking hero clients']) ? r.fields['Trucking hero clients'][0] : (r.fields['Trucking hero clients'] || ''),
+                truckingHeroClientId: Array.isArray(r.fields['Trucking hero clients']) ? r.fields['Trucking hero clients'][0] : (r.fields['Trucking hero clients'] || ''),
+                loadClientId: Array.isArray(r.fields['Clients']) ? r.fields['Clients'][0] : (r.fields['Clients'] || ''),
+                loadClientName: Array.isArray(r.fields['Clients (from Clients)']) ? r.fields['Clients (from Clients)'][0] : (r.fields['Clients (from Clients)'] || ''),
                 latestNote: r.fields['Latest note from driver'],
                 pickupLocation1: Array.isArray(r.fields['Pickup location 1']) ? r.fields['Pickup location 1'][0] : (r.fields['Pickup location 1'] || ''),
                 dropOffLocation1: Array.isArray(r.fields['Drop off location 1']) ? r.fields['Drop off location 1'][0] : (r.fields['Drop off location 1'] || ''),

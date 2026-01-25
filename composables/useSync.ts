@@ -1,4 +1,4 @@
-import { useDb, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type LocationRow, log } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type LocationRow, type ClientRow, log } from '~/composables/useDb'
 import { useAppStore } from '~/stores/app'
 
 export function useSync() {
@@ -271,6 +271,23 @@ export function useSync() {
     }
   }
 
+  const syncClients = async () => {
+    try {
+      const data = await $fetch<{ clients: ClientRow[] }>('/api/sync/clients', {
+        headers: getAuthHeader()
+      })
+      if (data.clients && Array.isArray(data.clients)) {
+        await db.clients.clear()
+        await db.clients.bulkPut(data.clients)
+        await log('info', `Synced ${data.clients.length} clients`)
+      }
+    } catch (e) {
+      if (await handleAuthError(e)) return
+      console.error('Failed to sync clients:', e)
+      await log('error', 'Failed to sync clients')
+    }
+  }
+
   const housekeeping = async () => {
     try {
       const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000
@@ -328,7 +345,11 @@ export function useSync() {
       await syncLocations()
       console.log('[DEBUG_LOG] Locations synced')
 
-      // 6. Sync loads
+      // 6. Sync clients (for loads)
+      await syncClients()
+      console.log('[DEBUG_LOG] Clients synced')
+
+      // 7. Sync loads
       console.log('[DEBUG_LOG] Fetching loads...')
       const data = await $fetch<{ loads: LoadRow[] }>('/api/sync/loads', {
         headers: getAuthHeader()
@@ -339,7 +360,10 @@ export function useSync() {
         const trucks = await db.trucks.toArray()
         const truckMap = new Map(trucks.map(t => [t.id, t.name]))
         
-        const clients = await db.truckingHeroClients.toArray()
+        const truckingHeroClients = await db.truckingHeroClients.toArray()
+        const truckingHeroClientMap = new Map(truckingHeroClients.map(c => [c.id, c.name]))
+
+        const clients = await db.clients.toArray()
         const clientMap = new Map(clients.map(c => [c.id, c.name]))
 
         const locations = await db.locations.toArray()
@@ -348,7 +372,8 @@ export function useSync() {
         const enrichedLoads = data.loads.map(l => ({
           ...l,
           truckName: truckMap.get(l.truckId) || l.truckName || 'Unknown Truck',
-          clientName: clientMap.get(l.clientName) || l.clientName || '',
+          truckingHeroClientName: truckingHeroClientMap.get(l.truckingHeroClientId || '') || l.truckingHeroClientId || '',
+          loadClientName: clientMap.get(l.loadClientId || '') || l.loadClientName || l.loadClientId || '', 
           pickupLocation1: locationMap.get(l.pickupLocation1 || '') || l.pickupLocation1 || '',
           dropOffLocation1: locationMap.get(l.dropOffLocation1 || '') || l.dropOffLocation1 || ''
         }))
