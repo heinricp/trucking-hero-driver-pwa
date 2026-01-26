@@ -11,7 +11,10 @@ export const useAppStore = defineStore('app', {
       show: false as boolean,
       message: '' as string,
       type: 'info' as 'info' | 'success' | 'error' | 'warning'
-    }
+    },
+    deferredPrompt: null as any,
+    canInstall: false as boolean,
+    isInstalled: false as boolean
   }),
   actions: {
     showToast(message: string, type: 'info' | 'success' | 'error' | 'warning' = 'info') {
@@ -51,8 +54,20 @@ export const useAppStore = defineStore('app', {
     },
     setBackgroundSyncStarted(value: boolean) {
       this.backgroundSyncStarted = value
+    },
+    setDeferredPrompt(prompt: any) {
+      this.deferredPrompt = prompt
+      this.canInstall = !!prompt
+    },
+    setCanInstall(value: boolean) {
+      this.canInstall = value
+    },
+    setIsInstalled(value: boolean) {
+      this.isInstalled = value
     }
   },
   // Persist store across reloads using pinia-plugin-persistedstate
-  persist: true
+  persist: {
+    pick: ['darkMode', 'backgroundSyncStarted']
+  }
 })

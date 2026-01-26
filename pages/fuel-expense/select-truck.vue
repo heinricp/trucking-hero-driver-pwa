@@ -10,10 +10,6 @@
             <span>🏠</span>
             Home
           </button>
-          <button type="button" class="btn-logout" @click="logout">
-            <span>🚪</span>
-            Logout
-          </button>
         </div>
       </div>
 
@@ -123,17 +119,6 @@ function goHome() {
   router.push('/')
 }
 
-async function logout() {
-  if (process.client) {
-    try {
-      localStorage.removeItem('hero_token')
-      localStorage.removeItem('hero_token_ts')
-      await clearDatabase()
-    } catch (e) { /* noop */ }
-  }
-  router.push('/login')
-}
-
 function selectTruck(truck: TruckRow) {
   router.push({
     path: '/fuel-expense/truck-orders',
@@ -179,7 +164,7 @@ function selectTruck(truck: TruckRow) {
   gap: 0.75rem;
 }
 
-.btn-home, .btn-logout {
+.btn-home {
   background: none;
   border: 1px solid #e5e7eb;
   padding: 0.25rem 0.5rem;

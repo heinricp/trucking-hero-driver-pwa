@@ -10,10 +10,6 @@
             <span>🏠</span>
             Home
           </button>
-          <button type="button" class="btn-logout" @click="logout">
-            <span>🚪</span>
-            Logout
-          </button>
         </div>
       </div>
 
@@ -153,17 +149,6 @@ function getRefuelingLocationName(location: string | string[] | undefined) {
 
 function goHome() {
   router.push('/')
-}
-
-async function logout() {
-  if (process.client) {
-    try {
-      localStorage.removeItem('hero_token')
-      localStorage.removeItem('hero_token_ts')
-      await clearDatabase()
-    } catch (e) { /* noop */ }
-  }
-  router.push('/login')
 }
 
 function formatDate(dateStr: string) {

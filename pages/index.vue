@@ -12,9 +12,9 @@
             <span v-else>🔄</span>
             Sync
           </button>
-          <button type="button" class="btn-logout" @click="logout">
-            <span>🚪</span>
-            Logout
+          <button type="button" class="btn-settings" @click="goToSettings">
+            <span>⚙️</span>
+            Settings
           </button>
         </div>
       </div>
@@ -128,18 +128,8 @@ onMounted(async () => {
   }
 })
 
-async function logout() {
-  if (process.client) {
-    try {
-      localStorage.removeItem('hero_token')
-      localStorage.removeItem('hero_token_ts')
-      const appStore = useAppStore()
-      appStore.setBackgroundSyncStarted(false)
-      appStore.resetSyncStatus()
-      await clearDatabase()
-    } catch (e) { /* noop */ }
-  }
-  navigateTo('/login')
+function goToSettings() {
+  navigateTo('/settings')
 }
 
 function addFuelExpense() {
@@ -213,7 +203,7 @@ function viewHistory() {
   cursor: not-allowed;
 }
 
-.btn-logout {
+.btn-settings {
   background: none;
   border: 1px solid #e5e7eb;
   padding: 0.25rem 0.5rem;

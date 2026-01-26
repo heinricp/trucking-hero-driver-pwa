@@ -14,10 +14,6 @@
             <span>📄</span>
             Orders
           </button>
-          <button type="button" class="btn-logout" @click="logout">
-            <span>🚪</span>
-            Logout
-          </button>
         </div>
       </div>
 
@@ -470,14 +466,6 @@ function openUrl(url: string | undefined) {
   window.open(targetUrl, '_blank')
 }
 
-async function logout() {
-  if (confirm('Are you sure you want to logout? All local data will be cleared.')) {
-    try {
-      await clearDatabase()
-    } catch (e) { /* noop */ }
-    router.push('/login')
-  }
-}
 </script>
 
 <style scoped>

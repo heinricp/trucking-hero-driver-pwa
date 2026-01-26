@@ -14,10 +14,6 @@
             <span>🚚</span>
             Truck
           </button>
-          <button type="button" class="btn-logout" @click="logout">
-            <span>🚪</span>
-            Logout
-          </button>
         </div>
       </div>
 
@@ -224,16 +220,6 @@ function goBack() {
   router.push('/fuel-expense/select-truck')
 }
 
-async function logout() {
-  if (process.client) {
-    try {
-      localStorage.removeItem('hero_token')
-      localStorage.removeItem('hero_token_ts')
-      await clearDatabase()
-    } catch (e) { /* noop */ }
-  }
-  router.push('/login')
-}
 
 function selectOrder(order: OrderRow) {
   router.push({
@@ -280,7 +266,7 @@ function selectOrder(order: OrderRow) {
   gap: 0.75rem;
 }
 
-.btn-home, .btn-truck, .btn-logout {
+.btn-home, .btn-truck {
   background: none;
   border: none;
   padding: 0;

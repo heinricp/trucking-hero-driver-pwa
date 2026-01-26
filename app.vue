@@ -1,7 +1,6 @@
 <template>
   <div class="app-layout">
     <NuxtPwaManifest />
-    <Sidebar />
     <Toast />
     
     <!-- Global Sync Progress Bar -->
@@ -28,7 +27,7 @@
 }
 
 .main-content:not(.no-padding) {
-  padding-top: 4rem;
+  padding-top: 0;
 }
 
 .sync-progress-container {
@@ -80,6 +79,28 @@ const isAuthPage = computed(() => {
 onMounted(async () => {
   // 0. Reset stuck sync state on boot
   appStore.resetSyncStatus()
+
+  // Capture PWA install prompt
+  if (process.client) {
+    window.addEventListener('beforeinstallprompt', (e: any) => {
+      // Prevent the mini-infobar from appearing on mobile
+      e.preventDefault()
+      // Stash the event so it can be triggered later.
+      appStore.setDeferredPrompt(e)
+    })
+
+    window.addEventListener('appinstalled', () => {
+      // Clear the deferredPrompt so it can be garbage collected
+      appStore.setDeferredPrompt(null)
+      appStore.setIsInstalled(true)
+      console.log('PWA was installed')
+    })
+
+    // Check if already installed in standalone mode
+    if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true) {
+      appStore.setIsInstalled(true)
+    }
+  }
 
   // 1. Clean up legacy IndexedDB if it exists
   if (process.client) {
