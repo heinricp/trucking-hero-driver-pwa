@@ -138,7 +138,10 @@ watchEffect((onCleanup) => {
     db.orders
       .where('truckId')
       .equals(id)
-      .and(order => !order.litersPumped)
+      .filter(order => 
+        (order.litersPumped === undefined || order.litersPumped === null || order.litersPumped === '' || order.litersPumped < 0) && 
+        order.fuelExpense === 'Fuel'
+      )
       .toArray()
   ).subscribe({
     next: (val) => {

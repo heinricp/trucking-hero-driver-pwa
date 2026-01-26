@@ -185,6 +185,10 @@ export function useSync() {
 
         // Merge instead of clear to preserve offline changes that are not yet synced
         for (const order of enrichedOrders) {
+          // Skip records marked as deleted if any made it through (extra safety)
+          if ((order as any).deleted) {
+            continue
+          }
           const local = await db.orders.get(order.id)
           // Protect user-entered data that hasn't synced yet (completed/failed)
           if (local && (local.status === 'completed' || local.status === 'failed')) {
@@ -196,7 +200,10 @@ export function useSync() {
         }
 
         // F3.3: Aggressive Pre-fetch of Supplier order documents
-        const openOrders = enrichedOrders.filter(o => !o.litersPumped && o.supplierOrderDocUrl)
+        const openOrders = enrichedOrders.filter(o => 
+          (o.litersPumped === undefined || o.litersPumped === null || (typeof o.litersPumped === 'string' && o.litersPumped === '') || o.litersPumped < 0) && 
+          o.supplierOrderDocUrl
+        )
         if (openOrders.length > 0) {
           console.log(`[DEBUG_LOG] Pre-fetching ${openOrders.length} documents...`)
           appStore.setSyncStatusText('Downloading documents...')

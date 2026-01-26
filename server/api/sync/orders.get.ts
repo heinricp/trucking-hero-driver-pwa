@@ -14,7 +14,8 @@ export default defineEventHandler(async (event) => {
         const filterFormula = `AND(` +
             `SEARCH('${clientName}', {Trucking hero clients} & ""), ` +
             `{Fuel expense} = 'Fuel', ` +
-            `OR({Liters pumped} = BLANK(), IS_AFTER({Date and time}, '${sevenDaysAgoDate}'))` +
+            `NOT({Deleted}), ` +
+            `OR({Liters pumped} = BLANK(), {Liters pumped} < 0)` +
         `)`
 
         const ordersResponse: any = await fetchTable('All driver expenses', {
@@ -31,7 +32,7 @@ export default defineEventHandler(async (event) => {
         return {
             orders: ordersResponse.records.map((r: any) => ({
                 id: r.id,
-                status: r.fields['Liters pumped'] ? 'synced' : 'pending',
+                status: (r.fields['Liters pumped'] !== undefined && r.fields['Liters pumped'] !== null && r.fields['Liters pumped'] !== '') ? 'synced' : 'pending',
                 date: r.fields['Date and time'] || new Date().toISOString(),
                 station: '',
                 // In json format, linked fields are arrays of IDs
@@ -50,9 +51,10 @@ export default defineEventHandler(async (event) => {
                 updatedAt: r.fields['Date and time'] ? new Date(r.fields['Date and time']).getTime() : Date.now(),
                 supplierOrderNr: r.fields['Supplier order nr'],
                 supplierOrderDocUrl: r.fields['Supplier order doc']?.[0]?.url,
-                litersPumped: r.fields['Liters pumped'] ? parseFloat(r.fields['Liters pumped']) : undefined,
+                litersPumped: (r.fields['Liters pumped'] !== undefined && r.fields['Liters pumped'] !== null && r.fields['Liters pumped'] !== '') ? parseFloat(r.fields['Liters pumped']) : undefined,
                 odometer: r.fields['Odometer'] ? parseInt(r.fields['Odometer']) : undefined,
                 amountRand: r.fields['Amount (Rand)'] ? parseFloat(r.fields['Amount (Rand)']) : undefined,
+                deleted: !!r.fields['Deleted'],
                 refuelingLocationName: r.fields['Refueling location'] || '',
                 lastEditedBy: r.fields['Last edited by'] || '',
                 hasPredefinedRate: (Array.isArray(r.fields['Has predefined rate (from Refueling location)']) ? r.fields['Has predefined rate (from Refueling location)'][0] === 'Yes' : r.fields['Has predefined rate (from Refueling location)'] === 'Yes'),
