@@ -3,30 +3,37 @@
     <div class="login-card">
       <BrandLogo class="login-logo" />
       <h1>Trucking Hero</h1>
-      <p class="subtitle">Sign in with your email</p>
-
       
-      <form @submit.prevent="handleLogin" class="login-form">
-        <div class="input-group">
-          <label for="email">Email Address</label>
-          <input 
-            type="email" 
-            id="email" 
-            v-model="email" 
-            placeholder="you@example.com" 
-            required
-            :disabled="loading"
-          />
-        </div>
-        
-        <button type="submit" :disabled="loading" class="btn-primary">
-          {{ loading ? 'Sending...' : 'Send Magic Link' }}
-        </button>
-      </form>
-
-      <div v-if="message" :class="['message', messageType]">
+      <div v-if="linkSent" class="message success">
         {{ message }}
       </div>
+
+      <template v-else>
+        <p class="subtitle">Sign in with your email</p>
+
+        
+        <form @submit.prevent="handleLogin" class="login-form">
+          <div class="input-group">
+            <label for="email">Email Address</label>
+            <input 
+              type="email" 
+              id="email" 
+              v-model="email" 
+              placeholder="you@example.com" 
+              required
+              :disabled="loading"
+            />
+          </div>
+          
+          <button type="submit" :disabled="loading" class="btn-primary">
+            {{ loading ? 'Sending...' : 'Send Magic Link' }}
+          </button>
+        </form>
+
+        <div v-if="message" :class="['message', messageType]">
+          {{ message }}
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -36,6 +43,7 @@ const email = ref('')
 const loading = ref(false)
 const message = ref('')
 const messageType = ref('info')
+const linkSent = ref(false)
 
 const handleLogin = async () => {
   loading.value = true
@@ -48,7 +56,8 @@ const handleLogin = async () => {
     })
     
     // Show feedback; the real session is set by /auth/verify magic link
-    message.value = 'Magic link sent! Check your email.'
+    linkSent.value = true
+    message.value = 'You may now close this page and complete your login by opening the link that have been sent to the e-mail address provided'
     messageType.value = 'success'
     email.value = ''
   } catch (error: any) {
