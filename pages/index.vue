@@ -20,7 +20,7 @@
       </div>
 
       <div class="welcome">
-        <h2>Welcome{{ profile?.name ? `, ${profile.name}` : '' }}</h2>
+        <h2>Hi{{ profile?.name ? `, ${profile.name}` : '' }}</h2>
         <p>Your current load and actions are listed below.</p>
       </div>
 

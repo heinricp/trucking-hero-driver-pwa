@@ -33,7 +33,7 @@
 
         <!-- Assigned Truck Section (F3.2) -->
         <div v-if="assignedTruck && !searchQuery" class="truck-section">
-          <h3 class="section-label">Your Assigned Truck</h3>
+          <h3 class="section-label">Your Current Load’s Truck</h3>
           <button 
             class="truck-card assigned" 
             @click="selectTruck(assignedTruck)"
@@ -72,7 +72,7 @@ import { useRouter } from 'vue-router'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type TruckRow, type ProfileRow, clearDatabase } from '~/composables/useDb'
+import { useDb, type TruckRow, type ProfileRow, type LoadRow, clearDatabase } from '~/composables/useDb'
 
 const db = useDb()
 const router = useRouter()
@@ -83,6 +83,11 @@ const profile = useObservable<ProfileRow>(
   liveQuery(() => db.profile.get('me')) as any
 )
 
+const loads = useObservable<LoadRow[]>(
+  liveQuery(() => db.loads.toArray()) as any,
+  { initialValue: [] }
+)
+
 const allTrucks = useObservable<TruckRow[]>(
   liveQuery(() => db.trucks.toArray()) as any,
   { initialValue: [] }
@@ -90,8 +95,9 @@ const allTrucks = useObservable<TruckRow[]>(
 
 // Computed logic for F3.2
 const assignedTruck = computed(() => {
-  if (!profile.value?.currentTruckId || !allTrucks.value) return null
-  return allTrucks.value.find(t => t.id === profile.value.currentTruckId) || null
+  const currentLoad = loads.value[0]
+  if (!currentLoad?.truckId || !allTrucks.value) return null
+  return allTrucks.value.find(t => t.id === currentLoad.truckId) || null
 })
 
 const otherTrucks = computed(() => {
