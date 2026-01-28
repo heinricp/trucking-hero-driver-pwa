@@ -54,6 +54,8 @@ export default defineEventHandler(async (event) => {
                 latestNote: r.fields['Latest note from driver'],
                 pickupLocation1: Array.isArray(r.fields['Pickup location 1']) ? r.fields['Pickup location 1'][0] : (r.fields['Pickup location 1'] || ''),
                 dropOffLocation1: Array.isArray(r.fields['Drop off location 1']) ? r.fields['Drop off location 1'][0] : (r.fields['Drop off location 1'] || ''),
+                multiplePickupLocations: parseInt(r.fields['Multiple Pickup locations']) || 0,
+                multipleDropOffLocations: parseInt(r.fields['Multiple Drop off locations']) || 0,
                 multipleLoadsDriverUpdate: r.fields['Multiple loads driver update'] || '',
                 updatedAt: Date.now()
             }))

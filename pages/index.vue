@@ -21,42 +21,31 @@
 
       <div class="welcome">
         <h2>Hi{{ profile?.name ? `, ${profile.name}` : '' }}</h2>
-        <p>Your current load and actions are listed below.</p>
       </div>
 
       <!-- Current Load Card (F3.1) -->
       <div class="section">
         <h3>Current Load</h3>
-        <div v-if="currentLoad" class="load-card">
-          <div class="load-info">
-            <div class="load-label">Truck</div>
-            <div class="load-value">{{ currentLoad.truckName }}</div>
+        <div v-if="currentLoad" class="load-card conversational-layout">
+          <div class="mb-4">
+            <p><span class="emphasized">{{ currentLoad.truckName }}</span></p>
+            <p><span class="emphasized">{{ currentLoad.referenceNumber }}</span> - <span class="emphasized">{{ currentLoad.loadClientName || 'Not specified' }}</span></p>
           </div>
-          <div class="load-info">
-            <div class="load-label">Load Reference</div>
-            <div class="load-value">{{ currentLoad.referenceNumber }}</div>
+          
+          <div class="mb-4">
+            <p>Your current load status is:</p>
+            <p><span class="emphasized">{{ currentLoad.multipleLoadsDriverUpdate || 'Not specified' }}</span></p>
+            <p><span class="emphasized">{{ currentLoad.latestNote || 'No notes' }}</span></p>
           </div>
-          <div class="load-info">
-            <div class="load-label">Client</div>
-            <div class="load-value">{{ currentLoad.loadClientName || 'Not specified' }}</div>
+          
+          <div class="mb-4">
+            <p><span class="emphasized">{{ currentLoad.pickupLocation1 || 'Not specified' }}</span></p>
+            <p>First of <span class="emphasized">{{ currentLoad.multiplePickupLocations || 0 }}</span> pickup locations</p>
           </div>
-          <div class="load-info">
-            <div class="load-label">Multiple Loads Driver Update</div>
-            <div class="load-value">{{ currentLoad.multipleLoadsDriverUpdate || 'Not specified' }}</div>
-          </div>
-          <div class="load-info">
-            <div class="load-label">Latest Driver Update</div>
-            <div class="load-value text-sm italic">{{ currentLoad.latestNote || 'No notes' }}</div>
-          </div>
-          <div class="load-info grid grid-cols-2 gap-4">
-            <div>
-              <div class="load-label">Pickup Location 1</div>
-              <div class="load-value">{{ currentLoad.pickupLocation1 || 'Not specified' }}</div>
-            </div>
-            <div>
-              <div class="load-label">Drop off location 1</div>
-              <div class="load-value">{{ currentLoad.dropOffLocation1 || 'Not specified' }}</div>
-            </div>
+          
+          <div>
+            <p><span class="emphasized">{{ currentLoad.dropOffLocation1 || 'Not specified' }}</span></p>
+            <p>First of <span class="emphasized">{{ currentLoad.multipleDropOffLocations || 0 }}</span> drop off locations</p>
           </div>
         </div>
         <div v-else class="muted">No active load assigned.</div>
@@ -226,11 +215,6 @@ function viewHistory() {
   color: #111827;
 }
 
-.welcome p {
-  margin: 0.25rem 0 0;
-  color: #6b7280;
-}
-
 .section {
   margin-bottom: 1.5rem;
 }
@@ -251,22 +235,18 @@ function viewHistory() {
   padding: 1rem;
 }
 
-.load-info {
-  margin-bottom: 0.75rem;
+.conversational-layout p {
+  margin: 0 0 0.5rem 0;
+  line-height: 1.4;
+  color: #4b5563;
 }
 
-.load-info:last-child {
+.conversational-layout p:last-child {
   margin-bottom: 0;
 }
 
-.load-label {
-  font-size: 0.75rem;
-  color: #6b7280;
-  margin-bottom: 0.125rem;
-}
-
-.load-value {
-  font-weight: 600;
+.emphasized {
+  font-weight: 700;
   color: #111827;
 }
 
@@ -326,7 +306,8 @@ function viewHistory() {
 /* Dark mode */
 .dark .home-container { background: #111827; }
 .dark .home-card { background: #1f2937; border: 1px solid #374151; }
-.dark .brand h1, .dark .welcome h2, .dark .load-value { color: #f9fafb; }
+.dark .brand h1, .dark .welcome h2, .dark .emphasized { color: #f9fafb; }
+.dark .conversational-layout p { color: #9ca3af; }
 .dark .load-card { background: #111827; border-color: #374151; }
 .dark .action-btn.outline { background: #1f2937; border-color: #374151; color: #f9fafb; }
 </style>

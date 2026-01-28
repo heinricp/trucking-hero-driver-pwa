@@ -76,6 +76,8 @@ export interface LoadRow {
   loadClientName?: string
   pickupLocation1?: string
   dropOffLocation1?: string
+  multiplePickupLocations?: number
+  multipleDropOffLocations?: number
   multipleLoadsDriverUpdate?: string
   updatedAt: number
 }
@@ -127,7 +129,7 @@ class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(6).stores({
+    this.version(7).stores({
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',
