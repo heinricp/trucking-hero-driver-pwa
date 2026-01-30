@@ -59,7 +59,7 @@ export default defineNuxtConfig({
       globPatterns: ['**/*.{js,css,html,png,svg,ico}']
     },
     devOptions: {
-      enabled: true, // Set to true to test offline/PWA features in dev mode
+      enabled: false, // Set to true to test offline/PWA features in dev mode
       suppressWarnings: true,
       type: 'module'
     }

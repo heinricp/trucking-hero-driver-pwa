@@ -8,22 +8,31 @@ A Progressive Web App (PWA) built with Nuxt for Trucking Hero.
 root/
 ├─ app.vue
 ├─ nuxt.config.ts
+├─ tailwind.config.ts
 ├─ tsconfig.json
-├─ assets/
+├─ assets/                     # Global styles and assets
+├─ components/                 # Vue components
+├─ composables/                # Shared logic and Dexie access
+├─ middleware/                 # Navigation guards
 ├─ pages/                      # File-based routing
+├─ plugins/                    # Nuxt plugins
+├─ public/                     # Static assets (PWA icons)
 ├─ server/
-│  └─ api/                     # API Routes (BFF)
-│  ├─ utils/                   # Server-side helpers (Airtable client)
-├─ utils/                      # Client-side helpers
-├─ public/                     # Static assets
+│  ├─ api/                     # API Routes (BFF)
+│  └─ utils/                   # Server-side helpers (Airtable client)
+├─ stores/                     # Pinia state management
+├─ utils/                      # Shared client-side utilities
 └─ docs/                       # Project documentation
-   └─ architecture/            # Project architecture documentation
+   ├─ architecture/            # Architecture diagrams and docs
+   └─ specification/           # Product specifications
 ```
 
 ## Technology Stack
 
 - Nuxt `^4.2.2` (Vue 3 framework)
 - Vue `^3.5.25`
+- Tailwind CSS `^6.14.0` (via `@nuxtjs/tailwindcss`)
+- Pinia `^3.0.4` (State management)
 - TypeScript (via Nuxt + `tsconfig.json`)
 - Vite (Nuxt bundler)
 - PWA: `@vite-pwa/nuxt` `^1.1.0`
@@ -153,3 +162,5 @@ The container requires the following environment variables:
 - `NUXT_AIRTABLE_PAT`: Airtable Personal Access Token.
 - `NUXT_AIRTABLE_BASE_ID`: Airtable Base ID.
 - `JWT_SECRET`: Secret key for JWT signing.
+- `APP_VERSION`: (Optional) Application version for Docker builds (defaults to `1.0.0`).
+- `NUXT_PUBLIC_APP_VERSION`: (Internal) The version number displayed in the UI.
