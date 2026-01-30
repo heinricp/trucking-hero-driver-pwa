@@ -100,11 +100,18 @@ const statusText = computed(() => {
   
   if (profile.value?.lastSync) {
     const date = new Date(profile.value.lastSync)
+    const isToday = new Date().toDateString() === date.toDateString()
+    
+    const hh = String(date.getHours()).padStart(2, '0')
+    const mm = String(date.getMinutes()).padStart(2, '0')
+    
+    if (isToday) {
+      return `Synced: ${hh}:${mm}`
+    }
+    
     const y = date.getFullYear()
     const m = String(date.getMonth() + 1).padStart(2, '0')
     const d = String(date.getDate()).padStart(2, '0')
-    const hh = String(date.getHours()).padStart(2, '0')
-    const mm = String(date.getMinutes()).padStart(2, '0')
     return `Last Sync: ${y}-${m}-${d} ${hh}:${mm}`
   }
   
@@ -155,6 +162,7 @@ function viewHistory() {
   justify-content: space-between;
   margin-bottom: 1.5rem;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -166,6 +174,9 @@ function viewHistory() {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex: 1;
 }
 
 .status {
