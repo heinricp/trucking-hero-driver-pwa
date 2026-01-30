@@ -1,6 +1,9 @@
 # Stage 1: Build
 FROM node:20-alpine AS build
 
+ARG APP_VERSION=unknown
+ENV NUXT_PUBLIC_APP_VERSION=$APP_VERSION
+
 # Set production environment for build
 ENV NODE_ENV=production
 

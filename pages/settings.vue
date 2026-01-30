@@ -52,10 +52,15 @@
             </div>
             <span class="status-badge success">✅ Installed</span>
           </div>
+
         </div>
 
         <div v-if="syncMessage" class="sync-status-msg" :class="syncStatus">
           {{ syncMessage }}
+        </div>
+
+        <div class="version-footer">
+          Current version: {{ appVersion }}
         </div>
       </div>
     </div>
@@ -90,8 +95,11 @@ import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
 
 const router = useRouter()
+const config = useRuntimeConfig()
 const appStore = useAppStore()
 const { syncLoads, isSyncing } = useSync()
+
+const appVersion = config.public.appVersion
 
 // PWA Install Logic
 const showManualHint = ref(false)
@@ -310,6 +318,12 @@ const confirmLogout = async () => {
   color: #166534;
 }
 
+.version-footer {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
 .manual-hint {
   margin-top: 1rem;
   padding: 0.75rem;
@@ -414,4 +428,5 @@ const confirmLogout = async () => {
 .dark .modal-content { background: #1f2937; color: #f9fafb; }
 .dark .modal-content p { color: #9ca3af; }
 .dark .btn-cancel { background: #374151; border-color: #4b5563; color: #f9fafb; }
+.dark .version-footer { color: #9ca3af; }
 </style>

@@ -1,0 +1,1418 @@
+
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\docs
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2026/01/25     12:17                specification
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\docs\specification
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2026/01/25     12:17          14146 Trucking Hero PWA
+                                                  Specification v3.0.md
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\.bin
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            405 node-gyp-build-test
+-a----        2025/12/12     08:40            333 node-gyp-build-test.cmd
+-a----        2025/12/12     08:40            837 node-gyp-build-test.ps1
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@apideck\better-ajv-errors\src
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41          10666 index.test.ts
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@babel\helpers\lib\helpers
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            396 classCheckPrivateStaticAccess
+                                                  .js
+-a----        2025/12/12     08:40            708 classCheckPrivateStaticAccess
+                                                  .js.map
+-a----        2025/12/12     08:40            418 classCheckPrivateStaticFieldD
+                                                  escriptor.js
+-a----        2025/12/12     08:40            700 classCheckPrivateStaticFieldD
+                                                  escriptor.js.map
+-a----        2025/12/12     08:40            411 classPrivateFieldInitSpec.js
+-a----        2025/12/12     08:40            779 classPrivateFieldInitSpec.js.
+                                                  map
+-a----        2025/12/12     08:40            400 classPrivateMethodInitSpec.js
+-a----        2025/12/12     08:40            717 classPrivateMethodInitSpec.js
+                                                  .map
+-a----        2025/12/12     08:40            661 classStaticPrivateFieldSpecGe
+                                                  t.js
+-a----        2025/12/12     08:40           1232 classStaticPrivateFieldSpecGe
+                                                  t.js.map
+-a----        2025/12/12     08:40            684 classStaticPrivateFieldSpecSe
+                                                  t.js
+-a----        2025/12/12     08:40           1300 classStaticPrivateFieldSpecSe
+                                                  t.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@babel\runtime\helpers\esm
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            196 classCheckPrivateStaticAccess
+                                                  .js
+-a----        2025/12/12     08:41            232 classCheckPrivateStaticFieldD
+                                                  escriptor.js
+-a----        2025/12/12     08:41            218 classPrivateFieldInitSpec.js
+-a----        2025/12/12     08:41            214 classPrivateMethodInitSpec.js
+-a----        2025/12/12     08:41            442 classStaticPrivateFieldSpecGe
+                                                  t.js
+-a----        2025/12/12     08:41            451 classStaticPrivateFieldSpecSe
+                                                  t.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@babel\runtime\helpers
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            272 classCheckPrivateStaticAccess
+                                                  .js
+-a----        2025/12/12     08:41            305 classCheckPrivateStaticFieldD
+                                                  escriptor.js
+-a----        2025/12/12     08:41            294 classPrivateFieldInitSpec.js
+-a----        2025/12/12     08:41            290 classPrivateMethodInitSpec.js
+-a----        2025/12/12     08:41            524 classStaticPrivateFieldSpecGe
+                                                  t.js
+-a----        2025/12/12     08:41            533 classStaticPrivateFieldSpecSe
+                                                  t.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@babel\traverse\lib\path
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40          12906 introspection.js
+-a----        2025/12/12     08:40          36474 introspection.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@babel\types\lib\validators
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            410 isSpecifierDefault.js
+-a----        2025/12/12     08:40            994 isSpecifierDefault.js.map
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\@csstools
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/18     12:13                selector-specificity
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@kwsites\file-exists\dist
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@kwsites\file-exists\dist\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39             11 exists.spec.d.ts
+-a----        2025/12/12     08:39           2593 exists.spec.js
+-a----        2025/12/12     08:39           2945 exists.spec.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@mapbox\node-pre-gyp\lib
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           2910 testbinary.js
+-a----        2025/12/12     08:39           1572 testpackage.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@nuxt\cli\dist
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40           1413 test-pxuzy0gI.mjs
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@nuxt\devtools\dist\chunks
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40           1996 vite-inspect.mjs
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@nuxt\devtools\dist\client\_nuxt\builds
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40             71 latest.json
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@surma\rollup-plugin-off-main-thread
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                tests
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@surma\rollup-plugin-off-main-thread\tests
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           1147 amd-function-name.test.js
+-a----        2025/12/12     08:41           1131 asset-in-worker.test.js
+-a----        2025/12/12     08:41           1125 dynamic-import.test.js
+-a----        2025/12/12     08:41           1250 import-meta-worker.test.js
+-a----        2025/12/12     08:41           1139 import-meta.test.js
+-a----        2025/12/12     08:41           1412 import-worker-url-custom-sche
+                                                  me.test.js
+-a----        2025/12/12     08:41           1375 import-worker-url.test.js
+-a----        2025/12/12     08:41           1457 module-worker.test.js
+-a----        2025/12/12     08:41           1116 more-workers.test.js
+-a----        2025/12/12     08:41           1119 public-path.test.js
+-a----        2025/12/12     08:41           1123 simple-bundle.test.js
+-a----        2025/12/12     08:41           1136 single-default.test.js
+-a----        2025/12/12     08:42           1141 url-import-meta-worker.test.j
+                                                  s
+-a----        2025/12/12     08:42           1109 worker.test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@surma\rollup-plugin-off-main-thread
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           3417 run_tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@types\node
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                inspector
+d-----        2025/12/12     11:47                test
+-a----        2025/12/12     08:50          10394 inspector.d.ts
+-a----        2025/12/12     08:50         214487 inspector.generated.d.ts
+-a----        2025/12/12     08:50         102989 test.d.ts
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \@vercel\nft\out\utils
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39          17264 special-cases.js
+-a----        2025/12/12     08:39          14891 special-cases.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \array-buffer-byte-length
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \arraybuffer.prototype.slice
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \arraybuffer.prototype.slice\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           2271 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \async\internal
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           1228 createTester.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \async-function
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \autoprefixer\lib\hacks
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39            375 flex-spec.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \available-typed-arrays
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \babel-plugin-polyfill-corejs2\lib
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            871 add-platform-specific-polyfil
+                                                  ls.js
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\call-bind
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \call-bind-apply-helpers
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\call-bound
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:47                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \caniuse-lite\data\features
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40           2118 date-tolocaledatestring.js
+-a----        2025/12/12     08:40           1970 testfeat.js
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\commondir
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\concat-map
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/18     12:13                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\copy-paste
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                .specstory
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \cross-spawn\node_modules\isexe
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \css-declaration-sorter\src\core
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           8696 main.test.mjs
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \csso\cjs\restructure\prepare
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           4601 specificity.cjs
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \csso\lib\restructure\prepare
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40           4574 specificity.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \data-view-buffer
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \data-view-byte-length
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \data-view-byte-offset
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\deep-equal
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/18     12:13                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \define-data-property
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\delegates
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/18     12:13                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \dunder-proto
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\duplexer
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2015
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1368 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2016
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1368 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1371 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2017
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1368 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42           2001 RawBytesToNumber.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1371 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2018
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1368 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            983 DateString.js
+-a----        2025/12/12     08:42           2001 RawBytesToNumber.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1371 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2019
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1368 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            983 DateString.js
+-a----        2025/12/12     08:42           2001 RawBytesToNumber.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1371 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2020
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1368 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            983 DateString.js
+-a----        2025/12/12     08:42           2368 RawBytesToNumeric.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1371 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2021
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1369 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            983 DateString.js
+-a----        2025/12/12     08:42           2368 RawBytesToNumeric.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1371 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2022
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1369 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            983 DateString.js
+-a----        2025/12/12     08:42           2368 RawBytesToNumeric.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1371 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2023
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1369 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            983 DateString.js
+-a----        2025/12/12     08:42           2368 RawBytesToNumeric.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1371 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2024
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1369 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            983 DateString.js
+-a----        2025/12/12     08:42           2340 RawBytesToNumeric.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1417 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\2025
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42           1369 ArraySpeciesCreate.js
+-a----        2025/12/12     08:42            983 DateString.js
+-a----        2025/12/12     08:42           2475 RawBytesToNumeric.js
+-a----        2025/12/12     08:42            843 SpeciesConstructor.js
+-a----        2025/12/12     08:42           1207 TestIntegrityLevel.js
+-a----        2025/12/12     08:42            519 ToDateString.js
+-a----        2025/12/12     08:42           1417 TypedArraySpeciesCreate.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-abstract\helpers
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:42             91 regexTester.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-define-property
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\es-errors
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-object-atoms
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-set-tostringtag
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \es-to-primitive
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\events
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                tests
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \events\tests
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           1420 special-event-names.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \fast-json-stable-stringify\benchmark
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           3828 test.json
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \fast-json-stable-stringify
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \fast-uri\.github
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            223 tests_checker.yml
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\fast-uri
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \fast-uri\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            752 ajv.test.js
+-a----        2025/12/12     08:41           3408 equal.test.js
+-a----        2025/12/12     08:41          13993 parse.test.js
+-a----        2025/12/12     08:41           4228 resolve.test.js
+-a----        2025/12/12     08:41           5279 rfc-3986.test.js
+-a----        2025/12/12     08:41           6283 serialize.test.js
+-a----        2025/12/12     08:41           1019 uri-js-compatibility.test.js
+-a----        2025/12/12     08:41          42039 uri-js.test.js
+-a----        2025/12/12     08:41           1147 util.test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \fast-uri\types
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            479 index.test-d.ts
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\fastq
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\fastq\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39          13983 test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \file-uri-to-path
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \file-uri-to-path\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39            666 test.js
+-a----        2025/12/12     08:39            810 tests.json
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\for-each
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \for-each\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           5947 test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \fraction.js
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                tests
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \fraction.js\tests
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39          32554 fraction.test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \function-bind
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \function.prototype.name
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \function.prototype.name\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           3593 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \functions-have-names
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \generator-function
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\gensync
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \gensync\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39          11019 index.test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \get-intrinsic
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\get-proto
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \get-symbol-description
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\globalthis
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \globalthis\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           1399 tests.js
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\gopd
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \has-bigints
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \has-property-descriptors
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\has-proto
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \has-symbols
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \has-symbols\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           2139 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \has-tostringtag
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:48                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \has-tostringtag\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            532 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \http-shutdown
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           1477 test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \internal-slot
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-array-buffer
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-async-function
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-bigint
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-boolean-object
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-callable
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-core-module
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-data-view
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-date-object
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-finalizationregistry
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-generator-function
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-map
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-negative-zero
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-number-object
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-regex
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-set
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-shared-array-buffer
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-string
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-symbol
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \is-typed-array
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-weakmap
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-weakref
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\is-weakset
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\isarray
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39            320 test.js
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\jake\lib
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           8482 test_task.js
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\jake
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \json-schema-traverse
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                spec
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \json-schema-traverse\spec
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           6042 index.spec.js
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\lazystream
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \lazystream\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           1595 fs_test.js
+-a----        2025/12/12     08:39           1018 pipe_test.js
+-a----        2025/12/12     08:39           2466 readable_test.js
+-a----        2025/12/12     08:39           1525 writable_test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \lucide-vue-next\dist\esm\icons
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/18     12:13            655 inspection-panel.js
+-a----        2025/12/18     12:13           3016 inspection-panel.js.map
+-a----        2025/12/18     12:13            599 test-tube-diagonal.js
+-a----        2025/12/18     12:13           2350 test-tube-diagonal.js.map
+-a----        2025/12/18     12:13            548 test-tube.js
+-a----        2025/12/18     12:13           2476 test-tube.js.map
+-a----        2025/12/18     12:13            726 test-tubes.js
+-a----        2025/12/18     12:13           3608 test-tubes.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \math-intrinsics
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \node-gyp-build
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39            398 build-test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \nuxt\dist\app\components
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            450 test-component-wrapper.d.ts
+-a----        2025/12/12     08:40            941 test-component-wrapper.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                object-inspect
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \object-inspect\example
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            251 inspect.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \object-inspect
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \object-inspect\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           4946 inspect.js
+-a----        2025/12/12     08:41           1530 quoteStyle.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \object-inspect
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41            534 test-core-js.js
+-a----        2025/12/12     08:41             42 util.inspect.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \object-keys
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \object.assign
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \object.assign\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           7853 tests.js
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\own-keys
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \path-browserify
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \path-browserify\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           4068 test-path-basename.js
+-a----        2025/12/12     08:39           2730 test-path-dirname.js
+-a----        2025/12/12     08:39           2701 test-path-extname.js
+-a----        2025/12/12     08:39           1499 test-path-isabsolute.js
+-a----        2025/12/12     08:39           4251 test-path-join.js
+-a----        2025/12/12     08:39           7458 test-path-parse-format.js
+-a----        2025/12/12     08:39           2503 test-path-relative.js
+-a----        2025/12/12     08:39           1596 test-path-resolve.js
+-a----        2025/12/12     08:39           1957 test-path-zero-length-strings
+                                                  .js
+-a----        2025/12/12     08:39           3389 test-path.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \possible-typed-array-names
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:49                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\process
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           6310 test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \randombytes
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           1893 test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \readable-stream\lib\ours\util
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           1723 inspect.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \reflect.getprototypeof
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \reflect.getprototypeof\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           1626 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \regexp-tree\dist\interpreter\finite-automaton
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            327 special-symbols.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \regexp.prototype.flags
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \regexp.prototype.flags\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           4322 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \replace-in-file\lib
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/18     12:13          21630 process-file.spec.js
+-a----        2025/12/18     12:13          33376 replace-in-file.spec.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \replace-in-file
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/18     12:13                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\resolve
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\reusify
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39           1440 test.js
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\rfdc
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+-a----        2025/12/12     08:39            273 index.test-d.ts
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rollup-plugin-visualizer\dist\shared
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40             11 create-filter.test.d.ts
+-a----        2025/12/12     08:39           5367 create-filter.test.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\cjs\internal\observable
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22           3158 combineLatest.js
+-a----        2025/12/19     11:22           2100 combineLatest.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\cjs\internal\operators
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22           1723 combineLatest.js
+-a----        2025/12/19     11:22            628 combineLatest.js.map
+-a----        2025/12/19     11:22            446 combineLatestAll.js
+-a----        2025/12/19     11:22            281 combineLatestAll.js.map
+-a----        2025/12/19     11:22           1190 combineLatestWith.js
+-a----        2025/12/19     11:22            328 combineLatestWith.js.map
+-a----        2025/12/19     11:22           2430 withLatestFrom.js
+-a----        2025/12/19     11:22           1371 withLatestFrom.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\cjs\internal
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\cjs\internal\testing
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22            116 TestMessage.js
+-a----        2025/12/19     11:22            140 TestMessage.js.map
+-a----        2025/12/19     11:22          27799 TestScheduler.js
+-a----        2025/12/19     11:22          17593 TestScheduler.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\cjs
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm\internal\observable
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22           2520 combineLatest.js
+-a----        2025/12/19     11:22           2322 combineLatest.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm\internal\operators
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22            679 combineLatest.js
+-a----        2025/12/19     11:22            763 combineLatest.js.map
+-a----        2025/12/19     11:22            259 combineLatestAll.js
+-a----        2025/12/19     11:22            332 combineLatestAll.js.map
+-a----        2025/12/19     11:22            192 combineLatestWith.js
+-a----        2025/12/19     11:22            288 combineLatestWith.js.map
+-a----        2025/12/19     11:22           1274 withLatestFrom.js
+-a----        2025/12/19     11:22           1490 withLatestFrom.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm\internal
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm\internal\testing
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22             50 TestMessage.js
+-a----        2025/12/19     11:22            140 TestMessage.js.map
+-a----        2025/12/19     11:22          21648 TestScheduler.js
+-a----        2025/12/19     11:22          17546 TestScheduler.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm5\internal\observable
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22           2814 combineLatest.js
+-a----        2025/12/19     11:22           2350 combineLatest.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm5\internal\operators
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22            892 combineLatest.js
+-a----        2025/12/19     11:22            777 combineLatest.js.map
+-a----        2025/12/19     11:22            259 combineLatestAll.js
+-a----        2025/12/19     11:22            332 combineLatestAll.js.map
+-a----        2025/12/19     11:22            389 combineLatestWith.js
+-a----        2025/12/19     11:22            327 combineLatestWith.js.map
+-a----        2025/12/19     11:22           1585 withLatestFrom.js
+-a----        2025/12/19     11:22           1515 withLatestFrom.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm5\internal
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm5\internal\testing
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22             50 TestMessage.js
+-a----        2025/12/19     11:22            140 TestMessage.js.map
+-a----        2025/12/19     11:22          25145 TestScheduler.js
+-a----        2025/12/19     11:22          17938 TestScheduler.js.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\esm5
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\types\internal\observable
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22           3351 combineLatest.d.ts
+-a----        2025/12/19     11:22           2432 combineLatest.d.ts.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\types\internal\operators
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22           1093 combineLatest.d.ts
+-a----        2025/12/19     11:22           1109 combineLatest.d.ts.map
+-a----        2025/12/19     11:22            504 combineLatestAll.d.ts
+-a----        2025/12/19     11:22            663 combineLatestAll.d.ts.map
+-a----        2025/12/19     11:22           1812 combineLatestWith.d.ts
+-a----        2025/12/19     11:22            455 combineLatestWith.d.ts.map
+-a----        2025/12/19     11:22            408 withLatestFrom.d.ts
+-a----        2025/12/19     11:22            609 withLatestFrom.d.ts.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\types\internal
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\types\internal\testing
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22            214 TestMessage.d.ts
+-a----        2025/12/19     11:22            309 TestMessage.d.ts.map
+-a----        2025/12/19     11:22           4250 TestScheduler.d.ts
+-a----        2025/12/19     11:22           2448 TestScheduler.d.ts.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\dist\types
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\src\internal\observable
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22          13237 combineLatest.ts
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\src\internal\operators
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22           1878 combineLatest.ts
+-a----        2025/12/19     11:22           2462 combineLatestAll.ts
+-a----        2025/12/19     11:22           1855 combineLatestWith.ts
+-a----        2025/12/19     11:22           4874 withLatestFrom.ts
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\src\internal
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \rxjs\src\internal\testing
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/19     11:22            168 TestMessage.ts
+-a----        2025/12/19     11:22          25269 TestScheduler.ts
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\rxjs\src
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+-a----        2025/12/19     11:22            275 tsconfig.cjs.spec.json
+-a----        2025/12/19     11:22            140 tsconfig.types.spec.json
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\rxjs
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/19     11:22                testing
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \safe-array-concat
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \safe-push-apply
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                safe-regex-test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \safe-regex-test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \safer-buffer
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:39          15735 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \seroval\dist\types\core
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            504 special-reference.d.ts
+-a----        2025/12/12     08:40            465 special-reference.d.ts.map
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \seroval\src\core
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40           1283 special-reference.ts
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\set-proto
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \setprototypeof
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \shell-quote
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \side-channel
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \side-channel-list
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \side-channel-map
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \side-channel-weakmap
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \simple-git\dist\src\lib\args
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            199 pathspec.d.ts
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \speakingurl
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \speakingurl\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40           2629 test-accent.js
+-a----        2025/12/12     08:40            370 test-arabic.js
+-a----        2025/12/12     08:40           5123 test-burmese.js
+-a----        2025/12/12     08:39           8163 test-create.js
+-a----        2025/12/12     08:39           2452 test-custom.js
+-a----        2025/12/12     08:39            279 test-cyrillic.js
+-a----        2025/12/12     08:39           3090 test-defaults.js
+-a----        2025/12/12     08:39            358 test-dhivehi.js
+-a----        2025/12/12     08:39            322 test-georgien.js
+-a----        2025/12/12     08:39            859 test-hungarian.js
+-a----        2025/12/12     08:40          12798 test-lang.js
+-a----        2025/12/12     08:39           8023 test-language.js
+-a----        2025/12/12     08:39            749 test-maintaincase.js
+-a----        2025/12/12     08:39            375 test-persian.js
+-a----        2025/12/12     08:39           3329 test-rfc3986.js
+-a----        2025/12/12     08:39           4350 test-separator.js
+-a----        2025/12/12     08:39           5041 test-speakingurl.js
+-a----        2025/12/12     08:39          13747 test-symbols.js
+-a----        2025/12/12     08:40           1850 test-titlecase.js
+-a----        2025/12/12     08:40           1646 test-truncate.js
+-a----        2025/12/12     08:39            485 test-turkish.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \speakingurl
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            764 speakingurl-rails.gemspec
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \stop-iteration-iterator
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \string.prototype.matchall
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \string.prototype.matchall\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           8729 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \string.prototype.trim
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \string.prototype.trim\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           1971 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \string.prototype.trimend
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \string.prototype.trimend\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           1293 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \string.prototype.trimstart
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \string.prototype.trimstart\test
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:41           1305 tests.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \sucrase\dist\esm\util
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/18     12:13           2005 getImportExportSpecifierInfo.
+                                                  js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \sucrase\dist\types\util
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/18     12:13           1133 getImportExportSpecifierInfo.
+                                                  d.ts
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \sucrase\dist\util
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/18     12:13           2131 getImportExportSpecifierInfo.
+                                                  js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \supports-preserve-symlinks-flag
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \svgo\plugins
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40           2112 addAttributesToSVGElement.js
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \svgo\types\plugins
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40            749 addAttributesToSVGElement.d.t
+                                                  s
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\tsscmp
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/18     12:13                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \typed-array-buffer
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \typed-array-byte-length
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \typed-array-byte-offset
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \typed-array-length
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \unbox-primitive
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \unenv\dist\runtime\node
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:50                inspector
+-a----        2025/12/12     08:40            720 inspector.d.mts
+-a----        2025/12/12     08:40           1450 inspector.mjs
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:51                vite-plugin-inspect
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \vite-plugin-inspect\dist\shared
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40          23386 vite-plugin-inspect.BzUKaD4x.
+                                                  mjs
+-a----        2025/12/12     08:40           1484 vite-plugin-inspect.CtoQ7j4S.
+                                                  d.mts
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \which-boxed-primitive
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:51                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \which-builtin-type
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:51                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \which-collection
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:51                test
+    Directory: C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules
+    \which-typed-array
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        2025/12/12     11:51                test
+    Directory:
+    C:\Users\heinricp\Development\Vue\trucking-hero-pwa\node_modules\yaml\dist
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2025/12/12     08:40             96 test-events.d.ts
+-a----        2025/12/12     08:40           4274 test-events.js

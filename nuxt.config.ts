@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { config } from 'dotenv'
+import pkg from './package.json'
 
 // Load .env file explicitly
 config()
@@ -18,7 +19,7 @@ export default defineNuxtConfig({
     airtableBaseId: process.env.NUXT_AIRTABLE_BASE_ID || '',
     jwtSecret: process.env.JWT_SECRET || 'fallback-secret-for-dev-only',
     public: {
-      // Public keys if any
+      appVersion: process.env.NUXT_PUBLIC_APP_VERSION || pkg.version || '0.0.0'
     }
   },
   tailwindcss: {
