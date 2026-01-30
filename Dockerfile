@@ -27,6 +27,9 @@ RUN npm run build
 # Stage 2: Production
 FROM node:20-alpine AS production
 
+ARG APP_VERSION=unknown
+ENV NUXT_PUBLIC_APP_VERSION=$APP_VERSION
+
 WORKDIR /app
 
 # Set production environment
