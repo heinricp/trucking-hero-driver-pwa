@@ -63,12 +63,14 @@
 import { onMounted } from 'vue'
 import pkg from 'dexie'
 const { Dexie } = pkg
+import { useWakeLock } from '@vueuse/core'
 import { useAppStore } from '~/stores/app'
 import { useSync } from '~/composables/useSync'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 
 const appStore = useAppStore()
 const { startBackgroundSync } = useSync()
+const { request: requestWakeLock } = useWakeLock()
 const route = useRoute()
 
 const isAuthPage = computed(() => {
@@ -120,6 +122,9 @@ onMounted(async () => {
       console.log('[DEBUG_LOG] Initializing app from app.vue')
       await bootstrapAfterLogin()
       await startBackgroundSync()
+      
+      // Request Wake Lock to prevent screen from locking while app is active
+      requestWakeLock()
     }
   }
 })

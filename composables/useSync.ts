@@ -324,6 +324,12 @@ export function useSync() {
       console.log('[DEBUG_LOG] syncLoads already in progress, skipping.')
       return
     }
+
+    // Check if we are online
+    if (process.client && !navigator.onLine) {
+      console.log('[DEBUG_LOG] Offline, skipping syncLoads')
+      return
+    }
     
     // Safety check: if we're here, we're starting a fresh sync.
     // Reset status just in case it was partially set
@@ -444,10 +450,50 @@ export function useSync() {
     
     // Every 10 minutes as per Spec F2.2
     if (process.client) {
+        // 1. Regular interval while the app is active
         setInterval(() => {
             console.log('[DEBUG_LOG] Scheduled background sync running...')
             syncLoads()
         }, 10 * 60 * 1000)
+
+        // 2. Visibility change: Trigger sync when the user returns to the app
+        // This is essential for mobile because the OS often pauses JavaScript 
+        // when the screen is locked or the app is in the background.
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible') {
+                console.log('[DEBUG_LOG] App became visible, checking if sync is needed...')
+                const profile = await db.profile.get('me')
+                const now = Date.now()
+                const tenMinutes = 10 * 60 * 1000
+                
+                // Only sync if it's been more than 10 minutes since the last successful sync
+                if (profile && (!profile.lastSync || (now - profile.lastSync > tenMinutes))) {
+                    console.log('[DEBUG_LOG] More than 10 minutes since last sync, triggering opportunistic sync.')
+                    syncLoads()
+                }
+            }
+        })
+
+        // 3. Periodic Background Sync (Experimental/Android)
+        // This attempts to register a background task that the OS can run even when the app is closed.
+        // Note: Requires the app to be "installed" as a PWA and supported by the browser (Chrome on Android).
+        if ('serviceWorker' in navigator && 'periodicSync' in (navigator as any)) {
+            try {
+                const registration = await navigator.serviceWorker.ready;
+                // @ts-ignore
+                const tags = await registration.periodicSync.getTags();
+                if (!tags.includes('sync-loads')) {
+                    // @ts-ignore
+                    await registration.periodicSync.register('sync-loads', {
+                        minInterval: 10 * 60 * 1000,
+                    });
+                    console.log('[DEBUG_LOG] Periodic Background Sync registered for "sync-loads"')
+                }
+            } catch (e) {
+                // This often fails if engagement is low or not installed, which is expected
+                console.warn('[DEBUG_LOG] Periodic Background Sync registration failed:', e)
+            }
+        }
     }
   }
 
