@@ -9,7 +9,8 @@ export default defineEventHandler(async (event) => {
 
         // Fetch Clients for this organization
         // filterByFormula ONLY supports Field Names
-        const filterFormula = `SEARCH('${clientName}', {Trucking hero clients} & "")`
+        const escapedClientName = clientName.replace(/'/g, "''")
+        const filterFormula = `SEARCH('${escapedClientName}', {Trucking hero clients} & "")`
         
         const response: any = await fetchTable('Clients', {
             filterByFormula: filterFormula

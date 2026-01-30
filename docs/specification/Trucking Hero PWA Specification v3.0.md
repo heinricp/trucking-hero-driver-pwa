@@ -218,7 +218,7 @@ Based on the provided schema, the following tables are relevant for the MVP.
 
 - F2.5: Housekeeping
 
-- Successful and Orphaned records can be deleted from local storage after 30 days from the last status update.
+- Successful and Orphaned records can be deleted from local storage after 15 days from the last status update.
 
 ### 5.3. F3: Fuel Expense Workflow
 

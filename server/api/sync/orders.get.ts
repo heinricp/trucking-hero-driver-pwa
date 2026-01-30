@@ -8,14 +8,19 @@ export default defineEventHandler(async (event) => {
         }
 
         // 3. Fetch Recent Fuel Orders from "All driver expenses"
-        // Show Open orders OR completed in last 7 days
-        const sevenDaysAgoDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+        // Show Open orders OR completed in last 15 days
+        const fifteenDaysAgoDate = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+        const escapedClientName = clientName.replace(/'/g, "''")
         
         const filterFormula = `AND(` +
-            `SEARCH('${clientName}', {Trucking hero clients} & ""), ` +
+            `SEARCH('${escapedClientName}', {Trucking hero clients} & ""), ` +
             `{Fuel expense} = 'Fuel', ` +
             `NOT({Deleted}), ` +
-            `OR({Liters pumped} = BLANK(), {Liters pumped} < 0)` +
+            `OR(` +
+                `{Liters pumped} = BLANK(), ` +
+                `{Liters pumped} < 0, ` +
+                `IS_AFTER({Date and time}, '${fifteenDaysAgoDate}')` +
+            `)` +
         `)`
 
         const ordersResponse: any = await fetchTable('All driver expenses', {

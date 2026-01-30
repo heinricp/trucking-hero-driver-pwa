@@ -299,12 +299,12 @@ export function useSync() {
 
   const housekeeping = async () => {
     try {
-      const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000
+      const fifteenDaysAgo = Date.now() - 15 * 24 * 60 * 60 * 1000
       
       // Successful and Orphaned records can be deleted from local storage 
-      // after 30 days from the last status update (updatedAt).
+      // after 15 days from the last status update (updatedAt).
       const oldRecords = await db.orders
-        .where('updatedAt').below(thirtyDaysAgo)
+        .where('updatedAt').below(fifteenDaysAgo)
         .and(order => order.status === 'synced' || order.status === 'orphaned')
         .toArray()
 

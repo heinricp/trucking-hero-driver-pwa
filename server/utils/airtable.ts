@@ -15,40 +15,52 @@ export const useAirtable = () => {
     })
 
     const fetchTable = async (tableName: string, options: any = {}) => {
-        const params = new URLSearchParams()
+        let allRecords: any[] = []
+        let offset: string | undefined = undefined
+
+        const baseParams = new URLSearchParams()
         for (const [key, value] of Object.entries(options)) {
             if (value === undefined || value === null) continue
             
             if (Array.isArray(value)) {
-                value.forEach(v => params.append(`${key}[]`, v))
+                value.forEach(v => baseParams.append(`${key}[]`, v))
             } else {
-                params.append(key, String(value))
+                baseParams.append(key, String(value))
             }
-        }
-        const query = params.toString()
-        const url = `https://api.airtable.com/v0/${baseId}/${tableName}?${query}`
-
-        const headers = {
-            'Authorization': `Bearer ${pat}`,
-            'Content-Type': 'application/json'
         }
 
         try {
-            // Using native fetch to rule out ofetch issues and get error body
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: headers
-            })
+            do {
+                const params = new URLSearchParams(baseParams)
+                if (offset) {
+                    params.append('offset', offset)
+                }
 
-            if (!response.ok) {
-                const text = await response.text()
-                console.error('DEBUG: Error Response Body:', text)
-                throw new Error(`Airtable API Error: ${response.status} ${response.statusText}`)
-            }
+                const query = params.toString()
+                const url = `https://api.airtable.com/v0/${baseId}/${tableName}?${query}`
 
-            return await response.json()
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${pat}`,
+                        'Content-Type': 'application/json'
+                    }
+                })
+
+                if (!response.ok) {
+                    const text = await response.text()
+                    console.error(`DEBUG: Airtable Error [${response.status}] for ${tableName}:`, text)
+                    throw new Error(`Airtable API Error: ${response.status} ${response.statusText}`)
+                }
+
+                const data: any = await response.json()
+                allRecords = allRecords.concat(data.records || [])
+                offset = data.offset
+            } while (offset)
+
+            return { records: allRecords }
         } catch (error) {
-            console.error('Airtable fetch error:', error)
+            console.error(`Airtable fetch error for ${tableName}:`, error)
             throw error
         }
     }

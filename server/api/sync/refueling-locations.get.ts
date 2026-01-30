@@ -9,7 +9,8 @@ export default defineEventHandler(async (event) => {
 
         // 3. Fetch Refueling Locations for this client
         // Formula must use Name because linked fields evaluate to names in formulas
-        const locationsFilter = `SEARCH('${clientName}', {Trucking hero client} & "")`
+        const escapedClientName = clientName.replace(/'/g, "''")
+        const locationsFilter = `SEARCH('${escapedClientName}', {Trucking hero client} & "")`
         const locationsResponse: any = await fetchTable('Refueling locations', {
             filterByFormula: locationsFilter
         })

@@ -12,8 +12,10 @@ export default defineEventHandler(async (event) => {
         // Field IDs: Trucking Hero Client (fld9w3TYTlPhtQjpx), Active status (fldFcssIhFcWWzhx5), Active (selkBMv5JK47BEhoS)
         // Guideline 4.4: When using filterByFormula, you must use field names.
         
+        const escapedClientName = clientName.replace(/'/g, "''")
+        
         const filterFormula = `AND(` +
-            `{Trucking Hero Client} = '${clientName}', ` +
+            `{Trucking Hero Client} = '${escapedClientName}', ` +
             `{Active status} = 'Active'` +
         `)`
 

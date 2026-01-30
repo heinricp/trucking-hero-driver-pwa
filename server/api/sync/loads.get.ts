@@ -31,10 +31,11 @@ export default defineEventHandler(async (event) => {
         
         if (clientName) {
             // Adding client filter for extra security as per Requirement 3.5
+            const escapedClientName = clientName.replace(/'/g, "''")
             filterFormula = `AND(` +
                 `{Our reference number} = '${currentLoadRef}', ` +
                 `{Multiple loads driver update} != 'Done with loads trip', ` +
-                `SEARCH('${clientName}', {Trucking hero clients} & "")` +
+                `SEARCH('${escapedClientName}', {Trucking hero clients} & "")` +
             `)`
         }
 

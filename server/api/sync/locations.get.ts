@@ -8,7 +8,8 @@ export default defineEventHandler(async (event) => {
         }
 
         // Fetch Locations for this client
-        const locationsFilter = `SEARCH('${clientName}', {Trucking hero clients} & "")`
+        const escapedClientName = clientName.replace(/'/g, "''")
+        const locationsFilter = `SEARCH('${escapedClientName}', {Trucking hero clients} & "")`
         const locationsResponse: any = await fetchTable('Locations', {
             filterByFormula: locationsFilter
         })
