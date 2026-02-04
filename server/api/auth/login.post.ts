@@ -18,7 +18,8 @@ export default defineEventHandler(async (event) => {
     // or use filterByFormula.
     // Schema says table "Users" (tbl2MDA33G68xV0vp) has field "Email" (fldpp1I4tUAA89udE).
 
-    const filterFormula = `{Email} = '${email}'`
+    const normalizedEmail = String(email).trim().toLowerCase()
+    const filterFormula = `LOWER({Email}) = '${normalizedEmail}'`
 
     const users: any = await fetchTable('Users', {
         filterByFormula: filterFormula,
