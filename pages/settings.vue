@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container" :class="darkMode ? 'dark' : ''">
+  <div class="page-container">
     <div class="page-card">
       <div class="header-section">
         <div class="brand">
@@ -19,6 +19,21 @@
 
       <div class="content-section">
         <h1>Settings</h1>
+
+        <div class="settings-group">
+          <h3 class="section-label">Appearance</h3>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title">Theme</div>
+              <div class="setting-description">Customize how the app looks on your device.</div>
+            </div>
+            <select v-model="mode" class="theme-select">
+              <option value="auto">System Default</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </div>
 
         <div class="settings-group">
           <h3 class="section-label">Application</h3>
@@ -93,11 +108,13 @@ import { useRouter } from 'vue-router'
 import { useDb, clearDatabase } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
+import { useDarkMode } from '~/composables/useDarkMode'
 
 const router = useRouter()
 const config = useRuntimeConfig()
 const appStore = useAppStore()
 const { syncLoads, isSyncing } = useSync()
+const { mode } = useDarkMode()
 
 const appVersion = config.public.appVersion
 
@@ -110,14 +127,9 @@ const syncFailed = ref(false)
 const syncMessage = ref('')
 const syncStatus = ref('')
 
-// Dark mode logic
-const darkMode = ref(false)
-
 onMounted(() => {
   // Check if already installed
   if (typeof window !== 'undefined') {
-    darkMode.value = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-    
     if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true) {
       appStore.setIsInstalled(true)
     }
@@ -172,6 +184,7 @@ const confirmLogout = async () => {
     try {
       localStorage.removeItem('hero_token')
       localStorage.removeItem('hero_token_ts')
+      localStorage.removeItem('vueuse-color-scheme')
       appStore.setBackgroundSyncStarted(false)
       appStore.resetSyncStatus()
       await clearDatabase()
@@ -190,16 +203,17 @@ const confirmLogout = async () => {
   align-items: flex-start;
   justify-content: center;
   padding: 1rem;
-  background: #f3f4f6;
+  background: var(--background-color);
 }
 
 .page-card {
-  background: white;
+  background: var(--card-background);
   width: 100%;
   max-width: 600px;
   border-radius: 12px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   padding: 1.25rem;
+  border: 1px solid var(--border-color);
 }
 
 .header-section {
@@ -207,6 +221,8 @@ const confirmLogout = async () => {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
 }
 
 .brand {
@@ -220,12 +236,12 @@ const confirmLogout = async () => {
 }
 
 .btn-home, .btn-logout {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--text-color);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -234,19 +250,19 @@ const confirmLogout = async () => {
 }
 
 .btn-home:hover, .btn-logout:hover {
-  background: #f9fafb;
+  background: var(--background-color);
 }
 
 .content-section h1 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-color);
   margin-bottom: 1.5rem;
 }
 
 .settings-group {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 1rem;
   margin-bottom: 1.5rem;
@@ -256,7 +272,7 @@ const confirmLogout = async () => {
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 1rem;
   letter-spacing: 0.05em;
 }
@@ -274,25 +290,35 @@ const confirmLogout = async () => {
 
 .setting-title {
   font-weight: 600;
-  color: #111827;
+  color: var(--text-color);
 }
 
 .setting-description {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 0.25rem;
+}
+
+.theme-select {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--card-background);
+  color: var(--text-color);
+  font-size: 0.875rem;
+  outline: none;
 }
 
 .manual-install-hint {
   font-size: 0.75rem;
-  color: #2563eb;
+  color: var(--primary-color);
   margin-top: 0.5rem;
   font-style: italic;
   line-height: 1.25;
 }
 
 .btn-install {
-  background: #2563eb;
+  background: var(--primary-color);
   color: white;
   border: none;
   padding: 0.5rem 1rem;
@@ -302,7 +328,7 @@ const confirmLogout = async () => {
 }
 
 .btn-install:disabled {
-  background: #93c5fd;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -321,17 +347,17 @@ const confirmLogout = async () => {
 .version-footer {
   margin-top: 1rem;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .manual-hint {
   margin-top: 1rem;
   padding: 0.75rem;
-  background: #fff;
-  border-left: 4px solid #3b82f6;
+  background: var(--card-background);
+  border-left: 4px solid var(--primary-color);
   border-radius: 4px;
   font-size: 0.875rem;
-  color: #475569;
+  color: var(--text-color);
 }
 
 .sync-status-msg {
@@ -372,12 +398,14 @@ const confirmLogout = async () => {
 }
 
 .modal-content {
-  background: white;
+  background: var(--card-background);
   padding: 1.5rem;
   border-radius: 12px;
   max-width: 400px;
   width: 100%;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
 }
 
 .modal-content h3 {
@@ -387,7 +415,7 @@ const confirmLogout = async () => {
 }
 
 .modal-content p {
-  color: #4b5563;
+  color: var(--text-muted);
   margin-bottom: 1.5rem;
 }
 
@@ -399,10 +427,11 @@ const confirmLogout = async () => {
 
 .btn-cancel {
   padding: 0.5rem 1rem;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   cursor: pointer;
+  color: var(--text-color);
 }
 
 .btn-confirm-logout {
@@ -419,14 +448,9 @@ const confirmLogout = async () => {
   background: #b91c1c;
 }
 
-/* Dark mode */
-.dark.page-container { background: #111827; }
-.dark .page-card { background: #1f2937; border: 1px solid #374151; }
-.dark h1, .dark .setting-title { color: #f9fafb; }
-.dark .settings-group { background: #111827; border-color: #374151; }
-.dark .btn-home, .dark .btn-logout { background: #1f2937; border-color: #374151; color: #f9fafb; }
-.dark .modal-content { background: #1f2937; color: #f9fafb; }
-.dark .modal-content p { color: #9ca3af; }
-.dark .btn-cancel { background: #374151; border-color: #4b5563; color: #f9fafb; }
-.dark .version-footer { color: #9ca3af; }
+@media (max-width: 600px) {
+  .page-card {
+    border-radius: 0;
+  }
+}
 </style>

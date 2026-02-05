@@ -83,7 +83,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import pkg from 'dexie'
 const { liveQuery } = pkg
-import { useDb, clearDatabase, type OrderRow } from '~/composables/useDb'
+import { useDb, type OrderRow } from '~/composables/useDb'
 
 const router = useRouter()
 const db = useDb()
@@ -183,7 +183,7 @@ function getSyncStatusClass(status: string) {
 <style scoped>
 .page-container {
   min-height: 100vh;
-  background-color: #f3f4f6;
+  background-color: var(--background-color);
   padding: 1rem;
   display: flex;
   justify-content: center;
@@ -191,12 +191,13 @@ function getSyncStatusClass(status: string) {
 }
 
 .page-card {
-  background: white;
+  background: var(--card-background);
   width: 100%;
   max-width: 600px;
   border-radius: 12px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  border: 1px solid var(--border-color);
 }
 
 .header-section {
@@ -204,6 +205,7 @@ function getSyncStatusClass(status: string) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .brand {
@@ -225,31 +227,30 @@ function getSyncStatusClass(status: string) {
   font-size: 0.875rem;
   font-weight: 500;
   transition: all 0.2s;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  color: #374151;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
 }
 
 .header-right button:hover {
-  background: #f3f4f6;
+  opacity: 0.8;
 }
 
 .content-section {
   padding: 1.25rem;
-  border-top: 1px solid #f3f4f6;
 }
 
 .content-section h1 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-color);
   margin-bottom: 0.5rem;
 }
 
 .loading-state, .empty-state {
   padding: 2rem;
   text-align: center;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .orders-list {
@@ -260,10 +261,10 @@ function getSyncStatusClass(status: string) {
 }
 
 .order-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1rem;
-  background: #fff;
+  background: var(--card-background);
 }
 
 .info-row {
@@ -274,12 +275,12 @@ function getSyncStatusClass(status: string) {
 .info-row .label {
   width: 140px;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 
 .info-row .value {
-  color: #111827;
+  color: var(--text-color);
   font-size: 0.875rem;
 }
 
@@ -288,7 +289,7 @@ function getSyncStatusClass(status: string) {
   gap: 1.5rem;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px dashed #e5e7eb;
+  border-top: 1px dashed var(--border-color);
 }
 
 .status-indicator {
@@ -300,7 +301,7 @@ function getSyncStatusClass(status: string) {
 .status-indicator .label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--text-muted);
   text-transform: uppercase;
 }
 

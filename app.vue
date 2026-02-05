@@ -20,6 +20,9 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  transition: background-color 0.3s, color 0.3s;
 }
 
 .main-content {
@@ -51,11 +54,13 @@
   top: 4px;
   right: 8px;
   font-size: 10px;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--card-background);
+  opacity: 0.9;
   padding: 2px 4px;
   border-radius: 4px;
-  color: #1e40af;
+  color: var(--primary-color);
   pointer-events: none;
+  border: 1px solid var(--border-color);
 }
 </style>
 
@@ -67,10 +72,12 @@ import { useWakeLock } from '@vueuse/core'
 import { useAppStore } from '~/stores/app'
 import { useSync } from '~/composables/useSync'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
+import { useDarkMode } from '~/composables/useDarkMode'
 
 const appStore = useAppStore()
 const { startBackgroundSync } = useSync()
 const { request: requestWakeLock } = useWakeLock()
+const { loadPreference } = useDarkMode()
 const route = useRoute()
 
 const isAuthPage = computed(() => {
@@ -81,6 +88,9 @@ const isAuthPage = computed(() => {
 onMounted(async () => {
   // 0. Reset stuck sync state on boot
   appStore.resetSyncStatus()
+  
+  // Load dark mode preference
+  await loadPreference()
 
   // Capture PWA install prompt
   if (process.client) {

@@ -1,5 +1,5 @@
 <template>
-  <div class="home-container" :class="darkMode ? 'dark' : ''">
+  <div class="home-container">
     <div class="home-card">
       <div class="home-header">
         <div class="brand">
@@ -72,16 +72,13 @@ import { onMounted, ref, computed } from 'vue'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type ProfileRow, type LoadRow, clearDatabase } from '~/composables/useDb'
+import { useDb, type ProfileRow, type LoadRow } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
 
 const db = useDb()
 const router = useRouter()
 const { startBackgroundSync, isSyncing, syncLoads } = useSync()
-
-// Local dark mode flag
-const darkMode = ref(false)
 
 // Use liveQuery for reactive data from Dexie
 const profile = useObservable<ProfileRow>(
@@ -119,9 +116,6 @@ const statusText = computed(() => {
 })
 
 onMounted(async () => {
-  if (typeof window !== 'undefined') {
-    darkMode.value = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-  }
 })
 
 function goToSettings() {
@@ -144,16 +138,17 @@ function viewHistory() {
   align-items: flex-start;
   justify-content: center;
   padding: 1rem;
-  background: #f3f4f6;
+  background: var(--background-color);
 }
 
 .home-card {
-  background: white;
+  background: var(--card-background);
   width: 100%;
   max-width: 600px;
   border-radius: 12px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   padding: 1.25rem;
+  border: 1px solid var(--border-color);
 }
 
 .home-header {
@@ -163,6 +158,8 @@ function viewHistory() {
   margin-bottom: 1.5rem;
   gap: 1rem;
   flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
 }
 
 .brand {
@@ -181,17 +178,17 @@ function viewHistory() {
 
 .status {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
 .btn-sync {
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
   font-size: 0.75rem;
-  color: #374151;
+  color: var(--text-color);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -205,11 +202,11 @@ function viewHistory() {
 
 .btn-settings {
   background: none;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
   font-size: 0.75rem;
-  color: #374151;
+  color: var(--text-color);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -223,7 +220,7 @@ function viewHistory() {
 .welcome h2 {
   margin: 0;
   font-size: 1.5rem;
-  color: #111827;
+  color: var(--text-color);
 }
 
 .section {
@@ -235,13 +232,13 @@ function viewHistory() {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.025em;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 0.75rem;
 }
 
 .load-card {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1rem;
 }
@@ -249,7 +246,7 @@ function viewHistory() {
 .conversational-layout p {
   margin: 0 0 0.5rem 0;
   line-height: 1.4;
-  color: #4b5563;
+  color: var(--text-muted);
 }
 
 .conversational-layout p:last-child {
@@ -258,7 +255,7 @@ function viewHistory() {
 
 .emphasized {
   font-weight: 700;
-  color: #111827;
+  color: var(--text-color);
 }
 
 .actions-grid {
@@ -274,7 +271,7 @@ function viewHistory() {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: #2563eb;
+  background: var(--primary-color);
   color: white;
   border: none;
   border-radius: 12px;
@@ -283,17 +280,17 @@ function viewHistory() {
 }
 
 .action-btn:hover {
-  background: #1d4ed8;
+  filter: brightness(0.9);
 }
 
 .action-btn.outline {
-  background: white;
-  border: 1px solid #e5e7eb;
-  color: #374151;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
 }
 
 .action-btn.outline:hover {
-  background: #f9fafb;
+  background: var(--background-color);
 }
 
 .action-btn .icon {
@@ -309,16 +306,8 @@ function viewHistory() {
 
 .muted {
   font-size: 0.875rem;
-  color: #9ca3af;
+  color: var(--text-muted);
   text-align: center;
   padding: 1rem 0;
 }
-
-/* Dark mode */
-.dark .home-container { background: #111827; }
-.dark .home-card { background: #1f2937; border: 1px solid #374151; }
-.dark .brand h1, .dark .welcome h2, .dark .emphasized { color: #f9fafb; }
-.dark .conversational-layout p { color: #9ca3af; }
-.dark .load-card { background: #111827; border-color: #374151; }
-.dark .action-btn.outline { background: #1f2937; border-color: #374151; color: #f9fafb; }
 </style>

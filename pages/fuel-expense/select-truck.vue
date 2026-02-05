@@ -68,7 +68,7 @@ import { useRouter } from 'vue-router'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type TruckRow, type ProfileRow, type LoadRow, clearDatabase } from '~/composables/useDb'
+import { useDb, type TruckRow, type ProfileRow, type LoadRow } from '~/composables/useDb'
 
 const db = useDb()
 const router = useRouter()
@@ -130,7 +130,7 @@ function selectTruck(truck: TruckRow) {
 <style scoped>
 .page-container {
   min-height: 100vh;
-  background-color: #f3f4f6;
+  background-color: var(--background-color);
   padding: 1rem;
   display: flex;
   justify-content: center;
@@ -138,12 +138,13 @@ function selectTruck(truck: TruckRow) {
 }
 
 .page-card {
-  background: white;
+  background: var(--card-background);
   width: 100%;
   max-width: 600px;
   border-radius: 12px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  border: 1px solid var(--border-color);
 }
 
 .header-section {
@@ -151,6 +152,7 @@ function selectTruck(truck: TruckRow) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .brand {
@@ -166,11 +168,11 @@ function selectTruck(truck: TruckRow) {
 
 .btn-home {
   background: none;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
   font-size: 0.75rem;
-  color: #374151;
+  color: var(--text-color);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -184,7 +186,7 @@ function selectTruck(truck: TruckRow) {
 .content-section h1 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-color);
   margin-bottom: 0.5rem;
 }
 
@@ -192,7 +194,7 @@ function selectTruck(truck: TruckRow) {
   font-size: 1.25rem;
   font-weight: 600;
   margin-bottom: 1.5rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .search-container {
@@ -205,22 +207,23 @@ function selectTruck(truck: TruckRow) {
   left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #9ca3af;
+  color: var(--text-muted);
 }
 
 .search-input {
   width: 100%;
   padding: 0.75rem 0.75rem 0.75rem 2.5rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
   border-radius: 0.5rem;
-  background: white;
+  background: var(--input-bg);
+  color: var(--text-color);
   font-size: 1rem;
 }
 
 .section-label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 0.5rem;
   text-transform: uppercase;
   letter-spacing: 0.025em;
@@ -240,19 +243,23 @@ function selectTruck(truck: TruckRow) {
   width: 100%;
   text-align: left;
   padding: 1rem;
-  background-color: #dbeafe; /* Light blue from mockup */
+  background-color: #dbeafe; /* Keep this blue or use a variable? */
   border-radius: 1rem;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: opacity 0.2s;
+}
+
+.dark .truck-card {
+  background-color: #1e3a8a;
 }
 
 .truck-card:active {
-  background-color: #bfdbfe;
+  opacity: 0.8;
 }
 
 .truck-card.assigned {
-  border: 2px solid #2563eb;
+  border: 2px solid var(--primary-color);
 }
 
 .truck-name {
@@ -261,14 +268,22 @@ function selectTruck(truck: TruckRow) {
   font-size: 1.125rem;
 }
 
+.dark .truck-name {
+  color: #dbeafe;
+}
+
 .truck-reg {
   color: #1e40af;
   font-size: 1rem;
 }
 
+.dark .truck-reg {
+  color: #93c5fd;
+}
+
 .empty-state {
   text-align: center;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 2rem;
 }
 </style>

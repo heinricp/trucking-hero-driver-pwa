@@ -164,7 +164,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useDb, clearDatabase, type OrderRow } from '~/composables/useDb'
+import { useDb, type OrderRow } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
 
 const route = useRoute()
@@ -471,23 +471,24 @@ function openUrl(url: string | undefined) {
 <style scoped>
 .page-container {
   min-height: 100vh;
-  background-color: #f3f4f6;
+  background-color: var(--background-color);
   padding: 1rem;
 }
 
 .page-card {
   max-width: 600px;
   margin: 0 auto;
-  background-color: white;
+  background-color: var(--card-background);
   border-radius: 0.75rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  border: 1px solid var(--border-color);
 }
 
 .header-section {
-  background-color: white;
+  background-color: var(--card-background);
   padding: 1.25rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -510,7 +511,7 @@ function openUrl(url: string | undefined) {
   background: none;
   border: none;
   font-size: 0.75rem;
-  color: #4b5563;
+  color: var(--text-color);
   cursor: pointer;
   padding: 0.25rem;
   border-radius: 0.375rem;
@@ -528,21 +529,21 @@ function openUrl(url: string | undefined) {
 .content-section h1 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-color);
   margin-bottom: 0.5rem;
 }
 
 .content-section h2 {
   font-size: 1.125rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--text-muted);
   margin-bottom: 1.5rem;
 }
 
 .order-subtitle {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--text-color);
   margin-bottom: 1.5rem;
   display: flex;
   align-items: center;
@@ -551,13 +552,13 @@ function openUrl(url: string | undefined) {
 }
 
 .btn-view-doc {
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
   border-radius: 6px;
   padding: 0.25rem 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-color);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -565,7 +566,7 @@ function openUrl(url: string | undefined) {
 }
 
 .btn-view-doc:hover {
-  background: #e5e7eb;
+  opacity: 0.8;
 }
 
 .order-form {
@@ -582,20 +583,22 @@ function openUrl(url: string | undefined) {
 
 .form-group label {
   font-weight: 600;
-  color: #374151;
+  color: var(--text-color);
   font-size: 0.875rem;
 }
 
 .form-group input {
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-color);
   border-radius: 0.5rem;
   font-size: 1rem;
+  background: var(--input-bg);
+  color: var(--text-color);
 }
 
 .rate-info {
   font-size: 0.875rem;
-  color: #2563eb;
+  color: var(--primary-color);
   font-weight: 500;
   margin-top: -0.25rem;
 }
@@ -607,9 +610,9 @@ function openUrl(url: string | undefined) {
 }
 
 .btn-photo {
-  background-color: #f3f4f6;
-  color: #374151;
-  border: 1px solid #d1d5db;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
   padding: 0.75rem;
   border-radius: 0.5rem;
   font-weight: 600;
@@ -621,7 +624,7 @@ function openUrl(url: string | undefined) {
   max-height: 200px;
   overflow: hidden;
   border-radius: 0.5rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
 }
 
 .photo-preview img {

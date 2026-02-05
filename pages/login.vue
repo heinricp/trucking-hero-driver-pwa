@@ -75,18 +75,19 @@ const handleLogin = async () => {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: var(--background-color);
   padding: 1rem;
 }
 
 .login-card {
-  background: white;
+  background: var(--card-background);
   padding: 2.5rem;
   border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
   width: 100%;
   max-width: 400px;
   text-align: center;
+  border: 1px solid var(--border-color);
 }
 
 .app-logo {
@@ -98,7 +99,7 @@ const handleLogin = async () => {
 
 h1 {
   margin: 0 0 0.5rem;
-  color: #1a1a1a;
+  color: var(--text-color);
   font-size: 1.75rem;
 }
 
@@ -113,7 +114,7 @@ h1 {
 }
 
 .subtitle {
-  color: #666;
+  color: var(--text-muted);
   margin-bottom: 2rem;
 }
 
@@ -125,7 +126,7 @@ h1 {
 label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #333;
+  color: var(--text-color);
   font-weight: 500;
   font-size: 0.9rem;
 }
@@ -133,36 +134,38 @@ label {
 input {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   font-size: 1rem;
   transition: border-color 0.2s;
+  background: var(--input-bg);
+  color: var(--text-color);
 }
 
 input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
 }
 
 .btn-primary {
   width: 100%;
   padding: 0.875rem;
-  background-color: #007bff;
+  background-color: var(--primary-color);
   color: white;
   border: none;
   border-radius: 8px;
   font-size: 1rem;
   font-weight: 600;
-  transition: background-color 0.2s;
+  transition: opacity 0.2s;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0056b3;
+  opacity: 0.9;
 }
 
 .btn-primary:disabled {
-  background-color: #ccc;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 

@@ -14,6 +14,7 @@ export interface ProfileRow {
   currentLoadRef?: string | number
   latestNote?: string
   lastSync?: number
+  themePreference?: 'auto' | 'light' | 'dark'
 }
 
 export interface OrderRow {
@@ -156,21 +157,6 @@ export function useDb() {
 export async function upsertProfile(row: ProfileRow) {
   const db = useDb()
   await db.profile.put(row)
-}
-
-export async function getProfile(): Promise<ProfileRow | undefined> {
-  const db = useDb()
-  return db.profile.get('me')
-}
-
-export async function getOrders(): Promise<OrderRow[]> {
-  const db = useDb()
-  return db.orders.orderBy('updatedAt').reverse().toArray()
-}
-
-export async function getLoads(): Promise<LoadRow[]> {
-  const db = useDb()
-  return db.loads.toArray()
 }
 
 export async function clearDatabase() {

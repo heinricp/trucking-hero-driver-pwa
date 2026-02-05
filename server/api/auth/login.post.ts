@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     // Field ID for Email is fldpp1I4tUAA89udE, but we can search by field name "Email" usually, 
     // or use filterByFormula.
     // Schema says table "Users" (tbl2MDA33G68xV0vp) has field "Email" (fldpp1I4tUAA89udE).
-
+    // When validating the email address, use ignore case
     const normalizedEmail = String(email).trim().toLowerCase()
     const filterFormula = `LOWER({Email}) = '${normalizedEmail}'`
 

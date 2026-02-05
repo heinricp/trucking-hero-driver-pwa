@@ -89,7 +89,7 @@ import { computed, ref, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import pkg from 'dexie'
 const { liveQuery } = pkg
-import { useDb, clearDatabase, type OrderRow, type TruckRow } from '~/composables/useDb'
+import { useDb, type OrderRow, type TruckRow } from '~/composables/useDb'
 
 const route = useRoute()
 const router = useRouter()
@@ -232,7 +232,7 @@ function selectOrder(order: OrderRow) {
 <style scoped>
 .page-container {
   min-height: 100vh;
-  background-color: #f3f4f6;
+  background-color: var(--background-color);
   padding: 1rem;
   display: flex;
   justify-content: center;
@@ -240,12 +240,13 @@ function selectOrder(order: OrderRow) {
 }
 
 .page-card {
-  background: white;
+  background: var(--card-background);
   width: 100%;
   max-width: 600px;
   border-radius: 12px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  border: 1px solid var(--border-color);
 }
 
 .header-section {
@@ -253,6 +254,7 @@ function selectOrder(order: OrderRow) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .brand {
@@ -271,7 +273,7 @@ function selectOrder(order: OrderRow) {
   border: none;
   padding: 0;
   font-size: 0.75rem;
-  color: #374151;
+  color: var(--text-color);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -291,7 +293,7 @@ function selectOrder(order: OrderRow) {
 .content-section h1 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-color);
   margin-bottom: 0.5rem;
 }
 
@@ -299,7 +301,7 @@ function selectOrder(order: OrderRow) {
   font-size: 1.25rem;
   font-weight: 600;
   margin-bottom: 1.5rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .orders-list {
@@ -312,9 +314,9 @@ function selectOrder(order: OrderRow) {
   display: flex;
   flex-direction: column;
   padding: 1rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
   border-radius: 0.5rem;
-  background: white;
+  background: var(--card-background);
   text-align: left;
   transition: background-color 0.2s;
   cursor: pointer;
@@ -322,7 +324,7 @@ function selectOrder(order: OrderRow) {
 }
 
 .order-card:hover {
-  background-color: #f9fafb;
+  background-color: var(--background-color);
 }
 
 .order-main-row {
@@ -349,7 +351,7 @@ function selectOrder(order: OrderRow) {
 .info-row .label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #9ca3af;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.025em;
 }
@@ -357,7 +359,7 @@ function selectOrder(order: OrderRow) {
 .info-row .value {
   font-size: 1rem;
   font-weight: 500;
-  color: #111827;
+  color: var(--text-color);
 }
 
 .icon-btn {
@@ -388,12 +390,12 @@ function selectOrder(order: OrderRow) {
   display: flex;
   justify-content: center;
   width: 100%;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-color);
   padding-top: 0.75rem;
 }
 
 .btn-update-order {
-  background-color: #2563eb;
+  background-color: var(--primary-color);
   color: white;
   padding: 0.5rem 1.5rem;
   border-radius: 0.375rem;
@@ -405,20 +407,21 @@ function selectOrder(order: OrderRow) {
 }
 
 .btn-update-order:hover {
-  background-color: #1d4ed8;
+  opacity: 0.9;
 }
 
 .action-icon {
   width: 2.5rem;
   height: 2.5rem;
-  background-color: white;
-  border: 1px solid #e5e7eb;
+  background-color: var(--card-background);
+  border: 1px solid var(--border-color);
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  color: var(--text-color);
 }
 
 .action-icon:hover {
-  background-color: #f9fafb;
-  border-color: #d1d5db;
+  background-color: var(--background-color);
+  border-color: var(--border-color);
   transform: translateY(-1px);
 }
 
@@ -429,6 +432,6 @@ function selectOrder(order: OrderRow) {
 .empty-state {
   padding: 2rem;
   text-align: center;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 </style>

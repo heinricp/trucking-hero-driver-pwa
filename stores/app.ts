@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 
 export const useAppStore = defineStore('app', {
   state: () => ({
-    darkMode: false as boolean,
     isSyncing: false as boolean,
     syncProgress: 0 as number,
     syncStatusText: '' as string,
@@ -31,12 +30,6 @@ export const useAppStore = defineStore('app', {
     },
     hideToast() {
       this.toast.show = false
-    },
-    toggleDarkMode() {
-      this.darkMode = !this.darkMode
-    },
-    setDarkMode(value: boolean) {
-      this.darkMode = value
     },
     setIsSyncing(value: boolean) {
       this.isSyncing = value
@@ -68,6 +61,6 @@ export const useAppStore = defineStore('app', {
   },
   // Persist store across reloads using pinia-plugin-persistedstate
   persist: {
-    pick: ['darkMode', 'backgroundSyncStarted']
+    pick: ['backgroundSyncStarted']
   }
 })

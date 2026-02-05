@@ -90,23 +90,24 @@ onMounted(async () => {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: var(--background-color);
   padding: 1rem;
 }
 
 .verify-card {
-  background: white;
+  background: var(--card-background);
   padding: 3rem;
   border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
   text-align: center;
   width: 100%;
   max-width: 400px;
+  border: 1px solid var(--border-color);
 }
 
 .spinner {
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #007bff;
+  border: 4px solid var(--background-color);
+  border-top: 4px solid var(--primary-color);
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -126,12 +127,12 @@ onMounted(async () => {
 
 .status p {
   font-size: 1.1rem;
-  color: #333;
+  color: var(--text-color);
   margin-bottom: 1.5rem;
 }
 
 .btn-link {
-  color: #007bff;
+  color: var(--primary-color);
   font-weight: 600;
   text-decoration: none;
 }
