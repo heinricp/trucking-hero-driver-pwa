@@ -36,7 +36,7 @@
         <form v-if="order" @submit.prevent="saveOrder" class="order-form">
           <!-- Odometer -->
           <div class="form-group">
-            <label for="odometer">Odometer</label>
+            <label for="odometer">Odometer <span class="required">*</span></label>
             <input 
               id="odometer" 
               v-model.number="formData.odometer" 
@@ -49,7 +49,7 @@
 
           <!-- Odometer Photo -->
           <div class="form-group">
-            <label>Odometer photo</label>
+            <label>Odometer photo <span class="required">*</span></label>
             <div class="photo-upload">
               <input 
                 type="file" 
@@ -70,7 +70,7 @@
 
           <!-- Liters pumped -->
           <div class="form-group">
-            <label for="liters">Liters pumped</label>
+            <label for="liters">Liters pumped <span class="required">*</span></label>
             <input 
               id="liters" 
               v-model.number="formData.litersPumped" 
@@ -80,14 +80,11 @@
               required
               placeholder="Enter liters pumped"
             />
-            <div v-if="order.hasPredefinedRate && order.fuelPrice" class="rate-info">
-              Predefined rate: R{{ order.fuelPrice.toFixed(2) }}/L
-            </div>
           </div>
 
           <!-- Pump Photo -->
           <div class="form-group">
-            <label>Pump photo</label>
+            <label>Pump photo <span class="required">*</span></label>
             <div class="photo-upload">
               <input 
                 type="file" 
@@ -107,8 +104,8 @@
           </div>
 
           <!-- Amount (Rand) - Conditional -->
-          <div v-if="!order.hasPredefinedRate || !order.fuelPrice" class="form-group">
-            <label for="amount">Amount (Rand)</label>
+          <div v-if="!order.hasPredefinedRate" class="form-group">
+            <label for="amount">Amount (Rand) <span class="required">*</span></label>
             <input 
               id="amount" 
               v-model.number="formData.amountRand" 
@@ -122,7 +119,7 @@
 
           <!-- Slip Photo -->
           <div class="form-group">
-            <label>Slip photo</label>
+            <label>Slip photo <span class="required">*</span></label>
             <div class="photo-upload">
               <input 
                 type="file" 
@@ -205,21 +202,6 @@ onMounted(async () => {
   if (foundOrder) {
     order.value = foundOrder
 
-    // Fallback: If fuelPrice is null/missing on the order, try to fetch it from the refuelingLocation
-    if (foundOrder.hasPredefinedRate && (foundOrder.fuelPrice === null || foundOrder.fuelPrice === undefined)) {
-      const locationId = Array.isArray(foundOrder.refuelingLocationName) 
-        ? foundOrder.refuelingLocationName[0] 
-        : foundOrder.refuelingLocationName
-      
-      if (locationId) {
-        const location = await db.refuelingLocations.get(locationId)
-        if (location?.fuelPrice) {
-          console.log('[DEBUG_LOG] Recovered fuelPrice from local refuelingLocations table:', location.fuelPrice)
-          order.value.fuelPrice = location.fuelPrice
-        }
-      }
-    }
-
     // Pre-fill if exists (unlikely for open orders but good practice)
     formData.odometer = foundOrder.odometer
     formData.litersPumped = foundOrder.litersPumped
@@ -296,25 +278,42 @@ async function compressImage(file: File, maxWidth: number, maxHeight: number): P
 
 async function saveOrder() {
   if (!order.value) return
+  
+  // Validation
+  saveError.value = ''
+  
+  if (formData.odometer === undefined || formData.odometer === null || formData.odometer <= 0) {
+    saveError.value = 'Odometer reading is required and must be greater than 0.'
+    return
+  }
+  if (!formData.odometerPhoto) {
+    saveError.value = 'Odometer photo is required.'
+    return
+  }
+  if (formData.litersPumped === undefined || formData.litersPumped === null || formData.litersPumped <= 0) {
+    saveError.value = 'Liters pumped is required and must be greater than 0.'
+    return
+  }
+  if (!formData.pumpPhoto) {
+    saveError.value = 'Pump photo is required.'
+    return
+  }
+  if (!order.value.hasPredefinedRate) {
+    if (formData.amountRand === undefined || formData.amountRand === null || formData.amountRand <= 0) {
+      saveError.value = 'Amount (Rand) is required and must be greater than 0.'
+      return
+    }
+  }
+  if (!formData.slipPhoto) {
+    saveError.value = 'Slip photo is required.'
+    return
+  }
+
   saving.value = true
 
   try {
     const profile = await db.profile.get('me')
     if (!profile) throw new Error('User profile not found')
-
-    let finalAmount = formData.amountRand || 0
-    if (order.value.hasPredefinedRate && formData.litersPumped) {
-      if (order.value.fuelPrice) {
-        finalAmount = formData.litersPumped * order.value.fuelPrice
-      } else {
-        console.warn('[DEBUG_LOG] Predefined rate is true but fuelPrice is missing.')
-      }
-    }
-
-    // Ensure we don't send NaN to Airtable
-    if (isNaN(finalAmount)) {
-      finalAmount = 0
-    }
 
     const updatedOrder: OrderRow = {
       ...order.value,
@@ -322,7 +321,7 @@ async function saveOrder() {
       date: new Date().toISOString(), // Actual completion time
       odometer: formData.odometer || 0,
       litersPumped: formData.litersPumped || 0,
-      amountRand: finalAmount,
+      amountRand: order.value.hasPredefinedRate ? undefined : formData.amountRand,
       lastEditedBy: profile.username || profile.airtableId || '',
       updatedAt: Date.now()
     }
@@ -334,9 +333,13 @@ async function saveOrder() {
     const syncPayload: any = {
       'Odometer': Number(formData.odometer || 0),
       'Liters pumped': Number(formData.litersPumped || 0),
-      'Amount (Rand)': Number(finalAmount),
       'Date and time': updatedOrder.date.split('T')[0],
       'Payment option': 'Account'
+    }
+
+    // Only include Amount (Rand) if no predefined rate
+    if (!order.value.hasPredefinedRate) {
+      syncPayload['Amount (Rand)'] = formData.amountRand !== undefined ? Number(formData.amountRand) : null
     }
 
     // Only add Driver if we have a valid airtableId
@@ -436,6 +439,11 @@ async function saveOrder() {
       console.error('Sync failed:', syncErr)
       // We don't set saveError here because it was saved locally
     }
+
+    // Automatically navigate home after 2 seconds so the user can see the success message
+    setTimeout(() => {
+      goHome()
+    }, 2000)
   } catch (e: any) {
     console.error('Save failed:', e)
     saveError.value = 'The data could not be saved. Please try again!'
@@ -499,6 +507,11 @@ function openUrl(url: string | undefined) {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   border: 1px solid var(--border-color);
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 0.125rem;
 }
 
 .header-section {
