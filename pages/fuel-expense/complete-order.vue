@@ -107,7 +107,7 @@
           </div>
 
           <!-- Amount (Rand) - Conditional -->
-          <div v-if="!order.hasPredefinedRate" class="form-group">
+          <div v-if="!order.hasPredefinedRate || !order.fuelPrice" class="form-group">
             <label for="amount">Amount (Rand)</label>
             <input 
               id="amount" 
@@ -204,6 +204,22 @@ onMounted(async () => {
   const foundOrder = await db.orders.get(orderId.value)
   if (foundOrder) {
     order.value = foundOrder
+
+    // Fallback: If fuelPrice is null/missing on the order, try to fetch it from the refuelingLocation
+    if (foundOrder.hasPredefinedRate && (foundOrder.fuelPrice === null || foundOrder.fuelPrice === undefined)) {
+      const locationId = Array.isArray(foundOrder.refuelingLocationName) 
+        ? foundOrder.refuelingLocationName[0] 
+        : foundOrder.refuelingLocationName
+      
+      if (locationId) {
+        const location = await db.refuelingLocations.get(locationId)
+        if (location?.fuelPrice) {
+          console.log('[DEBUG_LOG] Recovered fuelPrice from local refuelingLocations table:', location.fuelPrice)
+          order.value.fuelPrice = location.fuelPrice
+        }
+      }
+    }
+
     // Pre-fill if exists (unlikely for open orders but good practice)
     formData.odometer = foundOrder.odometer
     formData.litersPumped = foundOrder.litersPumped

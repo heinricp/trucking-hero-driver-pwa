@@ -64,9 +64,9 @@ export default defineEventHandler(async (event) => {
                 lastEditedBy: r.fields['Last edited by'] || '',
                 hasPredefinedRate: (Array.isArray(r.fields['Has predefined rate (from Refueling location)']) ? r.fields['Has predefined rate (from Refueling location)'][0] === 'Yes' : r.fields['Has predefined rate (from Refueling location)'] === 'Yes'),
                 fuelPrice: (
-                    (Array.isArray(r.fields['Current fuel price/L (pre neg) (from Refueling location)']) ? parseFloat(r.fields['Current fuel price/L (pre neg) (from Refueling location)'][0]) : undefined) ||
-                    (Array.isArray(r.fields['Current fuel price/L (pre neg)']) ? parseFloat(r.fields['Current fuel price/L (pre neg)'][0]) : (r.fields['Current fuel price/L (pre neg)'] ? parseFloat(r.fields['Current fuel price/L (pre neg)']) : undefined))
-                )
+                    (Array.isArray(r.fields['Current fuel price/L (pre neg) (from Refueling location)']) ? parseFloat(r.fields['Current fuel price/L (pre neg) (from Refueling location)'][0]) : null) ??
+                    (Array.isArray(r.fields['Current fuel price/L (pre neg)']) ? parseFloat(r.fields['Current fuel price/L (pre neg)'][0]) : (r.fields['Current fuel price/L (pre neg)'] !== undefined ? parseFloat(r.fields['Current fuel price/L (pre neg)']) : null))
+                ) ?? null
             }))
         }
     } catch (e: any) {

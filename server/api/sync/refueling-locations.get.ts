@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
                 streetNameNumber: r.fields['Street name and number'],
                 cityTown: r.fields['City/town'],
                 province: r.fields['Province'],
+                fuelPrice: r.fields['Current fuel price/L (pre neg)'] !== undefined ? parseFloat(r.fields['Current fuel price/L (pre neg)']) : null,
                 updatedAt: Date.now()
             })),
             truckingHeroClients: [{

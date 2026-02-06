@@ -37,7 +37,7 @@ export interface OrderRow {
   refuelingLocationName?: string | string[]
   lastEditedBy?: string
   hasPredefinedRate?: boolean
-  fuelPrice?: number
+  fuelPrice?: number | null
 }
 
 export interface RefuelingLocationRow {
@@ -49,6 +49,7 @@ export interface RefuelingLocationRow {
   streetNameNumber?: string
   cityTown?: string
   province?: string
+  fuelPrice?: number | null
   updatedAt: number
 }
 
