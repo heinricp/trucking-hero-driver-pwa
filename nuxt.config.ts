@@ -55,13 +55,17 @@ export default defineNuxtConfig({
     },
     workbox: {
       navigateFallback: '/',
-      // globPatterns: process.env.NODE_ENV === 'production' ? ['**/*.{js,css,html,png,svg,ico}'] : []
-      globPatterns: ['**/*.{js,css,html,png,svg,ico}']
+      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,json}']
     },
     devOptions: {
-      enabled: false, // Set to true to test offline/PWA features in dev mode
+      enabled: true, // Set to true to test offline/PWA features in dev mode
       suppressWarnings: true,
       type: 'module'
+    }
+  },
+  nitro: {
+    prerender: {
+      routes: ['/']
     }
   },
   css: ['~/assets/css/main.css'],
