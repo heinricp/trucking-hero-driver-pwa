@@ -34,7 +34,8 @@ These guidelines define the architectural patterns, coding standards, and best p
 
 - **No Direct External Calls:** The client-side (Vue components) must **never** call Airtable APIs directly.
 - **Proxy Logic:** All external interactions go through `server/api/...` endpoints.
-    - *Client* -> `POST /api/expenses`
+
+- *Client* -> `POST /api/expenses`
     - *Server* -> Validates Token -> Calls Airtable
 - **Security:** API keys for Airtable must remain server-side in runtime configuration (`NUXT_AIRTABLE_PAT`).
 

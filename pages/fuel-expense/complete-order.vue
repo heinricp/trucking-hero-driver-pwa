@@ -146,7 +146,7 @@
               ✅ Order saved online!
             </div>
             <div v-else-if="savedLocally" class="success-message">
-              ✅ The data could not be saved online and will be saved later!
+              ✅ Saved Offline!
             </div>
             <button v-if="(!savedLocally && !savedOnline) || saveError" type="submit" class="btn-submit" :disabled="saving">
               {{ saving ? 'Saving...' : 'Save Fuel Expense' }}
@@ -163,11 +163,13 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDb, type OrderRow } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
+import { useAppStore } from '~/stores/app'
 
 const route = useRoute()
 const router = useRouter()
 const db = useDb()
 const { processSyncQueue } = useSync()
+const appStore = useAppStore()
 
 const orderId = computed(() => route.query.orderId as string)
 const order = ref<OrderRow | undefined>()
@@ -419,31 +421,16 @@ async function saveOrder() {
     savedLocally.value = true
     saveError.value = ''
     
-    // Now kick off sync
-    try {
-      console.log('[DEBUG_LOG] Manual sync trigger after local save.')
-      await processSyncQueue()
-      // Check if the order was actually synced
-      const finalOrder = await db.orders.get(order.value.id)
-      console.log('[DEBUG_LOG] Order status after sync:', finalOrder?.status)
-      if (finalOrder?.status === 'synced') {
-        savedOnline.value = true
-        // Optional: clear savedLocally to only show "saved online"
-        // savedLocally.value = false 
-      } else {
-        // If it's not synced, it might have failed or still be in queue
-        // But it was saved locally, so we don't show a red error.
-        console.log('[DEBUG_LOG] Sync did not complete immediately.')
-      }
-    } catch (syncErr) {
-      console.error('Sync failed:', syncErr)
-      // We don't set saveError here because it was saved locally
-    }
+    // Show toast for better visibility after navigation
+    appStore.showToast('Saved Offline!', 'success')
+    
+    // Kick off sync in background (not awaited)
+    processSyncQueue().catch(syncErr => {
+      console.error('Background sync failed:', syncErr)
+    })
 
-    // Automatically navigate home after 2 seconds so the user can see the success message
-    setTimeout(() => {
-      goHome()
-    }, 2000)
+    // Navigate home immediately
+    goHome()
   } catch (e: any) {
     console.error('Save failed:', e)
     saveError.value = 'The data could not be saved. Please try again!'
