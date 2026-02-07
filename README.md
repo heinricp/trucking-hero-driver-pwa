@@ -10,20 +10,20 @@ root/
 ├─ nuxt.config.ts
 ├─ tailwind.config.ts
 ├─ tsconfig.json
-├─ assets/                     # Global styles and assets
-├─ components/                 # Vue components
-├─ composables/                # Shared logic and Dexie access
-├─ middleware/                 # Navigation guards
-├─ pages/                      # File-based routing
-├─ plugins/                    # Nuxt plugins
-├─ public/                     # Static assets (PWA icons)
-├─ server/
-│  ├─ api/                     # API Routes (BFF)
+├─ assets/                     # CSS, images, and other static assets
+├─ components/                 # Reusable Vue components
+├─ composables/                # Business logic, state, and database access
+├─ middleware/                 # Navigation guards and auth checks
+├─ pages/                      # File-based routing (the app's views)
+├─ plugins/                    # Nuxt plugins (e.g., Lucide icons)
+├─ public/                     # PWA icons and manifest
+├─ server/                     # Backend-for-Frontend (BFF)
+│  ├─ api/                     # Server API routes
 │  └─ utils/                   # Server-side helpers (Airtable client)
-├─ stores/                     # Pinia state management
-├─ utils/                      # Shared client-side utilities
+├─ stores/                     # Pinia state stores
+├─ utils/                      # Shared client-side utility functions
 └─ docs/                       # Project documentation
-   ├─ architecture/            # Architecture diagrams and docs
+   ├─ architecture/            # HLD, schema, and overview
    └─ specification/           # Product specifications
 ```
 
@@ -138,8 +138,8 @@ To ensure a stable development experience and avoid browser caching conflicts, t
 - **Docker Production**: Runs on `http://localhost:3001`.
 
 ### 2. PWA & Service Worker Behavior
-- **Development Mode**: Service Workers are **disabled** (`devOptions: { enabled: false }`). This allows you to develop features without the browser "shielding" you with cached versions of your code. Offline **data** (Dexie/IndexedDB) still works, but offline **assets** (loading the site with no internet) are not cached.
-- **Production/Docker**: Service Workers are **enabled**. This is where you should test the full PWA experience, including offline startup and installation.
+- **Development Mode**: Service Workers are **disabled** (`devOptions: { enabled: false }`). This allows you to develop features without the browser "shielding" you with cached versions of your code. Offline **data** (Dexie/IndexedDB) still works because it's handled by the application logic, but offline **assets** (loading the site with no internet) are not cached.
+- **Production/Docker**: Service Workers are **enabled**. This is where you should test the full PWA experience, including offline startup, installation, and asset caching.
 
 ## Troubleshooting: Stale UI or Assets
 
@@ -157,10 +157,12 @@ Alternatively, test the application in an **Incognito Window** to verify it work
 
 ## Environment Variables
 
-The container requires the following environment variables:
+The application requires the following environment variables to be set in a `.env` file for local development or as environment variables in Docker:
 
-- `NUXT_AIRTABLE_PAT`: Airtable Personal Access Token.
-- `NUXT_AIRTABLE_BASE_ID`: Airtable Base ID.
-- `JWT_SECRET`: Secret key for JWT signing.
-- `APP_VERSION`: (Optional) Application version for Docker builds (defaults to `1.0.0`).
-- `NUXT_PUBLIC_APP_VERSION`: (Internal) The version number displayed in the UI.
+| Variable | Description |
+| :--- | :--- |
+| `NUXT_AIRTABLE_PAT` | Airtable Personal Access Token with read/write access to the base. |
+| `NUXT_AIRTABLE_BASE_ID` | The ID of the Airtable Base (e.g., `appXXXXXXXXXXXXXX`). |
+| `JWT_SECRET` | Secret key used for signing and verifying JSON Web Tokens. |
+| `APP_VERSION` | (Optional) The version of the application for Docker tagging. |
+| `NUXT_PUBLIC_APP_VERSION` | The version string displayed in the application UI (e.g., `1.0.0`). |

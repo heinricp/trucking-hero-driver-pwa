@@ -82,9 +82,20 @@
             />
           </div>
 
-          <!-- Pump Photo -->
+          <!-- Pump Photo 1 -->
           <div class="form-group">
-            <label>Pump photo <span class="required">*</span></label>
+            <label class="label-with-action">
+              <span>Pump photo 1 <span class="required">*</span></span>
+              <button 
+                v-if="!showPumpPhoto2 && !formData.pumpPhoto2" 
+                type="button" 
+                class="btn-add-optional" 
+                @click="showPumpPhoto2 = true"
+                title="Add second pump photo"
+              >
+                ➕ Add Photo
+              </button>
+            </label>
             <div class="photo-upload">
               <input 
                 type="file" 
@@ -99,6 +110,36 @@
               </button>
               <div v-if="previews.pumpPhoto" class="photo-preview">
                 <img :src="previews.pumpPhoto" alt="Pump Preview" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Pump Photo 2 -->
+          <div v-if="showPumpPhoto2 || formData.pumpPhoto2" class="form-group">
+            <label class="label-with-action">
+              <span>Pump photo 2 (optional)</span>
+              <button 
+                type="button" 
+                class="btn-remove-optional" 
+                @click="showPumpPhoto2 = false; formData.pumpPhoto2 = null; previews.pumpPhoto2 = ''"
+              >
+                ✕ Remove
+              </button>
+            </label>
+            <div class="photo-upload">
+              <input 
+                type="file" 
+                accept="image/*" 
+                capture="environment" 
+                @change="onFileChange($event, 'pumpPhoto2')"
+                ref="pumpFile2"
+                style="display: none"
+              />
+              <button type="button" class="btn-photo" @click="$refs.pumpFile2.click()">
+                {{ formData.pumpPhoto2 ? 'Change Photo' : 'Take Photo' }}
+              </button>
+              <div v-if="previews.pumpPhoto2" class="photo-preview">
+                <img :src="previews.pumpPhoto2" alt="Pump Preview 2" />
               </div>
             </div>
           </div>
@@ -178,6 +219,7 @@ const saving = ref(false)
 const savedLocally = ref(false)
 const savedOnline = ref(false)
 const saveError = ref('')
+const showPumpPhoto2 = ref(false)
 
 const formData = reactive({
   odometer: undefined as number | undefined,
@@ -185,12 +227,14 @@ const formData = reactive({
   amountRand: undefined as number | undefined,
   odometerPhoto: null as Blob | null,
   pumpPhoto: null as Blob | null,
+  pumpPhoto2: null as Blob | null,
   slipPhoto: null as Blob | null
 })
 
 const previews = reactive({
   odometerPhoto: '',
   pumpPhoto: '',
+  pumpPhoto2: '',
   slipPhoto: ''
 })
 
@@ -212,7 +256,7 @@ onMounted(async () => {
   loading.value = false
 })
 
-async function onFileChange(event: Event, field: 'odometerPhoto' | 'pumpPhoto' | 'slipPhoto') {
+async function onFileChange(event: Event, field: 'odometerPhoto' | 'pumpPhoto' | 'pumpPhoto2' | 'slipPhoto') {
   const input = event.target as HTMLInputElement
   if (input.files && input.files[0]) {
     const file = input.files[0]
@@ -297,7 +341,7 @@ async function saveOrder() {
     return
   }
   if (!formData.pumpPhoto) {
-    saveError.value = 'Pump photo is required.'
+    saveError.value = 'Pump photo 1 is required.'
     return
   }
   if (!order.value.hasPredefinedRate) {
@@ -391,8 +435,25 @@ async function saveOrder() {
         payload: {
           _isImage: true,
           fieldId: 'fldyG3GJWbzgPukGg', // Pump photo
-          fileName: `${truckName}_${timestamp}_Pump.jpg`,
+          fileName: `${truckName}_${timestamp}_Pump1.jpg`,
           blob: formData.pumpPhoto
+        },
+        status: 'pending',
+        retries: 0,
+        ts: Date.now()
+      })
+    }
+
+    if (formData.pumpPhoto2) {
+      await db.syncQueue.add({
+        table: 'All driver expenses',
+        recordId: order.value.id,
+        action: 'update',
+        payload: {
+          _isImage: true,
+          fieldId: 'fldyG3GJWbzgPukGg', // Pump photo
+          fileName: `${truckName}_${timestamp}_Pump2.jpg`,
+          blob: formData.pumpPhoto2
         },
         status: 'pending',
         retries: 0,
@@ -703,6 +764,32 @@ function openUrl(url: string | undefined) {
   text-align: center;
   font-weight: 600;
   border: 1px solid #f97316;
+}
+
+.label-with-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-add-optional {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-remove-optional {
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
 }
 
 @media (max-width: 640px) {

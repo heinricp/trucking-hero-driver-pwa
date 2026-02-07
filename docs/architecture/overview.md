@@ -53,24 +53,26 @@ graph TD
 *   **Filtering:** The BFF ensures that users only ever see data belonging to their respective "Trucking Hero Client" ID.
 
 #### 2.2.3 Image Handling & Compression
-*   **Client-side Compression:** Images (Odometer, Pump, Slip photos) are compressed client-side (max 1024px) before being stored in IndexedDB or uploaded.
-*   **Secure Upload:** The PWA uploads images to the Nuxt BFF, which acts as a secure proxy to relay binary data to the Airtable Content API, protecting sensitive keys.
+*   **Client-side Compression:** Images (Odometer, Pump, Slip photos) are compressed client-side (max 1024px, 0.8 quality JPEG) before being stored in IndexedDB or uploaded.
+*   **Secure Upload:** The PWA uploads images to the Nuxt BFF, which acts as a secure proxy to relay binary data to the Airtable Content API, protecting sensitive keys. Images are converted to Base64 only during the sync process.
 
 ### 2.3 Data Flow & Synchronization
 
 #### 2.3.1 Write Flow (e.g., Save Fuel Expense)
 1. User submits the form.
-2. Data is validated and saved to the local `fuel_expenses` table in Dexie.
-3. A task is added to the `sync_queue`.
-4. The `Sync Service` detects the new task (or waits for connectivity).
+2. Data is validated and saved to the local `orders` table in Dexie.
+3. A task is added to the `syncQueue`.
+4. The `Sync Service` detects the new task (via periodic `processSyncQueue` or manual trigger).
 5. The task is sent to the Nuxt BFF.
 6. The BFF updates Airtable and returns success.
-7. The local record is marked as `Synced`.
+7. The local record is marked as `synced`.
 
 #### 2.3.2 Read Flow
 1. The app performs an initial sync on launch to populate Dexie.
 2. UI components use `liveQuery` from Dexie to reactively update when local data changes.
 3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates.
+4. An opportunistic sync is triggered when the app becomes visible if more than 10 minutes have passed since the last sync.
+5. Experimental Periodic Background Sync is registered for supported browsers (Android/Chrome).
 
 #### 2.3.3 Error & Conflict Handling
 *   **Retry Logic:** Failed sync requests are retried up to 5 times.
@@ -94,6 +96,7 @@ The application uses **Dexie.js** to manage IndexedDB. All data displayed in the
 | `profile` | `id` | - | Stores current user profile and session metadata. |
 | `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders (both open and completed). |
 | `loads` | `id` | `truckId`, `updatedAt` | Current and historical load information. |
+| `clients` | `id` | `name`, `updatedAt` | Lookup table for clients (different from Trucking Hero clients). |
 | `locations` | `id` | `name`, `updatedAt` | Lookup table for pickup/drop-off location names. |
 | `trucks` | `id` | `reg`, `name`, `updatedAt` | List of available trucks for the client. |
 | `refuelingLocations` | `id` | `shortName`, `updatedAt` | List of authorized refueling stations. |
@@ -111,9 +114,10 @@ Stores the logged-in user's context. `id` is always set to `'me'`.
 
 **Fuel Order (`OrderRow`)**
 Represents a fuel expense record. 
-- `status`: Tracks the lifecycle of the record (`pending`, `synced`, `failed`, `orphaned`).
+- `status`: Tracks the lifecycle of the record (`pending`, `in_progress`, `completed`, `synced`, `failed`, `orphaned`).
 - `supplierOrderDocBlob`: Stores the PDF document as a binary blob for offline access.
 - `truckId` & `truckName`: Technical and display identifiers for the vehicle.
+- `hasPredefinedRate`: Boolean indicating if the refueling location has a fixed price, affecting whether `amountRand` is required.
 
 **Load (`LoadRow`)**
 Stores information about assigned loads.
