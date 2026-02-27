@@ -86,15 +86,6 @@
           <div class="form-group">
             <label class="label-with-action">
               <span>Pump photo 1 <span class="required">*</span></span>
-              <button 
-                v-if="!showPumpPhoto2 && !formData.pumpPhoto2" 
-                type="button" 
-                class="btn-add-optional" 
-                @click="showPumpPhoto2 = true"
-                title="Add second pump photo"
-              >
-                ➕ Add Photo
-              </button>
             </label>
             <div class="photo-upload">
               <input 
@@ -115,16 +106,9 @@
           </div>
 
           <!-- Pump Photo 2 -->
-          <div v-if="showPumpPhoto2 || formData.pumpPhoto2" class="form-group">
+          <div class="form-group">
             <label class="label-with-action">
               <span>Pump photo 2 (optional)</span>
-              <button 
-                type="button" 
-                class="btn-remove-optional" 
-                @click="showPumpPhoto2 = false; formData.pumpPhoto2 = null; previews.pumpPhoto2 = ''"
-              >
-                ✕ Remove
-              </button>
             </label>
             <div class="photo-upload">
               <input 
@@ -219,7 +203,6 @@ const saving = ref(false)
 const savedLocally = ref(false)
 const savedOnline = ref(false)
 const saveError = ref('')
-const showPumpPhoto2 = ref(false)
 
 const formData = reactive({
   odometer: undefined as number | undefined,
