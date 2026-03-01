@@ -1,6 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { config } from 'dotenv'
 import pkg from './package.json'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 
 // Load .env file explicitly
 config()
@@ -33,8 +34,20 @@ export default defineNuxtConfig({
       ['storeToRefs', 'storeToRefs']
     ]
   },
+  devServer: {
+    https: true
+  },
+  vite: {
+    plugins: [basicSsl()],
+    server: {
+      https: true
+    }
+  },
   pwa: {
     registerType: 'autoUpdate', // Ensures the Service Worker takes control immediately
+    strategies: 'injectManifest',
+    srcDir: 'service-worker',
+    filename: 'sw.ts',
     manifest: {
       name: 'Trucking Hero',
       short_name: 'TruckingHero',
@@ -53,8 +66,7 @@ export default defineNuxtConfig({
         }
       ]
     },
-    workbox: {
-      navigateFallback: '/',
+    injectManifest: {
       globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,json}']
     },
     devOptions: {

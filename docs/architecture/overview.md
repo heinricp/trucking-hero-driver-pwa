@@ -14,7 +14,8 @@ graph TD
         UI[Vue 3 / Nuxt UI]
         Pinia[Pinia - UI State]
         Dexie[(Dexie.js / IndexedDB)]
-        Sync[Sync Service]
+        Sync[Sync Service / Composable]
+        SW[Service Worker]
     end
 
     subgraph "Server (Nuxt BFF)"
@@ -33,6 +34,10 @@ graph TD
     UI <--> Dexie
     Sync <--> Dexie
     Sync <--> API
+    SW <--> Dexie
+    SW <--> API
+    UI <--> SW
+    API <--> Auth
     API <--> Auth
     Auth <--> AirtableClient
     Auth <--> ContentAPI
@@ -67,17 +72,21 @@ graph TD
 6. The BFF updates Airtable and returns success.
 7. The local record is marked as `synced`.
 
-#### 2.3.2 Read Flow
+#### 2.3.2 Read & Background Sync Flow
 1. The app performs an initial sync on launch to populate Dexie.
 2. UI components use `liveQuery` from Dexie to reactively update when local data changes.
-3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates.
+3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates via `useSync`.
 4. An opportunistic sync is triggered when the app becomes visible if more than 10 minutes have passed since the last sync.
-5. Experimental Periodic Background Sync is registered for supported browsers (Android/Chrome).
+5. **Service Worker Background Sync:** A custom Service Worker (`sw.ts`) handles synchronization when the app is minimized or closed:
+   - **`periodicsync`:** Supported browsers (Android/Chrome) trigger this event, allowing the SW to run the sync logic in the background.
+   - **`postMessage`:** The UI can communicate with the SW to trigger manual or immediate sync tasks.
+6. The sync logic is decoupled into a shared module (`utils/sync-logic.ts`) used by both the UI thread and the Service Worker thread.
 
 #### 2.3.3 Error & Conflict Handling
 *   **Retry Logic:** Failed sync requests are retried up to 5 times.
 *   **Zombie Records:** If a remote record is deleted (404), the local record is marked as 'Orphaned'.
 *   **Logging:** Sync failures and system events are logged to a local `logs` table in Dexie.
+*   **Auth Mirroring:** The authentication token is mirrored from `localStorage` into Dexie (`profile` table) to ensure the Service Worker can authenticate background requests.
 
 ### 2.4 Authentication Flow (Magic Link)
 1. **Request:** User enters email -> BFF validates user existence -> BFF generates token/expiry -> Airtable stores token.
@@ -93,7 +102,7 @@ The application uses **Dexie.js** to manage IndexedDB. All data displayed in the
 
 | Table | Primary Key | Indexes | Description |
 | :--- | :--- | :--- | :--- |
-| `profile` | `id` | - | Stores current user profile and session metadata. |
+| `profile` | `id` | - | Stores current user profile and session metadata (including `authToken` for SW). |
 | `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders (both open and completed). |
 | `loads` | `id` | `truckId`, `updatedAt` | Current and historical load information. |
 | `clients` | `id` | `name`, `updatedAt` | Lookup table for clients (different from Trucking Hero clients). |
@@ -111,6 +120,7 @@ Stores the logged-in user's context. `id` is always set to `'me'`.
 - `airtableId`: Technical Record ID for the user from the Users Airtable.
 - `truckingHeroClientId`: Used for data filtering.
 - `lastSync`: Timestamp of the last successful full synchronization.
+- `authToken`: Mirror of the JWT for Service Worker access.
 
 **Fuel Order (`OrderRow`)**
 Represents a fuel expense record. 
@@ -136,7 +146,7 @@ The backbone of the offline-first write strategy.
 | **Styling** | Tailwind CSS |
 | **State Management** | Pinia |
 | **Local Storage** | Dexie `^4.2.1` (IndexedDB) |
-| **PWA Support** | @vite-pwa/nuxt `^1.1.0` |
+| **PWA Support** | @vite-pwa/nuxt `^1.1.0` (Strategy: `injectManifest`) |
 | **Utilities** | @vueuse/nuxt `^14.1.0` |
 | **Runtime** | Node.js / Docker |
 | **Database** | Airtable (Web API & Content API) |
@@ -149,13 +159,14 @@ root/
 ├─ tsconfig.json
 ├─ assets/                     # Global styles and static assets
 ├─ components/                 # Reusable UI components
-├─ composables/                # Business logic (useSync, useAuth, useDb)
+├─ composables/                # Vue-specific business logic (useAuth, useDb wrapper)
 ├─ pages/                      # File-based routing (Application views)
 ├─ server/
 │  ├─ api/                     # BFF API Routes
 │  └─ utils/                   # Server-side helpers (Airtable client)
+├─ service-worker/             # Custom Service Worker source (`sw.ts`)
 ├─ stores/                     # Pinia state stores
-├─ utils/                      # Client-side helpers
+├─ utils/                      # Shared business logic (Sync logic, Dexie db definition)
 ├─ public/                     # Static assets (icons, manifest)
 └─ docs/                       # Project documentation
    └─ architecture/            # Project architecture documentation

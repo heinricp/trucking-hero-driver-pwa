@@ -66,7 +66,8 @@ onMounted(async () => {
       username: data.user.username,
       name: data.user.name, 
       email: data.user.email, 
-      truckingHeroClientId: data.user.truckingHeroClientId 
+      truckingHeroClientId: data.user.truckingHeroClientId,
+      authToken: data.token // Sync token to Dexie for Service Worker access
     })
 
     // Bootstrap and Start background sync immediately after verification

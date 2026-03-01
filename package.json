@@ -29,6 +29,8 @@
     "vue-router": "^4.6.3"
   },
   "devDependencies": {
-    "@types/node": "^25.0.1"
+    "@types/node": "^25.0.1",
+    "fake-indexeddb": "^6.2.5",
+    "@vitejs/plugin-basic-ssl": "^1.1.0"
   }
 }
