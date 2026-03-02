@@ -5,6 +5,8 @@ import { useDb, upsertProfile, log } from '~/composables/useDb'
 export async function bootstrapAfterLogin() {
   const db = useDb()
 
+  const token = process.client ? localStorage.getItem('hero_token') : null
+
   // seed profile if missing
   const existingProfile = await db.profile.get('me')
   if (!existingProfile) {
@@ -14,8 +16,12 @@ export async function bootstrapAfterLogin() {
       username: 'sample_driver',
       name: 'Driver', 
       email: '',
-      truckingHeroClientId: 'client-1'
+      truckingHeroClientId: 'client-1',
+      authToken: token || undefined
     })
+  } else if (token && existingProfile.authToken !== token) {
+    // Update existing profile with latest token if it changed
+    await db.profile.update('me', { authToken: token })
   }
 
   // create tables (Dexie does this on first open), and ensure arrays exist
