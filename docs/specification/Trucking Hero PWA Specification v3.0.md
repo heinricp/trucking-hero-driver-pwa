@@ -94,7 +94,7 @@ The Users table (tbltnveTU5hycZO4G) requires two new fields to support this flow
 
 - BFF searches the Users table for the email.
 
-- If found: BFF generates a cryptographically secure random token (e.g., a 6-digit code or UUID) and calculates an expiry time (Current Time + 15 minutes).
+- If found: BFF generates a cryptographically secure random token (e.g., a 6-digit code or UUID) and calculates an expiry time (Current Time + 8 hours).
 
 - BFF updates the User's record in Airtable with the Token and Expiry values.
 

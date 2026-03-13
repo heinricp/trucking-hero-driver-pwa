@@ -54,8 +54,8 @@ export default defineEventHandler(async (event) => {
     // 2. Generate Token
     const token = Math.floor(100000 + Math.random() * 900000).toString() // 6 digit code
 
-    // 3. Calculate Expiry (Now + 15 mins)
-    const expiry = new Date(Date.now() + 15 * 60 * 1000).toISOString()
+    // 3. Calculate Expiry (Now + 8 hours)
+    const expiry = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
 
     // 4. Update User record
     // New base fields: magicauthtoken, magicauthexpiry
