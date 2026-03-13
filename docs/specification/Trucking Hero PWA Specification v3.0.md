@@ -127,7 +127,7 @@ The Users table (tbltnveTU5hycZO4G) requires two new fields to support this flow
 - Checks if NOW < magicauthexpiry.
 
 
-- If Valid: BFF generates a long-lived JWT (Session Token), clears the magicauthtoken in Airtable, and returns the JWT to the PWA.
+- If Valid: BFF generates a long-lived JWT (Session Token, expires after 90 days), clears the magicauthtoken in Airtable, and returns the JWT to the PWA.
 
 ### 3.4. Session Persistence
 

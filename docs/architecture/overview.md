@@ -91,7 +91,7 @@ graph TD
 ### 2.4 Authentication Flow (Magic Link)
 1. **Request:** User enters email -> BFF validates user existence -> BFF generates token/expiry -> Airtable stores token.
 2. **Delivery:** Airtable Automation sends email with link: `https://domain/auth/verify?token=XYZ`.
-3. **Verification:** User clicks link -> PWA sends token to BFF -> BFF validates (token matches & not expired) -> BFF returns long-lived JWT.
+3. **Verification:** User clicks link -> PWA sends token to BFF -> BFF validates (token matches & not expired) -> BFF returns long-lived JWT (90 days).
 4. **Session:** The JWT is stored locally to allow offline access. If the token expires while offline, the user can continue working.
 
 ### 2.5 Local Database Schema (IndexedDB)

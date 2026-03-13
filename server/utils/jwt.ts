@@ -8,7 +8,7 @@ export const useJwt = () => {
     return await new SignJWT({ userId, clientId, clientName })
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
-      .setExpirationTime('30d') // User requirement: long sessions for offline
+      .setExpirationTime('90d') // User requirement: long sessions for offline
       .sign(secret)
   }
 
