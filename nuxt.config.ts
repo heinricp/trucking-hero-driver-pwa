@@ -66,8 +66,13 @@ export default defineNuxtConfig({
         }
       ]
     },
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,json}'],
+      globIgnores: ['**/_payload.json']
+    },
     injectManifest: {
-      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,json}']
+      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,json}'],
+      globIgnores: ['**/_payload.json']
     },
     devOptions: {
       enabled: true, // Set to true to test offline/PWA features in dev mode

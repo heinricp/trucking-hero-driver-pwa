@@ -1,4 +1,4 @@
-import { useDb, upsertProfile, log } from '~/composables/useDb'
+import { useDb, upsertProfile, logToDb } from '~/composables/useDb'
 
 // Minimal bootstrap that ensures Dexie is initialized and seeds empty rows on first run.
 // Network sync is intentionally NOT performed here (stub for a later step).
@@ -32,5 +32,5 @@ export async function bootstrapAfterLogin() {
   await db.refuelingLocations.count()
   await db.truckingHeroClients.count()
 
-  await log('info', 'Bootstrap completed')
+  await logToDb('info', 'Bootstrap completed')
 }

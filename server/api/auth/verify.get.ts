@@ -87,6 +87,7 @@ export default defineEventHandler(async (event) => {
 
     return {
         token: sessionToken,
+        timestamp: Date.now(),
         user: {
             id: userId,
             username: user.fields['Username'],

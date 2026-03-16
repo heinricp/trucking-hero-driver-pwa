@@ -48,7 +48,7 @@ onMounted(async () => {
     // Persist session token locally (offline-first)
     if (process.client) {
       localStorage.setItem('hero_token', data.token)
-      localStorage.setItem('hero_token_ts', String(Date.now()))
+      localStorage.setItem('hero_token_ts', String(data.timestamp || Date.now()))
     }
 
     // Clear any previous user's data

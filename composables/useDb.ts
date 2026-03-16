@@ -28,5 +28,3 @@ export async function clearDatabase() {
 export async function logToDb(level: LogRow['level'], message: string) {
   await log(level, message)
 }
-
-export { log as log } from '~/utils/db'

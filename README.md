@@ -166,3 +166,12 @@ The application requires the following environment variables to be set in a `.en
 | `JWT_SECRET` | Secret key used for signing and verifying JSON Web Tokens. |
 | `APP_VERSION` | (Optional) The version of the application for Docker tagging. |
 | `NUXT_PUBLIC_APP_VERSION` | The version string displayed in the application UI (e.g., `1.0.0`). |
+| `JWT_SECRET` | Secret key used for signing and verifying JSON Web Tokens. |
+
+## Session Management & Token Refresh
+
+To prevent data loss from expired sessions, the application implements a **Proactive Token Refresh** pattern:
+- **JWT Expiration:** 90 days.
+- **Refresh Threshold:** 80 days.
+- **Mechanism:** During background synchronization (every 10 minutes while online), the app checks the age of the current session token. If it exceeds 80 days, it automatically requests a new 90-day token from the BFF and updates both `localStorage` and IndexedDB.
+- **Offline Resilience:** If the device is offline at the 80-day mark, the app continues to use the existing token until connectivity is restored or the 90-day limit is reached.

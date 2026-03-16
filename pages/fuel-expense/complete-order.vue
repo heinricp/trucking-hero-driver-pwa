@@ -388,8 +388,8 @@ async function saveOrder() {
       ts: Date.now()
     })
 
-    // 3. Handle Images in Sync Queue
-    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12)
+    const now = new Date().toISOString()
+    const timestamp = now.slice(0, 10).replace(/-/g, '') + now.slice(11, 16).replace(/:/g, '')
     const truckName = order.value.truckName?.replace(/\s+/g, '_') || 'Truck'
 
     if (formData.odometerPhoto) {

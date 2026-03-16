@@ -22,6 +22,46 @@ export function useSync() {
     return false
   }
 
+  const checkAndRefreshToken = async () => {
+    if (!process.client || !navigator.onLine) return
+
+    const tokenTs = localStorage.getItem('hero_token_ts')
+    if (!tokenTs) return
+
+    const ageInMs = Date.now() - parseInt(tokenTs)
+    const eightyDaysInMs = 80 * 24 * 60 * 60 * 1000
+
+    if (ageInMs > eightyDaysInMs) {
+      console.log('[DEBUG_LOG] Token is older than 80 days. Proactively refreshing token.')
+      try {
+        const data = await $fetch<{ token: string, timestamp: number }>('/api/auth/refresh', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('hero_token')}`
+          }
+        })
+
+        if (data.token) {
+          localStorage.setItem('hero_token', data.token)
+          localStorage.setItem('hero_token_ts', String(data.timestamp))
+          
+          // Update Dexie profile for SW access
+          const profile = await db.profile.get('me')
+          if (profile) {
+            profile.authToken = data.token
+            await db.profile.put(profile)
+          }
+          
+          console.log('[DEBUG_LOG] Proactive token refresh successful')
+        }
+      } catch (e: any) {
+        console.error('[DEBUG_LOG] Proactive token refresh failed:', e)
+        // If it fails with 401, handleAuthError will eventually catch it on regular syncs
+        await handleAuthError(e)
+      }
+    }
+  }
+
   const processSyncQueue = async () => {
     try {
       await sharedProcessSyncQueue($fetch)
@@ -56,6 +96,7 @@ export function useSync() {
     appStore.setIsSyncing(true)
     
     try {
+      await checkAndRefreshToken()
       await housekeeping()
       await sharedSyncLoads($fetch)
     } catch (e: any) {

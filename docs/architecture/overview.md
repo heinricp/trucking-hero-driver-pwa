@@ -77,7 +77,8 @@ graph TD
 2. UI components use `liveQuery` from Dexie to reactively update when local data changes.
 3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates via `useSync`.
 4. An opportunistic sync is triggered when the app becomes visible if more than 10 minutes have passed since the last sync.
-5. **Service Worker Background Sync:** A custom Service Worker (`sw.ts`) handles synchronization when the app is minimized or closed:
+5. **Proactive Token Refresh:** Within the `syncLoads` process, the application checks if the current JWT token is older than 80 days. If online, it proactively refreshes the token with the BFF (`POST /api/auth/refresh`) to prevent session expiration after 90 days.
+6. **Service Worker Background Sync:** A custom Service Worker (`sw.ts`) handles synchronization when the app is minimized or closed:
    - **`periodicsync`:** Supported browsers (Android/Chrome) trigger this event, allowing the SW to run the sync logic in the background.
    - **`postMessage`:** The UI can communicate with the SW to trigger manual or immediate sync tasks.
 6. The sync logic is decoupled into a shared module (`utils/sync-logic.ts`) used by both the UI thread and the Service Worker thread.
