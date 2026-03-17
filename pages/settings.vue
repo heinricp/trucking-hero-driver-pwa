@@ -84,7 +84,10 @@
     <div v-if="showLogoutModal" class="modal-overlay">
       <div class="modal-content">
         <h3>Confirm Logout</h3>
-        <p v-if="syncFailed">
+        <p v-if="hasPendingSync" class="warning-text">
+          ⚠️ ATTENTION: Logout is blocked because there are pending items that have not been synced to the server yet. Please ensure you have an active internet connection to complete the synchronization before logging out to prevent data loss.
+        </p>
+        <p v-else-if="syncFailed">
           The last data sync failed. If you continue to log out, data may be lost. Are you sure you want to log out?
         </p>
         <p v-else>
@@ -93,7 +96,7 @@
         
         <div class="modal-actions">
           <button class="btn-cancel" @click="showLogoutModal = false" :disabled="isSyncing">Cancel</button>
-          <button class="btn-confirm-logout" @click="confirmLogout" :disabled="isSyncing">
+          <button class="btn-confirm-logout" @click="confirmLogout" :disabled="isSyncing || hasPendingSync">
             {{ syncFailed ? 'Logout Anyway' : 'Logout' }}
           </button>
         </div>
@@ -105,6 +108,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { db } from '~/utils/db'
 import { useDb, clearDatabase } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
@@ -124,6 +128,7 @@ const showManualHint = ref(false)
 // Logout Logic
 const showLogoutModal = ref(false)
 const syncFailed = ref(false)
+const hasPendingSync = ref(false)
 const syncMessage = ref('')
 const syncStatus = ref('')
 
@@ -162,6 +167,7 @@ const installApp = async () => {
 const handleLogout = async () => {
   syncMessage.value = 'Attempting to sync data before logout...'
   syncStatus.value = 'info'
+  hasPendingSync.value = false
   
   try {
     // Attempt sync
@@ -175,11 +181,29 @@ const handleLogout = async () => {
     syncMessage.value = 'Sync failed. Unsaved data may be lost.'
     syncStatus.value = 'error'
   }
+
+  // After sync attempt, check if there are still pending items in the sync queue
+  try {
+    const pendingCount = await db.syncQueue.where('status').equals('pending').count()
+    if (pendingCount > 0) {
+      hasPendingSync.value = true
+      syncMessage.value = `Logout blocked: ${pendingCount} items are still pending sync. Please check your connection.`
+      syncStatus.value = 'error'
+    }
+  } catch (err) {
+    console.error('Error checking sync queue:', err)
+  }
   
   showLogoutModal.value = true
 }
 
 const confirmLogout = async () => {
+  if (hasPendingSync.value) {
+    syncMessage.value = 'Cannot logout while unsynced data exists.'
+    syncStatus.value = 'error'
+    return
+  }
+
   if (process.client) {
     try {
       localStorage.removeItem('hero_token')
@@ -419,6 +443,15 @@ const confirmLogout = async () => {
   margin-bottom: 1.5rem;
 }
 
+.warning-text {
+  color: #dc2626 !important;
+  font-weight: 600;
+  border: 2px solid #dc2626;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background-color: #fef2f2;
+}
+
 .modal-actions {
   display: flex;
   gap: 1rem;
@@ -446,6 +479,11 @@ const confirmLogout = async () => {
 
 .btn-confirm-logout:hover {
   background: #b91c1c;
+}
+
+.btn-confirm-logout:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
 }
 
 @media (max-width: 600px) {
