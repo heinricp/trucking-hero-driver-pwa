@@ -78,6 +78,8 @@ graph TD
 3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates via `useSync`.
 4. An opportunistic sync is triggered when the app becomes visible if more than 10 minutes have passed since the last sync.
 5. **Proactive Token Refresh:** Within the `syncLoads` process, the application checks if the current JWT token is older than 80 days. If online, it proactively refreshes the token with the BFF (`POST /api/auth/refresh`) to prevent session expiration after 90 days.
+   - **Active Status Check:** During refresh, the BFF verifies the user's `Active user status` in Airtable.
+   - **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of pending data using the still-valid old token before redirecting the user to the session expired page.
 6. **Service Worker Background Sync:** A custom Service Worker (`sw.ts`) handles synchronization when the app is minimized or closed:
    - **`periodicsync`:** Supported browsers (Android/Chrome) trigger this event, allowing the SW to run the sync logic in the background.
    - **`postMessage`:** The UI can communicate with the SW to trigger manual or immediate sync tasks.

@@ -129,11 +129,17 @@ The Users table (tbltnveTU5hycZO4G) requires two new fields to support this flow
 
 - If Valid: BFF generates a long-lived JWT (Session Token, expires after 90 days), clears the magicauthtoken in Airtable, and returns the JWT to the PWA.
 
-5. Proactive Refresh:
+5. Proactive Refresh & Status Check:
 
 - To prevent session expiration and data loss, the PWA automatically requests a new 90-day JWT when the current token is older than 80 days.
 
 - This happens in the background during periodic synchronization when the device is online.
+
+- **Active Status Verification:** During the refresh request, the BFF must verify that the user's "Active user status" field in Airtable is still set to "Active".
+
+- **Inactive Account Handling:** If the user status is no longer "Active", the BFF will return a 403 Forbidden error instead of a new token. 
+
+- **Final Sync:** Upon receiving a 403 during token refresh, the PWA will attempt one final synchronization of any pending local data (using the existing, still-valid token) before redirecting the user to the "Session Expired" page.
 
 ### 3.4. Session Persistence
 

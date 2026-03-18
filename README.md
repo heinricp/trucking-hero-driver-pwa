@@ -176,6 +176,8 @@ To prevent data loss from expired sessions, the application implements a multi-l
 - **JWT Expiration:** 90 days.
 - **Refresh Threshold:** 80 days.
 - **Mechanism:** During background synchronization (every 10 minutes while online), the app checks the age of the current session token. If it exceeds 80 days, it automatically requests a new 90-day token from the BFF and updates both `localStorage` and IndexedDB.
+- **Active Status Check:** During refresh, the BFF verifies the user's `Active user status` in Airtable. 
+- **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of pending data using the still-valid old token before redirecting the user to the session expired page.
 - **Offline Resilience:** If the device is offline at the 80-day mark, the app continues to use the existing token until connectivity is restored or the 90-day limit is reached.
 
 ### 2. Graceful 401 (Unauthorized) Handling

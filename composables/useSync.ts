@@ -8,9 +8,13 @@ export function useSync() {
   const router = useRouter()
   
   const handleAuthError = async (e: any) => {
-    if (e.statusCode === 401 && process.client && navigator.onLine) {
-        console.error('[DEBUG_LOG] Session expired or invalid. Suspending sync.')
-        appStore.showToast('Your session has expired. Please re-authenticate to sync your data.', 'warning')
+    if ((e.statusCode === 401 || e.statusCode === 403) && process.client && navigator.onLine) {
+        console.error(`[DEBUG_LOG] Session error (${e.statusCode}). Suspending sync.`)
+        if (e.statusCode === 403) {
+            appStore.showToast('Your account is inactive. Please contact your administrator.', 'error')
+        } else {
+            appStore.showToast('Your session has expired. Please re-authenticate to sync your data.', 'warning')
+        }
         appStore.setIsSyncSuspended(true)
         appStore.resetSyncStatus()
         router.push('/session-expired')
@@ -52,8 +56,17 @@ export function useSync() {
           console.log('[DEBUG_LOG] Proactive token refresh successful')
         }
       } catch (e: any) {
+        if (e.statusCode === 403) {
+          console.warn('[DEBUG_LOG] Account inactive during refresh. Attempting final sync of pending data.')
+          // Use current (still valid) token to sync what we can
+          try {
+            await processSyncQueue()
+          } catch (syncError) {
+            console.error('[DEBUG_LOG] Final sync failed:', syncError)
+          }
+        }
         console.error('[DEBUG_LOG] Proactive token refresh failed:', e)
-        // If it fails with 401, handleAuthError will eventually catch it on regular syncs
+        // If it fails with 401 or 403, handleAuthError will eventually catch it on regular syncs
         await handleAuthError(e)
       }
     }
