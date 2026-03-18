@@ -1,4 +1,4 @@
-<template>
+assistance<template>
   <div class="session-expired-container">
     <div class="session-expired-card">
       <div class="icon">⌛</div>
@@ -11,7 +11,8 @@
       <template v-else>
         <p class="subtitle">
           Your session has expired, but don't worry! Your unsynced data is still safe on this device. 
-          Please enter your email to receive a link and resume synchronization.
+          Please enter your email to receive a link and resume synchronization. <br>
+          If the problem persists and you are unable to access your account, please contact your administrator for assistance.
         </p>
 
         <form @submit.prevent="handleRequestLink" class="login-form">
@@ -41,11 +42,18 @@
 </template>
 
 <script setup lang="ts">
+/**
+ * Session Expired Page
+ * 
+ * Part of the "Offline-First" strategy. When a user's session expires, we don't
+ * force them out immediately if they are offline. This page allows them to
+ * request a new magic link to resume synchronization without losing any
+ * unsynced data stored in IndexedDB (Dexie).
+ */
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '~/stores/app'
 import { db } from '~/utils/db'
-import { clearDatabase } from '~/composables/useDb'
 
 const email = ref('')
 const loading = ref(false)
@@ -56,7 +64,11 @@ const router = useRouter()
 const appStore = useAppStore()
 
 onMounted(async () => {
-  // Pre-fill email if we have it in the profile
+  /**
+   * Pre-fill email from the local profile table in Dexie.
+   * This ensures a smoother experience for the user even if they are offline
+   * when the session expires.
+   */
   try {
     const profile = await db.profile.get('me')
     if (profile?.email) {
@@ -67,6 +79,10 @@ onMounted(async () => {
   }
 })
 
+/**
+ * Requests a new magic link via the BFF (Backend-for-Frontend).
+ * Calls the server-side proxy which interacts with Airtable.
+ */
 const handleRequestLink = async () => {
   loading.value = true
   message.value = ''
@@ -85,18 +101,6 @@ const handleRequestLink = async () => {
     messageType.value = 'error'
   } finally {
     loading.value = false
-  }
-}
-
-const handleFullLogout = async () => {
-  if (confirm('Are you sure? This will delete all local data that hasn\'t been synced yet.')) {
-    localStorage.removeItem('hero_token')
-    localStorage.removeItem('hero_token_ts')
-    appStore.setIsSyncSuspended(false)
-    appStore.setBackgroundSyncStarted(false)
-    appStore.resetSyncStatus()
-    await clearDatabase()
-    router.push('/login')
   }
 }
 </script>
@@ -177,25 +181,6 @@ input {
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.actions {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-color);
-}
-
-.btn-text {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.btn-text:hover {
-  color: var(--error-color, #dc3545);
 }
 
 .message {

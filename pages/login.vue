@@ -61,7 +61,12 @@ const handleLogin = async () => {
     messageType.value = 'success'
     email.value = ''
   } catch (error: any) {
-    message.value = error.statusMessage || 'An error occurred. Please try again.'
+    // Check if it's a 403 error
+    if (error.statusCode === 403) {
+      message.value = error.statusMessage || 'Your account could not be validated. Please try again. If the issue remains, please contact your administrator for help.'
+    } else {
+      message.value = error.statusMessage || 'An error occurred. Please try again.'
+    }
     messageType.value = 'error'
   } finally {
     loading.value = false
