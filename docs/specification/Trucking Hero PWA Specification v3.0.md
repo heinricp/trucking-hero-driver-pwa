@@ -139,7 +139,12 @@ The Users table (tbltnveTU5hycZO4G) requires two new fields to support this flow
 
 - Offline: The PWA must remain "logged in" offline using the stored JWT.
 
-- Expiry: If the JWT expires while online, prompt the user to request a new Magic Link. (Note: The proactive refresh at 80 days aims to prevent this).
+- Graceful 401 Handling: If the JWT expires while online (401 error), the app must NOT clear the local IndexedDB if there is unsynced data. Instead, it must:
+  1. Suspend background sync (via a global flag).
+  2. Redirect the user to a "Session Expired" page to request a new Magic Link.
+  3. Preserving the local data ensures that the driver can re-authenticate and sync their work once the new session is established.
+
+- Standard Logout: A manual logout from the Settings page must still clear the local database and redirect to the Login screen.
 
 
 ### 3.5. Security Filter

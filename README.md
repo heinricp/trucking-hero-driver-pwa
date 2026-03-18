@@ -170,8 +170,16 @@ The application requires the following environment variables to be set in a `.en
 
 ## Session Management & Token Refresh
 
-To prevent data loss from expired sessions, the application implements a **Proactive Token Refresh** pattern:
+To prevent data loss from expired sessions, the application implements a multi-layered approach to session management:
+
+### 1. Proactive Token Refresh
 - **JWT Expiration:** 90 days.
 - **Refresh Threshold:** 80 days.
 - **Mechanism:** During background synchronization (every 10 minutes while online), the app checks the age of the current session token. If it exceeds 80 days, it automatically requests a new 90-day token from the BFF and updates both `localStorage` and IndexedDB.
 - **Offline Resilience:** If the device is offline at the 80-day mark, the app continues to use the existing token until connectivity is restored or the 90-day limit is reached.
+
+### 2. Graceful 401 (Unauthorized) Handling
+If a session token expires while the user still has unsynced data in their local database, the app prevents data loss by:
+- **Suspending Sync:** Setting a global `isSyncSuspended` flag to stop all background synchronization attempts and prevent log flooding.
+- **Data Preservation:** Unlike a standard logout, local data (Dexie/IndexedDB) is **not** cleared when a 401 error occurs.
+- **Re-authentication:** The user is redirected to a `/session-expired` page where they can request a new magic link to resume their session and synchronization without losing their local work.

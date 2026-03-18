@@ -51,12 +51,18 @@ onMounted(async () => {
       localStorage.setItem('hero_token_ts', String(data.timestamp || Date.now()))
     }
 
-    // Clear any previous user's data
-    await clearDatabase()
+    // If we are re-authenticating after session expiry, we DON'T want to clear the database
+    const appStore = useAppStore()
+    const wasSuspended = appStore.isSyncSuspended
+
+    if (!wasSuspended) {
+      // Clear any previous user's data ONLY if it's a fresh login
+      await clearDatabase()
+    }
     
     // Reset app store state for new session
-    const appStore = useAppStore()
     appStore.setBackgroundSyncStarted(false)
+    appStore.setIsSyncSuspended(false) // Resume sync
     appStore.resetSyncStatus()
 
     // Store minimal profile in Dexie for offline access

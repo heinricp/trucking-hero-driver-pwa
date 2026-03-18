@@ -210,6 +210,7 @@ const confirmLogout = async () => {
       localStorage.removeItem('hero_token_ts')
       localStorage.removeItem('vueuse-color-scheme')
       appStore.setBackgroundSyncStarted(false)
+      appStore.setIsSyncSuspended(false)
       appStore.resetSyncStatus()
       await clearDatabase()
     } catch (e) {

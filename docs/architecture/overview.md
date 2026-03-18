@@ -12,7 +12,7 @@ The application follows a Backend-for-Frontend (BFF) pattern using Nuxt 4. The c
 graph TD
     subgraph "Client Device (PWA)"
         UI[Vue 3 / Nuxt UI]
-        Pinia[Pinia - UI State]
+        Pinia[Pinia - UI State & Sync Suspension]
         Dexie[(Dexie.js / IndexedDB)]
         Sync[Sync Service / Composable]
         SW[Service Worker]
@@ -85,6 +85,7 @@ graph TD
 
 #### 2.3.3 Error & Conflict Handling
 *   **Retry Logic:** Failed sync requests are retried up to 5 times.
+*   **Graceful 401 Handling:** When a 401 error is detected, the app suspends background sync (setting `isSyncSuspended` in Pinia) and redirects the user to `/session-expired` without clearing local data.
 *   **Zombie Records:** If a remote record is deleted (404), the local record is marked as 'Orphaned'.
 *   **Logging:** Sync failures and system events are logged to a local `logs` table in Dexie.
 *   **Auth Mirroring:** The authentication token is mirrored from `localStorage` into Dexie (`profile` table) to ensure the Service Worker can authenticate background requests.
@@ -94,6 +95,8 @@ graph TD
 2. **Delivery:** Airtable Automation sends email with link: `https://domain/auth/verify?token=XYZ`.
 3. **Verification:** User clicks link -> PWA sends token to BFF -> BFF validates (token matches & not expired) -> BFF returns long-lived JWT (90 days).
 4. **Session:** The JWT is stored locally to allow offline access. If the token expires while offline, the user can continue working.
+5. **Re-authentication:** If the token expires while online (401 error), the user is redirected to a session expiration page to request a new magic link. Upon successful re-verification, the user's session is resumed, and local data is preserved.
+6. **Standard Logout:** A manual logout clears all local data (`db.clear()`), resets the JWT, and redirecs to `/login`.
 
 ### 2.5 Local Database Schema (IndexedDB)
 

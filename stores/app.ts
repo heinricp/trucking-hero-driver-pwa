@@ -6,6 +6,7 @@ export const useAppStore = defineStore('app', {
     syncProgress: 0 as number,
     syncStatusText: '' as string,
     backgroundSyncStarted: false as boolean,
+    isSyncSuspended: false as boolean,
     toast: {
       show: false as boolean,
       message: '' as string,
@@ -48,6 +49,9 @@ export const useAppStore = defineStore('app', {
     setBackgroundSyncStarted(value: boolean) {
       this.backgroundSyncStarted = value
     },
+    setIsSyncSuspended(value: boolean) {
+      this.isSyncSuspended = value
+    },
     setDeferredPrompt(prompt: any) {
       this.deferredPrompt = prompt
       this.canInstall = !!prompt
@@ -61,6 +65,6 @@ export const useAppStore = defineStore('app', {
   },
   // Persist store across reloads using pinia-plugin-persistedstate
   persist: {
-    pick: ['backgroundSyncStarted']
+    pick: ['backgroundSyncStarted', 'isSyncSuspended']
   }
 })

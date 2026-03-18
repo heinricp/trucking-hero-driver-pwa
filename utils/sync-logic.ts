@@ -65,6 +65,9 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
         }
       }
     } catch (e: any) {
+      if (e.statusCode === 401) {
+        throw e
+      }
       const errorMsg = e.data?.statusMessage || e.message || 'Unknown sync error'
       console.error(`Sync failed for item ${item.id}:`, errorMsg)
       const retries = (item.retries || 0) + 1

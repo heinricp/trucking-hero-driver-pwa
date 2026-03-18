@@ -9,14 +9,11 @@ export function useSync() {
   
   const handleAuthError = async (e: any) => {
     if (e.statusCode === 401 && process.client && navigator.onLine) {
-        console.error('[DEBUG_LOG] Session expired or invalid. Clearing session.')
-        appStore.showToast('Your session has expired. Please log in again.', 'warning')
-        localStorage.removeItem('hero_token')
-        localStorage.removeItem('hero_token_ts')
+        console.error('[DEBUG_LOG] Session expired or invalid. Suspending sync.')
+        appStore.showToast('Your session has expired. Please re-authenticate to sync your data.', 'warning')
+        appStore.setIsSyncSuspended(true)
         appStore.resetSyncStatus()
-        appStore.setBackgroundSyncStarted(false)
-        await db.profile.clear()
-        router.push('/login')
+        router.push('/session-expired')
         return true
     }
     return false
@@ -89,6 +86,10 @@ export function useSync() {
   }
 
   const syncLoads = async (force = false) => {
+    if (appStore.isSyncSuspended && !force) {
+      console.log('[DEBUG_LOG] Sync is suspended. Aborting syncLoads.')
+      return
+    }
     if (appStore.isSyncing && !force) return
     if (process.client && !navigator.onLine) return
     
@@ -110,6 +111,10 @@ export function useSync() {
   }
 
   const startBackgroundSync = async () => {
+    if (appStore.isSyncSuspended) {
+      console.log('[DEBUG_LOG] Sync is suspended. Aborting background sync start.')
+      return
+    }
     if (appStore.backgroundSyncStarted) {
       if (!appStore.isSyncing) syncLoads()
       return
