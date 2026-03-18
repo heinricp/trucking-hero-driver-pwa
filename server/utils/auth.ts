@@ -19,6 +19,29 @@ export const useAuth = async (event: any) => {
     })
   }
 
+  // 2. Check Active user status in Airtable
+  const { fetchTable } = useAirtable()
+  const users: any = await fetchTable('Users', {
+    filterByFormula: `RECORD_ID() = '${payload.userId}'`,
+    maxRecords: 1,
+    fields: ['Active user status']
+  })
+
+  if (!users.records || users.records.length === 0) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'User record not found'
+    })
+  }
+
+  const user = users.records[0]
+  if (user.fields['Active user status'] !== 'Active') {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Account is inactive'
+    })
+  }
+
   return { 
     userId: payload.userId,
     clientId: payload.clientId,

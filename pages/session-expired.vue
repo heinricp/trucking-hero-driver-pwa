@@ -35,12 +35,6 @@
         <div v-if="message" :class="['message', messageType]">
           {{ message }}
         </div>
-        
-        <div class="actions">
-          <button @click="handleFullLogout" class="btn-text">
-            Log out completely (clears local data)
-          </button>
-        </div>
       </template>
     </div>
   </div>

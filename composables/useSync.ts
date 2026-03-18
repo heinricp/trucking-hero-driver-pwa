@@ -10,14 +10,25 @@ export function useSync() {
   const handleAuthError = async (e: any) => {
     if ((e.statusCode === 401 || e.statusCode === 403) && process.client && navigator.onLine) {
         console.error(`[DEBUG_LOG] Session error (${e.statusCode}). Suspending sync.`)
+        
+        // Ensure we don't start multiple redirections if called multiple times
+        if (appStore.isSyncSuspended) return true
+
         if (e.statusCode === 403) {
             appStore.showToast('Your account is inactive. Please contact your administrator.', 'error')
         } else {
             appStore.showToast('Your session has expired. Please re-authenticate to sync your data.', 'warning')
         }
+        
         appStore.setIsSyncSuspended(true)
-        appStore.resetSyncStatus()
-        router.push('/session-expired')
+        // Reset syncing state but KEEP isSyncSuspended as true
+        appStore.setIsSyncing(false)
+        
+        // Wait a bit for the toast to be visible before redirecting
+        setTimeout(() => {
+          router.push('/session-expired')
+        }, 500)
+        
         return true
     }
     return false
@@ -56,18 +67,20 @@ export function useSync() {
           console.log('[DEBUG_LOG] Proactive token refresh successful')
         }
       } catch (e: any) {
+        console.error('[DEBUG_LOG] Proactive token refresh failed:', e)
+        
         if (e.statusCode === 403) {
           console.warn('[DEBUG_LOG] Account inactive during refresh. Attempting final sync of pending data.')
           // Use current (still valid) token to sync what we can
           try {
-            await processSyncQueue()
+            await sharedProcessSyncQueue($fetch)
           } catch (syncError) {
             console.error('[DEBUG_LOG] Final sync failed:', syncError)
           }
         }
-        console.error('[DEBUG_LOG] Proactive token refresh failed:', e)
-        // If it fails with 401 or 403, handleAuthError will eventually catch it on regular syncs
-        await handleAuthError(e)
+        
+        // Throw the error so syncLoads can catch it and handle it as a terminal event
+        throw e
       }
     }
   }
@@ -115,11 +128,12 @@ export function useSync() {
       await sharedSyncLoads($fetch)
     } catch (e: any) {
       if (await handleAuthError(e)) {
-        appStore.resetSyncStatus()
         return
       }
     } finally {
-      appStore.resetSyncStatus()
+      if (!appStore.isSyncSuspended) {
+        appStore.resetSyncStatus()
+      }
     }
   }
 

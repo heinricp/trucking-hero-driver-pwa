@@ -65,7 +65,7 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
         }
       }
     } catch (e: any) {
-      if (e.statusCode === 401) {
+      if (e.statusCode === 401 || e.statusCode === 403) {
         throw e
       }
       const errorMsg = e.data?.statusMessage || e.message || 'Unknown sync error'
@@ -177,7 +177,10 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
       await db.profile.update('me', { lastSync: Date.now() })
       await log('info', `Background sync: ${enrichedLoads.length} loads synced`)
     }
-  } catch (e) {
+  } catch (e: any) {
+    if (e.statusCode === 401 || e.statusCode === 403) {
+      throw e
+    }
     console.error('[SYNC_LOG] Background sync failed:', e)
   }
 }
