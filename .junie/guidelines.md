@@ -92,3 +92,28 @@ Airtable formulas treat linked record fields as a comma-separated string of **Di
 4.  **Avoid `cellFormat: 'string'`:** When fetching data for the local database, ensure `cellFormat` is NOT set to `'string'`. This ensures you receive actual Record IDs for linked fields rather than just their display strings.
 
 ## 5. Coding Standards & Patterns
+
+## 6. Background Sync & PWA Development (CRITICAL)
+
+To prevent regressions where background sync fails to trigger or halts, follow these strict development and implementation rules:
+
+### 6.1. Timer & Sync Initialization Sequence
+- **Listeners Before Sync:** Always register `setInterval` timers, `visibilitychange` listeners, and Service Worker registrations **BEFORE** triggering the initial data sync. This ensures that even if the initial sync hangs or fails, the periodic timers are already active.
+- **Non-Blocking SW Registration:** Never `await` the Service Worker registration or `navigator.serviceWorker.ready` in the main initialization path. Wrap these in un-awaited async functions to prevent SSL errors or slow SW boots from blocking the app's sync timers.
+- **Boot Visibility:** Use `[DEBUG_LOG]` console logs alongside IndexedDB logs for the following lifecycle events:
+    - `Periodic sync timer started. Next sync scheduled for approx. {TIME}`
+    - `Starting periodic 10-minute sync. Next sync scheduled for approx. {TIME}`
+    - `Running initial sync on startup`
+
+### 6.2. State Persistence & Rehydration
+- **No Persistence for Sync Flags:** Flags like `backgroundSyncStarted` must **NEVER** be persisted in `localStorage` (e.g., via `pinia-plugin-persistedstate`). 
+- **Reason:** If a user reloads the app while a sync is "active," a persisted `true` flag will prevent the new session from registering its own `setInterval` timers, effectively killing the background sync for that session.
+- **Manual Reset:** Always call `appStore.resetSyncStatus()` in `app.vue`'s `onMounted` to clear any non-persisted reactive state from previous sessions.
+
+### 6.3. Development Environment SSL & PWA Testing
+- **Service Worker Requirements:** Service Workers require a secure context (HTTPS or localhost).
+- **SSL Bypass for Dev:** If `mkcert` or SSL certificates fail in development:
+    1.  Switch `nuxt.config.ts` to `https: false`.
+    2.  Enable the Chrome flag: `chrome://flags/#unsafely-treat-insecure-origin-as-secure`
+    3.  Add `http://localhost:3000` to the allowed origins.
+- **Clean State Testing:** When debugging sync issues, always use "Clear site data" in the Application tab of DevTools to ensure no stale Service Workers or IndexedDB states are interfering.

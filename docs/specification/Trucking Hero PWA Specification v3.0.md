@@ -86,6 +86,7 @@ A critical part of the refresh process is verifying the user's employment status
 - **BFF Logic:** During the refresh request, the BFF checks the user's `Active user status` field in Airtable.
 - **Inactive Account Handling:** If the status is not "Active", the BFF returns a `403 Forbidden` error.
 - **Final Sync:** Upon receiving a 403, the PWA attempts one final synchronization of any pending local data (using the existing, still-valid token) before suspending sync and redirecting the user.
+- **Data Retention:** Crucially, the sync queue and other local data are **not** cleared when a 403 error occurs, ensuring no business data is lost even if an account is temporarily deactivated.
 
 #### 3.4.3. Graceful 401/403 Handling (Session Expiration)
 If the JWT expires or is invalidated, the app ensures data is not lost.

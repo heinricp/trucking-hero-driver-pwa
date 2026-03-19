@@ -74,7 +74,8 @@ graph TD
 4. **Opportunistic Sync:** A sync is automatically triggered when the user navigates between pages or when the app becomes visible, provided the last successful sync occurred more than 10 minutes ago. This ensures data is kept fresh without manual intervention while minimizing redundant network calls.
 5. **Proactive Token Refresh:** Within the `syncLoads` process, the application checks if the current JWT token is older than 80 days. If online, it proactively refreshes the token with the BFF (`POST /api/auth/refresh`) to prevent session expiration after 90 days.
    - **Active Status Check:** During refresh, the BFF verifies the user's `Active user status` in Airtable.
-   - **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of pending data using the still-valid old token before redirecting the user to the session expired page.
+   - **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of any pending local data (using the existing, still-valid token) before redirecting the user to the session expired page.
+   - **Data Retention:** Local data (Dexie/IndexedDB) is **not** cleared when a session expires or an account is deactivated. The sync queue is preserved so that pending data can be synced once the user is re-authenticated or their access is restored.
 6. **Service Worker Background Sync:** A custom Service Worker (`sw.ts`) handles synchronization when the app is minimized or closed:
    - **`periodicsync`:** Supported browsers (Android/Chrome) trigger this event, allowing the SW to run the sync logic in the background.
    - **`postMessage`:** The UI can communicate with the SW to trigger manual or immediate sync tasks.
@@ -136,12 +137,45 @@ sequenceDiagram
     S->>S: Proceed with data sync...
 ```
 
+#### 2.3.6 Proactive Token Refresh & Graceful Exit
+The "Security Guard" mechanism ensures that users are not locked out while working offline and that business data is preserved if an account is deactivated.
+
+```mermaid
+sequenceDiagram
+    participant PWA as PWA (Dexie/Sync Service)
+    participant BFF as Nuxt BFF
+    participant AT as Airtable
+    
+    PWA->>PWA: syncLoads() triggered
+    PWA->>PWA: check syncQueue for pending data
+    alt Has Pending Data
+        PWA->>BFF: POST /api/sync/expenses (with current token)
+        BFF-->>PWA: 200 OK (Data Synced)
+    end
+    
+    PWA->>PWA: Check token age (is > 80 days?)
+    alt Token Age > 80 Days
+        PWA->>BFF: POST /api/auth/refresh (with current token)
+        BFF->>AT: Check "Active user status"
+        alt Status is "Active"
+            AT-->>BFF: User is Active
+            BFF-->>PWA: 200 OK (New 90-day Token)
+            PWA->>PWA: Update token in LocalStorage & Dexie
+        else Status is NOT "Active"
+            AT-->>BFF: User is Inactive
+            BFF-->>PWA: 403 Forbidden (Account Inactive)
+            PWA->>PWA: Suspend Sync & Redirect to /session-expired
+            Note over PWA: syncQueue is preserved for future restoration
+        end
+    end
+```
+
 ### 2.4 Authentication Flow (Magic Link)
 1. **Request:** User enters email -> BFF validates user existence -> BFF generates token/expiry -> Airtable stores token.
 2. **Delivery:** Airtable Automation sends email with link: `https://domain/auth/verify?token=XYZ`.
 3. **Verification:** User clicks link -> PWA sends token to BFF -> BFF validates (token matches & not expired) -> BFF returns long-lived JWT (90 days).
 4. **Session:** The JWT is stored locally to allow offline access. If the token expires while offline, the user can continue working.
-5. **Re-authentication:** If the token expires while online (401 error), the user is redirected to a session expiration page to request a new magic link. Upon successful re-verification, the user's session is resumed, and local data is preserved.
+5. **Re-authentication:** If the token expires while online (401 error) or the account is deactivated (403 error during refresh), the user is redirected to a session expiration page. Upon successful re-authentication (once access is restored), the user's session is resumed, and all pending local data in the sync queue is pushed to the server.
 6. **Standard Logout:** A manual logout clears all local data (`db.clear()`), resets the JWT, and redirects to `/login`.
 
 ### 2.5 Local Database Schema (IndexedDB)

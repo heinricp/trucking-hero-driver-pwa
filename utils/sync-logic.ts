@@ -136,11 +136,13 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
         return
     }
 
-    // -1. Refresh token if needed
-    await checkAndRefreshToken(fetchFn)
-
-    // 0. Process Sync Queue
+    // 0. Process Sync Queue (Final Sync)
+    // This uses the current (still valid) token
     await processSyncQueue(fetchFn)
+
+    // -1. Refresh token if needed
+    // If this fails (e.g., 403), the error is caught after the sync queue has processed
+    await checkAndRefreshToken(fetchFn)
 
     // 1. Profile
     const profileData = await fetchFn<{ profile: ProfileRow }>('/api/sync/profile', { headers })

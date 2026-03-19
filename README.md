@@ -182,7 +182,8 @@ To prevent data loss from expired sessions, the application implements a multi-l
 - **Refresh Threshold:** 80 days.
 - **Mechanism:** During background synchronization (every 10 minutes while online), the app checks the age of the current session token. If it exceeds 80 days, it automatically requests a new 90-day token from the BFF and updates both `localStorage` and IndexedDB.
 - **Active Status Check:** During refresh, the BFF verifies the user's `Active user status` in Airtable. 
-- **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of pending data using the still-valid old token before redirecting the user to the session expired page.
+- **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of any pending local data (using the existing, still-valid token) before redirecting the user to the session expired page.
+- **Final Sync and Data Retention:** Upon receiving a 403 (Inactive Account) or 401 (Expired Token), the application ensures that no local data is lost. The `syncQueue` (pending data) is preserved in IndexedDB, and the app only clears the session tokens. Once the user's access is restored or they re-authenticate, synchronization resumes and pending data is pushed to the server.
 - **Offline Resilience:** If the device is offline at the 80-day mark, the app continues to use the existing token until connectivity is restored or the 90-day limit is reached.
 - **Opportunistic Sync:** On every route change (navigation) or when the app becomes visible (visibility change), a sync is automatically triggered if the last successful sync occurred more than 10 minutes ago.
 

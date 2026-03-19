@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 import { useAppStore } from '~/stores/app'
-import { clearDatabase } from '~/composables/useDb'
+import { db } from '~/utils/db'
 
 const router = useRouter()
 const appStore = useAppStore()
@@ -22,7 +22,12 @@ const handleLogin = async () => {
   localStorage.removeItem('hero_token')
   localStorage.removeItem('hero_token_ts')
   
-  await clearDatabase()
+  // Requirement: Preserve pending data (syncQueue). Only clear the token.
+  const profile = await db.profile.get('me')
+  if (profile) {
+    profile.authToken = undefined
+    await db.profile.put(profile)
+  }
 
   appStore.resetSyncStatus()
   appStore.setBackgroundSyncStarted(false)
