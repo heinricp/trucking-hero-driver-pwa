@@ -10,7 +10,7 @@ The application follows a Backend-for-Frontend (BFF) pattern using Nuxt 4. The c
 
 ```mermaid
 graph TD
-    subgraph "Client Device (PWA)"
+    subgraph ClientDevice ["Client Device (PWA)"]
         UI[Vue 3 / Nuxt UI]
         Pinia[Pinia - UI State & Sync Suspension]
         Dexie[(Dexie.js / IndexedDB)]
@@ -18,13 +18,13 @@ graph TD
         SW[Service Worker]
     end
 
-    subgraph "Server (Nuxt BFF)"
+    subgraph ServerBFF ["Server (Nuxt BFF)"]
         API[Server API Routes]
         Auth[Auth Middleware]
         AirtableClient[Airtable Proxy]
     end
 
-    subgraph "External"
+    subgraph External ["External"]
         Airtable[(Airtable Base)]
     end
 
@@ -89,16 +89,16 @@ The following diagram illustrates the various events that can trigger a data syn
 
 ```mermaid
 graph TD
-    subgraph "Main Thread (App Foreground)"
+    subgraph AppForeground ["Main Thread (App Foreground)"]
         Init[App Initialization] --> Trigger
         Interval[10m Interval Timer] --> Trigger
-        Visibility[Visibility Change: Visible] --> Condition{Last Sync > 10m?}
+        Visibility[Visibility Change: Visible] --> Condition{Last Sync more than 10m?}
         Navigation[Page Navigation] --> Condition
         Condition -- Yes --> Trigger
         Condition -- No --> Idle[Idle]
     end
 
-    subgraph "Service Worker (Background)"
+    subgraph ServiceWorker ["Service Worker (Background)"]
         PeriodicSync[Periodic Sync Event] --> SWTrigger[Trigger Sync in SW]
         Online[Network Online Event] --> SWTrigger
     end
@@ -121,13 +121,13 @@ sequenceDiagram
     participant L as Logs Table
     
     S->>S: syncLoads() triggered
-    S->>D: query orders older than 15 days (synced/orphaned)
+    S->>D: query orders older than 15 days (synced or orphaned)
     D-->>S: list of IDs
     S->>D: bulkDelete(oldOrderIds)
     
     S->>L: count()
     L-->>S: logCount
-    alt logCount > 100
+    alt logCount is more than 100
         S->>L: fetch IDs of (logCount - 100) oldest logs
         L-->>S: oldestLogIds
         S->>L: bulkDelete(oldestLogIds)
@@ -153,8 +153,8 @@ sequenceDiagram
         BFF-->>PWA: 200 OK (Data Synced)
     end
     
-    PWA->>PWA: Check token age (is > 80 days?)
-    alt Token Age > 80 Days
+    PWA->>PWA: Check token age (is more than 80 days?)
+    alt Token Age more than 80 Days
         PWA->>BFF: POST /api/auth/refresh (with current token)
         BFF->>AT: Check "Active user status"
         alt Status is "Active"
