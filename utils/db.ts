@@ -150,5 +150,9 @@ export class HeroDb extends Dexie {
 export const db = new HeroDb()
 
 export async function log(level: LogRow['level'], message: string) {
-  await db.logs.add({ level, message, ts: Date.now() })
+  try {
+    await db.logs.add({ level, message, ts: Date.now() })
+  } catch (e) {
+    console.error('Logging to IndexedDB failed:', e)
+  }
 }

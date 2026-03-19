@@ -13,4 +13,10 @@ export default defineNuxtRouteMiddleware((to) => {
   if (token && isLogin) {
     return navigateTo('/')
   }
+
+  // Trigger opportunistic sync on navigation if not a login/verify route
+  if (token && !isLogin && !isVerify) {
+    const { checkAndTriggerSync } = useSync()
+    checkAndTriggerSync()
+  }
 })

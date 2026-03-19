@@ -41,6 +41,7 @@ export function useSync() {
 
   const housekeeping = async () => {
     try {
+      // 1. Clean up old orders
       const fifteenDaysAgo = Date.now() - 15 * 24 * 60 * 60 * 1000
       const oldRecords = await db.orders
         .where('updatedAt').below(fifteenDaysAgo)
@@ -51,6 +52,19 @@ export function useSync() {
         const idsToDelete = oldRecords.map(o => o.id)
         await db.orders.bulkDelete(idsToDelete)
         await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced/orphaned orders`)
+      }
+
+      // 2. Clean up old logs (Keep only last 100)
+      const logCount = await db.logs.count()
+      if (logCount > 100) {
+        const excessCount = logCount - 100
+        const oldLogs = await db.logs
+          .orderBy('id')
+          .limit(excessCount)
+          .primaryKeys()
+        
+        await db.logs.bulkDelete(oldLogs)
+        await log('info', `Housekeeping: Deleted ${oldLogs.length} old log messages (Kept last 100)`)
       }
     } catch (e: any) {
       await log('error', `Housekeeping failed: ${e.message}`)
@@ -81,6 +95,21 @@ export function useSync() {
     }
   }
 
+  const checkAndTriggerSync = async () => {
+    if (appStore.isSyncSuspended) return
+    if (appStore.isSyncing) return
+    if (process.client && !navigator.onLine) return
+
+    const profile = await db.profile.get('me')
+    const now = Date.now()
+    const tenMinutes = 10 * 60 * 1000
+
+    if (!profile || !profile.lastSync || (now - profile.lastSync > tenMinutes)) {
+      await log('info', 'Opportunistic sync triggered (navigation/visibility).')
+      await syncLoads()
+    }
+  }
+
   const startBackgroundSync = async () => {
     if (appStore.isSyncSuspended) {
       await log('warn', 'Sync is suspended. Aborting background sync start.')
@@ -106,18 +135,15 @@ export function useSync() {
         console.log(`[DEBUG_LOG] Periodic sync timer started. Next sync scheduled for approx. ${nextSyncTime}.`)
 
         setInterval(async () => {
-            await log('info', `Starting periodic ${intervalMinutes}-minute sync.`)
+            const nextSyncTime = new Date(Date.now() + intervalMinutes * 60 * 1000).toLocaleTimeString()
+            await log('info', `Starting periodic ${intervalMinutes}-minute sync. Next sync scheduled for approx. ${nextSyncTime}.`)
+            console.log(`[DEBUG_LOG] Starting periodic ${intervalMinutes}-minute sync. Next sync scheduled for approx. ${nextSyncTime}.`)
             await syncLoads()
         }, intervalMinutes * 60 * 1000)
 
         document.addEventListener('visibilitychange', async () => {
             if (document.visibilityState === 'visible') {
-                const profile = await db.profile.get('me')
-                const now = Date.now()
-                if (profile && (!profile.lastSync || (now - profile.lastSync > 10 * 60 * 1000))) {
-                    await log('info', 'App became visible. Triggering opportunistic sync.')
-                    await syncLoads()
-                }
+                await checkAndTriggerSync()
             }
         })
 
@@ -155,6 +181,7 @@ export function useSync() {
     isSyncing,
     syncLoads,
     processSyncQueue,
-    startBackgroundSync
+    startBackgroundSync,
+    checkAndTriggerSync
   }
 }
