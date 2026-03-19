@@ -71,7 +71,7 @@ graph TD
 1. The app performs an initial sync on launch to populate Dexie.
 2. UI components use `liveQuery` from Dexie to reactively update when local data changes.
 3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates via `useSync`.
-4. An opportunistic sync is triggered when the app becomes visible if more than 10 minutes have passed since the last sync.
+4. **Opportunistic Sync:** A sync is automatically triggered when the user navigates between pages or when the app becomes visible, provided the last successful sync occurred more than 10 minutes ago. This ensures data is kept fresh without manual intervention while minimizing redundant network calls.
 5. **Proactive Token Refresh:** Within the `syncLoads` process, the application checks if the current JWT token is older than 80 days. If online, it proactively refreshes the token with the BFF (`POST /api/auth/refresh`) to prevent session expiration after 90 days.
    - **Active Status Check:** During refresh, the BFF verifies the user's `Active user status` in Airtable.
    - **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of pending data using the still-valid old token before redirecting the user to the session expired page.
@@ -81,11 +81,60 @@ graph TD
 6. The sync logic is decoupled into a shared module (`utils/sync-logic.ts`) used by both the UI thread and the Service Worker thread.
 
 #### 2.3.3 Error & Conflict Handling
-*   **Retry Logic:** Failed sync requests are retried up to 5 times.
-*   **Graceful 401 Handling:** When a 401 error is detected, the app suspends background sync (setting `isSyncSuspended` in Pinia) and redirects the user to `/session-expired` without clearing local data.
-*   **Zombie Records:** If a remote record is deleted (404), the local record is marked as 'Orphaned'.
-*   **Logging:** Sync failures and system events are logged to a local `logs` table in Dexie.
-*   **Auth Mirroring:** The authentication token is mirrored from `localStorage` into Dexie (`profile` table) to ensure the Service Worker can authenticate background requests.
+... (existing logic) ...
+
+#### 2.3.4 Sync Triggers & Strategy
+The following diagram illustrates the various events that can trigger a data synchronization:
+
+```mermaid
+graph TD
+    subgraph "Main Thread (App Foreground)"
+        Init[App Initialization] --> Trigger
+        Interval[10m Interval Timer] --> Trigger
+        Visibility[Visibility Change: Visible] --> Condition{Last Sync > 10m?}
+        Navigation[Page Navigation] --> Condition
+        Condition -- Yes --> Trigger
+        Condition -- No --> Idle[Idle]
+    end
+
+    subgraph "Service Worker (Background)"
+        PeriodicSync[Periodic Sync Event] --> SWTrigger[Trigger Sync in SW]
+        Online[Network Online Event] --> SWTrigger
+    end
+
+    Trigger[Initiate Sync] --> SyncProcess[syncLoads()]
+    SWTrigger --> SyncProcess
+```
+
+#### 2.3.5 Housekeeping & Log Management
+To prevent the local database from growing indefinitely, a housekeeping process runs during each sync cycle (triggered by `syncLoads`):
+
+- **Log Cleanup:** The `logs` table is capped at the **100 most recent entries**. Older logs are deleted automatically based on their auto-incrementing ID.
+- **Old Record Cleanup:** Synced or orphaned `orders` records older than **15 days** (based on `updatedAt`) are removed.
+- **Log Error Resilience:** The `log()` utility includes `try...catch` blocks to ensure that failures in the IndexedDB logging system do not crash the application.
+
+```mermaid
+sequenceDiagram
+    participant S as Sync Service
+    participant D as Dexie (IndexedDB)
+    participant L as Logs Table
+    
+    S->>S: syncLoads() triggered
+    S->>D: query orders older than 15 days (synced/orphaned)
+    D-->>S: list of IDs
+    S->>D: bulkDelete(oldOrderIds)
+    
+    S->>L: count()
+    L-->>S: logCount
+    alt logCount > 100
+        S->>L: fetch IDs of (logCount - 100) oldest logs
+        L-->>S: oldestLogIds
+        S->>L: bulkDelete(oldestLogIds)
+        S->>L: add("Housekeeping: Deleted X old logs")
+    end
+    
+    S->>S: Proceed with data sync...
+```
 
 ### 2.4 Authentication Flow (Magic Link)
 1. **Request:** User enters email -> BFF validates user existence -> BFF generates token/expiry -> Airtable stores token.

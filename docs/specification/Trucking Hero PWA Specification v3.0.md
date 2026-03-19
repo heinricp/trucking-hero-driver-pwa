@@ -118,13 +118,17 @@ A robust background sync process handles data exchange with the server.
     - On application launch.
     - When the device's network status changes to online.
     - Periodically every 10 minutes while the app is in the foreground.
+    - **Opportunistically:** On every page navigation or when the app becomes visible, if the last sync was more than 10 minutes ago.
     - Via a `periodicsync` event in the Service Worker (on supported browsers like Chrome for Android), allowing for background updates even when the app is closed.
 - **Logging:** All significant sync events (start, success, failure, retries) are logged to the `logs` table in IndexedDB for easier debugging.
 
 ### 4.3. Error & Conflict Handling
 - **Retry Logic:** A failed item in the `syncQueue` is retried up to 5 times. After 5 failures, it is marked as `failed`.
 - **"Zombie" Records:** If a sync operation fails because the corresponding record was deleted in Airtable (resulting in a `404 Not Found`), the local record's status is updated to `orphaned`.
-- **Housekeeping:** `synced` and `orphaned` records are automatically deleted from the local database after 15 days to manage storage space.
+- **Housekeeping:** To prevent the IndexedDB from exceeding browser storage limits, a housekeeping routine is executed during each sync cycle:
+    - **Order Records:** `synced` and `orphaned` records are automatically deleted from the local database after 15 days.
+    - **Logs:** The `logs` table is automatically capped at the **100 most recent entries**. Older logs are purged during housekeeping to manage storage space and improve performance.
+    - **Reliability:** Logging operations are wrapped in error handlers to ensure that local storage errors do not disrupt the application's core functionality.
 
 ---
 ## 5. Functional Requirements (MVP)

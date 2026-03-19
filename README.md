@@ -141,7 +141,14 @@ To ensure a stable development experience and avoid browser caching conflicts, t
 - **Development Mode**: Service Workers are **disabled** (`devOptions: { enabled: false }`). This allows you to develop features without the browser "shielding" you with cached versions of your code. Offline **data** (Dexie/IndexedDB) still works because it's handled by the application logic, but offline **assets** (loading the site with no internet) are not cached.
 - **Production/Docker**: Service Workers are **enabled**. This is where you should test the full PWA experience, including offline startup, installation, and asset caching.
 
-## Troubleshooting: Stale UI or Assets
+### 3. Log Management (Housekeeping)
+
+To prevent the local IndexedDB from growing indefinitely, a housekeeping process runs during each synchronization cycle:
+
+- **Logs:** Only the last 100 log messages are kept. Older logs are automatically deleted.
+- **Orders:** Synced or orphaned records older than 15 days are removed from the local database.
+
+### 4. Troubleshooting: Stale UI or Assets
 
 If the application looks "broken" (missing styles) or behaves unexpectedly when switching between local and Docker environments, it is likely due to a stale Service Worker cached in your browser.
 
@@ -177,6 +184,7 @@ To prevent data loss from expired sessions, the application implements a multi-l
 - **Active Status Check:** During refresh, the BFF verifies the user's `Active user status` in Airtable. 
 - **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of pending data using the still-valid old token before redirecting the user to the session expired page.
 - **Offline Resilience:** If the device is offline at the 80-day mark, the app continues to use the existing token until connectivity is restored or the 90-day limit is reached.
+- **Opportunistic Sync:** On every route change (navigation) or when the app becomes visible (visibility change), a sync is automatically triggered if the last successful sync occurred more than 10 minutes ago.
 
 ### 2. Graceful 401 (Unauthorized) Handling
 If a session token expires while the user still has unsynced data in their local database, the app prevents data loss by:
