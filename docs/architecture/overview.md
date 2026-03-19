@@ -22,12 +22,10 @@ graph TD
         API[Server API Routes]
         Auth[Auth Middleware]
         AirtableClient[Airtable Proxy]
-        ContentAPI[Airtable Content API Proxy]
     end
 
     subgraph "External"
         Airtable[(Airtable Base)]
-        AirtableStorage[(Airtable Attachment Storage)]
     end
 
     UI <--> Pinia
@@ -38,11 +36,8 @@ graph TD
     SW <--> API
     UI <--> SW
     API <--> Auth
-    API <--> Auth
     Auth <--> AirtableClient
-    Auth <--> ContentAPI
     AirtableClient <--> Airtable
-    ContentAPI <--> AirtableStorage
 ```
 
 ### 2.2 Core Architectural Principles
@@ -98,7 +93,7 @@ graph TD
 3. **Verification:** User clicks link -> PWA sends token to BFF -> BFF validates (token matches & not expired) -> BFF returns long-lived JWT (90 days).
 4. **Session:** The JWT is stored locally to allow offline access. If the token expires while offline, the user can continue working.
 5. **Re-authentication:** If the token expires while online (401 error), the user is redirected to a session expiration page to request a new magic link. Upon successful re-verification, the user's session is resumed, and local data is preserved.
-6. **Standard Logout:** A manual logout clears all local data (`db.clear()`), resets the JWT, and redirecs to `/login`.
+6. **Standard Logout:** A manual logout clears all local data (`db.clear()`), resets the JWT, and redirects to `/login`.
 
 ### 2.5 Local Database Schema (IndexedDB)
 

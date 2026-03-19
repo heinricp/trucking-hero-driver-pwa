@@ -8,11 +8,49 @@ export async function getAuthHeader() {
   return {}
 }
 
+export async function checkAndRefreshToken(fetchFn: typeof fetch | any = $fetch) {
+  if (typeof window === 'undefined' || !navigator.onLine) return
+
+  const tokenTs = localStorage.getItem('hero_token_ts')
+  if (!tokenTs) return
+
+  const ageInMs = Date.now() - parseInt(tokenTs)
+  const eightyDaysInMs = 80 * 24 * 60 * 60 * 1000
+
+  if (ageInMs > eightyDaysInMs) {
+    await log('info', 'Token is older than 80 days. Proactively refreshing token.')
+    try {
+      const data = await fetchFn<{ token: string, timestamp: number }>('/api/auth/refresh', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('hero_token')}`
+        }
+      })
+
+      if (data.token) {
+        localStorage.setItem('hero_token', data.token)
+        localStorage.setItem('hero_token_ts', String(data.timestamp))
+        
+        const profile = await db.profile.get('me')
+        if (profile) {
+          profile.authToken = data.token
+          await db.profile.put(profile)
+        }
+        
+        await log('info', 'Proactive token refresh successful')
+      }
+    } catch (e: any) {
+      await log('error', `Proactive token refresh failed: ${e.message}`)
+      throw e // Re-throw to be caught by the calling sync function
+    }
+  }
+}
+
 export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
   const queue = await db.syncQueue.where('status').equals('pending').toArray()
   if (queue.length === 0) return
 
-  console.log(`[SYNC_LOG] Processing ${queue.length} items from syncQueue`)
+  await log('info', `Processing ${queue.length} items from syncQueue`)
   const headers = await getAuthHeader()
   
   for (const item of queue) {
@@ -21,6 +59,7 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
         const blob = item.payload.blob
         if (blob.size > 5 * 1024 * 1024) {
           await db.syncQueue.update(item.id!, { status: 'failed', error: 'Image exceeds 5MB limit' })
+          await log('error', `Sync failed for item ${item.id}: Image exceeds 5MB limit`)
           continue
         }
 
@@ -69,7 +108,7 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
         throw e
       }
       const errorMsg = e.data?.statusMessage || e.message || 'Unknown sync error'
-      console.error(`Sync failed for item ${item.id}:`, errorMsg)
+      await log('error', `Sync failed for item ${item.id}: ${errorMsg}`)
       const retries = (item.retries || 0) + 1
       
       if (e.statusCode === 404) {
@@ -93,9 +132,12 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
   try {
     const headers = await getAuthHeader()
     if (!headers.Authorization) {
-        console.warn('[SYNC_LOG] No auth token found, skipping sync.')
+        await log('warn', 'No auth token found, skipping sync.')
         return
     }
+
+    // -1. Refresh token if needed
+    await checkAndRefreshToken(fetchFn)
 
     // 0. Process Sync Queue
     await processSyncQueue(fetchFn)
@@ -181,6 +223,6 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     if (e.statusCode === 401 || e.statusCode === 403) {
       throw e
     }
-    console.error('[SYNC_LOG] Background sync failed:', e)
+    await log('error', `Background sync failed: ${e.message}`)
   }
 }

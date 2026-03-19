@@ -163,10 +163,8 @@ The application requires the following environment variables to be set in a `.en
 | :--- | :--- |
 | `NUXT_AIRTABLE_PAT` | Airtable Personal Access Token with read/write access to the base. |
 | `NUXT_AIRTABLE_BASE_ID` | The ID of the Airtable Base (e.g., `appXXXXXXXXXXXXXX`). |
-| `JWT_SECRET` | Secret key used for signing and verifying JSON Web Tokens. |
-| `APP_VERSION` | (Optional) The version of the application for Docker tagging. |
+| `JWT_SECRET` | Secret key for signing and verifying JSON Web Tokens. |
 | `NUXT_PUBLIC_APP_VERSION` | The version string displayed in the application UI (e.g., `1.0.0`). |
-| `JWT_SECRET` | Secret key used for signing and verifying JSON Web Tokens. |
 
 ## Session Management & Token Refresh
 

@@ -65,6 +65,6 @@ export const useAppStore = defineStore('app', {
   },
   // Persist store across reloads using pinia-plugin-persistedstate
   persist: {
-    pick: ['backgroundSyncStarted', 'isSyncSuspended']
+    pick: ['isSyncSuspended']
   }
 })

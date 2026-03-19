@@ -1,9 +1,11 @@
 import { useDb, upsertProfile, logToDb } from '~/composables/useDb'
+import { useSync } from '~/composables/useSync'
 
 // Minimal bootstrap that ensures Dexie is initialized and seeds empty rows on first run.
 // Network sync is intentionally NOT performed here (stub for a later step).
 export async function bootstrapAfterLogin() {
   const db = useDb()
+  const { startBackgroundSync } = useSync()
 
   const token = process.client ? localStorage.getItem('hero_token') : null
 
@@ -33,4 +35,7 @@ export async function bootstrapAfterLogin() {
   await db.truckingHeroClients.count()
 
   await logToDb('info', 'Bootstrap completed')
+
+  // Start the background sync process
+  await startBackgroundSync()
 }

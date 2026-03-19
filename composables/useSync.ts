@@ -9,9 +9,8 @@ export function useSync() {
   
   const handleAuthError = async (e: any) => {
     if ((e.statusCode === 401 || e.statusCode === 403) && process.client && navigator.onLine) {
-        console.error(`[DEBUG_LOG] Session error (${e.statusCode}). Suspending sync.`)
+        await log('error', `Session error (${e.statusCode}). Suspending sync.`)
         
-        // Ensure we don't start multiple redirections if called multiple times
         if (appStore.isSyncSuspended) return true
 
         if (e.statusCode === 403) {
@@ -21,10 +20,8 @@ export function useSync() {
         }
         
         appStore.setIsSyncSuspended(true)
-        // Reset syncing state but KEEP isSyncSuspended as true
         appStore.setIsSyncing(false)
         
-        // Wait a bit for the toast to be visible before redirecting
         setTimeout(() => {
           router.push('/session-expired')
         }, 500)
@@ -32,57 +29,6 @@ export function useSync() {
         return true
     }
     return false
-  }
-
-  const checkAndRefreshToken = async () => {
-    if (!process.client || !navigator.onLine) return
-
-    const tokenTs = localStorage.getItem('hero_token_ts')
-    if (!tokenTs) return
-
-    const ageInMs = Date.now() - parseInt(tokenTs)
-    const eightyDaysInMs = 80 * 24 * 60 * 60 * 1000
-
-    if (ageInMs > eightyDaysInMs) {
-      console.log('[DEBUG_LOG] Token is older than 80 days. Proactively refreshing token.')
-      try {
-        const data = await $fetch<{ token: string, timestamp: number }>('/api/auth/refresh', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('hero_token')}`
-          }
-        })
-
-        if (data.token) {
-          localStorage.setItem('hero_token', data.token)
-          localStorage.setItem('hero_token_ts', String(data.timestamp))
-          
-          // Update Dexie profile for SW access
-          const profile = await db.profile.get('me')
-          if (profile) {
-            profile.authToken = data.token
-            await db.profile.put(profile)
-          }
-          
-          console.log('[DEBUG_LOG] Proactive token refresh successful')
-        }
-      } catch (e: any) {
-        console.error('[DEBUG_LOG] Proactive token refresh failed:', e)
-        
-        if (e.statusCode === 403) {
-          console.warn('[DEBUG_LOG] Account inactive during refresh. Attempting final sync of pending data.')
-          // Use current (still valid) token to sync what we can
-          try {
-            await sharedProcessSyncQueue($fetch)
-          } catch (syncError) {
-            console.error('[DEBUG_LOG] Final sync failed:', syncError)
-          }
-        }
-        
-        // Throw the error so syncLoads can catch it and handle it as a terminal event
-        throw e
-      }
-    }
   }
 
   const processSyncQueue = async () => {
@@ -106,24 +52,22 @@ export function useSync() {
         await db.orders.bulkDelete(idsToDelete)
         await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced/orphaned orders`)
       }
-    } catch (e) {
-      console.error('Housekeeping failed:', e)
+    } catch (e: any) {
+      await log('error', `Housekeeping failed: ${e.message}`)
     }
   }
 
   const syncLoads = async (force = false) => {
     if (appStore.isSyncSuspended && !force) {
-      console.log('[DEBUG_LOG] Sync is suspended. Aborting syncLoads.')
+      await log('warn', 'Sync is suspended. Aborting syncLoads.')
       return
     }
     if (appStore.isSyncing && !force) return
     if (process.client && !navigator.onLine) return
     
-    appStore.resetSyncStatus()
     appStore.setIsSyncing(true)
     
     try {
-      await checkAndRefreshToken()
       await housekeeping()
       await sharedSyncLoads($fetch)
     } catch (e: any) {
@@ -139,51 +83,72 @@ export function useSync() {
 
   const startBackgroundSync = async () => {
     if (appStore.isSyncSuspended) {
-      console.log('[DEBUG_LOG] Sync is suspended. Aborting background sync start.')
+      await log('warn', 'Sync is suspended. Aborting background sync start.')
       return
     }
     if (appStore.backgroundSyncStarted) {
-      if (!appStore.isSyncing) syncLoads()
+      if (!appStore.isSyncing) {
+        await log('info', 'Background sync process already started. Triggering manual sync.')
+        await syncLoads()
+      }
       return
     }
 
-    appStore.resetSyncStatus()
     appStore.setBackgroundSyncStarted(true)
-    await syncLoads()
     
+    // Set up timers and listeners FIRST
     if (process.client) {
-        // Regular interval while active
-        setInterval(() => syncLoads(), 10 * 60 * 1000)
+        const intervalMinutes = 10
+        
+        // Log the timer setup BEFORE setInterval to ensure it's recorded
+        const nextSyncTime = new Date(Date.now() + intervalMinutes * 60 * 1000).toLocaleTimeString()
+        await log('info', `Periodic sync timer started. Next sync scheduled for approx. ${nextSyncTime}.`)
+        console.log(`[DEBUG_LOG] Periodic sync timer started. Next sync scheduled for approx. ${nextSyncTime}.`)
 
-        // Visibility change
+        setInterval(async () => {
+            await log('info', `Starting periodic ${intervalMinutes}-minute sync.`)
+            await syncLoads()
+        }, intervalMinutes * 60 * 1000)
+
         document.addEventListener('visibilitychange', async () => {
             if (document.visibilityState === 'visible') {
                 const profile = await db.profile.get('me')
                 const now = Date.now()
                 if (profile && (!profile.lastSync || (now - profile.lastSync > 10 * 60 * 1000))) {
-                    syncLoads()
+                    await log('info', 'App became visible. Triggering opportunistic sync.')
+                    await syncLoads()
                 }
             }
         })
 
-        // Periodic Background Sync registration
-        if ('serviceWorker' in navigator && 'periodicSync' in (navigator as any)) {
-            try {
-                const registration = await navigator.serviceWorker.ready;
-                // @ts-ignore
-                const tags = await registration.periodicSync.getTags();
-                if (!tags.includes('sync-loads')) {
+        // Service worker registration - wrapped to prevent blocking the rest of the function
+        const registerPeriodicSync = async () => {
+            if ('serviceWorker' in navigator && 'periodicSync' in (navigator as any)) {
+                try {
+                    console.log('[DEBUG_LOG] Attempting Periodic Sync registration...')
+                    const registration = await navigator.serviceWorker.ready;
                     // @ts-ignore
-                    await registration.periodicSync.register('sync-loads', {
-                        minInterval: 10 * 60 * 1000,
-                    });
-                    console.log('[DEBUG_LOG] Periodic Background Sync registered')
+                    const tags = await registration.periodicSync.getTags();
+                    if (!tags.includes('sync-loads')) {
+                        // @ts-ignore
+                        await registration.periodicSync.register('sync-loads', {
+                            minInterval: 10 * 60 * 1000,
+                        });
+                        await log('info', 'Periodic Background Sync registered for Service Worker.')
+                    }
+                } catch (e: any) {
+                    await log('warn', `Periodic Sync registration failed: ${e.message}`)
+                    console.warn('[DEBUG_LOG] Periodic Sync registration failed:', e.message)
                 }
-            } catch (e) {
-                console.warn('[DEBUG_LOG] Periodic Sync registration failed:', e)
             }
         }
+        registerPeriodicSync()
     }
+
+    // Now, run the initial sync
+    await log('info', 'Running initial sync on startup.')
+    console.log('[DEBUG_LOG] Running initial sync on startup.')
+    await syncLoads()
   }
 
   return {

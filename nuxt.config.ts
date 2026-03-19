@@ -1,7 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { config } from 'dotenv'
 import pkg from './package.json'
-import basicSsl from '@vitejs/plugin-basic-ssl'
+import mkcert from 'vite-plugin-mkcert'
 
 // Load .env file explicitly
 config()
@@ -35,12 +35,12 @@ export default defineNuxtConfig({
     ]
   },
   devServer: {
-    https: true
+    https: false
   },
   vite: {
-    plugins: [basicSsl()],
+    plugins: [mkcert()],
     server: {
-      https: true
+      https: false
     }
   },
   pwa: {
@@ -66,13 +66,8 @@ export default defineNuxtConfig({
         }
       ]
     },
-    workbox: {
-      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,json}'],
-      globIgnores: ['**/_payload.json']
-    },
     injectManifest: {
-      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,json}'],
-      globIgnores: ['**/_payload.json']
+      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,json}']
     },
     devOptions: {
       enabled: true, // Set to true to test offline/PWA features in dev mode

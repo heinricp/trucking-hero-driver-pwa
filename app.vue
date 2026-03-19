@@ -70,12 +70,10 @@ import pkg from 'dexie'
 const { Dexie } = pkg
 import { useWakeLock } from '@vueuse/core'
 import { useAppStore } from '~/stores/app'
-import { useSync } from '~/composables/useSync'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 import { useDarkMode } from '~/composables/useDarkMode'
 
 const appStore = useAppStore()
-const { startBackgroundSync } = useSync()
 const { request: requestWakeLock } = useWakeLock()
 const { loadPreference } = useDarkMode()
 const route = useRoute()
@@ -127,12 +125,11 @@ onMounted(async () => {
       console.error('Failed to cleanup legacy DB:', e)
     }
 
-    // 2. Bootstrap and Start background sync if logged in
+    // 2. Bootstrap if logged in
     if (localStorage.getItem('hero_token')) {
       console.log('[DEBUG_LOG] Initializing app from app.vue')
       await bootstrapAfterLogin()
-      await startBackgroundSync()
-      
+
       // Request Wake Lock to prevent screen from locking while app is active
       requestWakeLock()
     }
