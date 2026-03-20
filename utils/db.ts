@@ -33,8 +33,15 @@ export interface OrderRow {
   supplierOrderDocBlob?: Blob
   litersPumped?: number
   odometer?: number
+  odometerPhotoBlob?: Blob
+  pumpPhoto1Blob?: Blob
+  pumpPhoto2Blob?: Blob
+  slipPhotoBlob?: Blob
   amountRand?: number
   deleted?: boolean
+  odometerPhotoUrls?: string[]
+  pumpPhotoUrls?: string[]
+  slipPhotoUrls?: string[]
   refuelingLocationName?: string | string[]
   lastEditedBy?: string
   hasPredefinedRate?: boolean
@@ -132,7 +139,7 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(8).stores({ // Bumped version to include authToken in profile
+    this.version(9).stores({ // Bumped version to include photo blobs in orders
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',

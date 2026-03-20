@@ -184,7 +184,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, toRaw } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDb, type OrderRow } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
@@ -345,18 +345,22 @@ async function saveOrder() {
     if (!profile) throw new Error('User profile not found')
 
     const updatedOrder: OrderRow = {
-      ...order.value,
+      ...toRaw(order.value),
       status: 'completed',
       date: new Date().toISOString(), // Actual completion time
       odometer: formData.odometer || 0,
       litersPumped: formData.litersPumped || 0,
       amountRand: order.value.hasPredefinedRate ? undefined : formData.amountRand,
       lastEditedBy: profile.username || profile.airtableId || '',
-      updatedAt: Date.now()
+      updatedAt: Date.now(),
+      odometerPhotoBlob: formData.odometerPhoto,
+      pumpPhoto1Blob: formData.pumpPhoto,
+      pumpPhoto2Blob: formData.pumpPhoto2,
+      slipPhotoBlob: formData.slipPhoto
     }
 
     // 1. Update Dexie
-    await db.orders.put(JSON.parse(JSON.stringify(updatedOrder)))
+    await db.orders.put(updatedOrder)
 
     // 2. Add to Sync Queue
     const syncPayload: any = {

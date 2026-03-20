@@ -163,9 +163,23 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
       const trucks = await db.trucks.toArray()
       const truckMap = new Map(trucks.map(t => [t.id, t.name]))
       for (const order of orderData.orders) {
-        const enriched = { ...order, truckName: truckMap.get(order.truckId) || order.truckName || '' }
         const local = await db.orders.get(order.id)
         if (local && (local.status === 'completed' || local.status === 'failed')) continue
+
+        const enriched: OrderRow = {
+          ...order,
+          truckName: truckMap.get(order.truckId) || order.truckName || '',
+          // Preserve local blobs
+          odometerPhotoBlob: local?.odometerPhotoBlob,
+          pumpPhoto1Blob: local?.pumpPhoto1Blob,
+          pumpPhoto2Blob: local?.pumpPhoto2Blob,
+          slipPhotoBlob: local?.slipPhotoBlob,
+          supplierOrderDocBlob: local?.supplierOrderDocBlob,
+          // Merge remote URLs if available from API
+          odometerPhotoUrls: order.odometerPhotoUrls || local?.odometerPhotoUrls,
+          pumpPhotoUrls: order.pumpPhotoUrls || local?.pumpPhotoUrls,
+          slipPhotoUrls: order.slipPhotoUrls || local?.slipPhotoUrls
+        }
         await db.orders.put(enriched)
       }
     }

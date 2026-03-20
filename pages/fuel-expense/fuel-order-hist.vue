@@ -65,6 +65,11 @@
                     {{ getSyncStatusLabel(order.status) }}
                   </span>
                 </div>
+                <div class="order-actions-inline">
+                  <button class="btn-view" @click="viewOrder(order.id)">
+                    View
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -149,6 +154,10 @@ function getRefuelingLocationName(location: string | string[] | undefined) {
 
 function goHome() {
   router.push('/')
+}
+
+function viewOrder(orderId: string) {
+  router.push({ path: '/fuel-expense/fuel-order', query: { id: orderId } })
 }
 
 function formatDate(dateStr: string) {
@@ -267,6 +276,17 @@ function getSyncStatusClass(status: string) {
   background: var(--card-background);
 }
 
+
+.btn-view {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .info-row {
   display: flex;
   margin-bottom: 0.25rem;
@@ -286,10 +306,15 @@ function getSyncStatusClass(status: string) {
 
 .status-row {
   display: flex;
+  align-items: flex-end;
   gap: 1.5rem;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
   border-top: 1px dashed var(--border-color);
+}
+
+.order-actions-inline {
+  margin-left: auto;
 }
 
 .status-indicator {

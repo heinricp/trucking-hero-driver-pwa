@@ -53,25 +53,64 @@ graph TD
 *   **Filtering:** The BFF ensures that users only ever see data belonging to their respective "Trucking Hero Client" ID.
 
 #### 2.2.3 Image Handling & Compression
-*   **Client-side Compression:** Images (Odometer, Pump, Slip photos) are compressed client-side (max 1024px, 0.8 quality JPEG) before being stored in IndexedDB or uploaded.
-*   **Secure Upload:** The PWA uploads images to the Nuxt BFF, which acts as a secure proxy to relay binary data to the Airtable Content API, protecting sensitive keys. Images are converted to Base64 only during the sync process.
+*   **Client-side Compression:** Images (Odometer, Pump, Slip photos) are compressed client-side (max 1024px, 0.8 quality JPEG) before being stored.
+*   **Dual Storage Strategy:**
+    *   **Sync Queue:** Blobs are added to the `syncQueue` for immediate background upload.
+    *   **Historical Record:** Blobs are also saved directly into the `orders` table (`odometerPhotoBlob`, `pumpPhoto1Blob`, etc.).
+    *   **Remote URL Fallback:** During sync, all attachment URLs from Airtable are retrieved and stored in arrays (e.g., `pumpPhotoUrls: string[]`).
+*   **Local-First Priority:** The UI (e.g., `fuel-order.vue`) always prioritizes local blobs for instant viewing. Remote URLs are used as a fallback if blobs are missing.
+*   **Multi-Photo Support:** All photo fields (Odometer, Pump, Slip) support multiple attachments. These are displayed in a horizontal scrolling gallery if more than one exists.
+*   **Source Badging:** Photos are explicitly labeled as "Local" (📱) or "Central" (☁️) to inform the user of the data source.
+*   **Secure Upload:** The PWA uploads images to the Nuxt BFF, which acts as a secure proxy to relay binary data to the Airtable Content API, protecting sensitive keys.
 
 ### 2.3 Data Flow & Synchronization
 
 #### 2.3.1 Write Flow (e.g., Save Fuel Expense)
-1. User submits the form.
-2. Data is validated and saved to the local `orders` table in Dexie.
-3. A task is added to the `syncQueue`.
-4. The `Sync Service` detects the new task (via periodic `processSyncQueue` or manual trigger).
-5. The task is sent to the Nuxt BFF.
-6. The BFF updates Airtable and returns success.
+1. User submits the form, including photos.
+2. Data is validated. Blobs are generated from the photos.
+3. The record is saved to the local `orders` table in Dexie, with photo blobs included.
+4. A primary task (for text data) and separate tasks for each photo are added to the `syncQueue`.
+5. The `Sync Service` detects the new tasks.
+6. Tasks are sent to the Nuxt BFF, which updates Airtable.
 7. The local record is marked as `synced`.
 
 #### 2.3.2 Read & Background Sync Flow
+
+The following diagram illustrates the data synchronization and merging logic, highlighting the "Local-First" approach for photos.
+
+```mermaid
+sequenceDiagram
+    participant UI as UI (fuel-order.vue)
+    participant DB as IndexedDB (Dexie)
+    participant BFF as Nuxt BFF
+    participant AT as Airtable
+
+    Note over UI, AT: Background Sync Cycle
+    BFF->>AT: Fetch latest orders
+    AT-->>BFF: Orders data + Photo URLs
+    BFF->>UI: Sync update payload
+    UI->>DB: Get local record
+    DB-->>UI: Local record (with blobs)
+    Note over UI: Merge: Remote URLs added,<br/>Local blobs preserved
+    UI->>DB: Update enriched record
+    
+    Note over UI, AT: UI Rendering (Local-First)
+    UI->>DB: Query order
+    DB-->>UI: Record (blobs + remote URLs)
+    alt Local Blobs exist
+        UI->>UI: Show Local Blobs (Badge: Local)
+    else Blobs missing AND Remote URLs exist
+        UI->>UI: Show Remote URLs (Badge: Central)
+    else No photos
+        UI->>UI: Show "No photo available"
+    end
+```
+
 1. The app performs an initial sync on launch to populate Dexie.
 2. UI components use `liveQuery` from Dexie to reactively update when local data changes.
 3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates via `useSync`.
-4. **Opportunistic Sync:** A sync is automatically triggered when the user navigates between pages or when the app becomes visible, provided the last successful sync occurred more than 10 minutes ago. This ensures data is kept fresh without manual intervention while minimizing redundant network calls.
+4. **Data Merging:** When syncing orders, remote data is merged with local records. Crucially, local photo blobs are preserved during this process to ensure they remain available offline.
+5. **Opportunistic Sync:** A sync is automatically triggered when the user navigates between pages or when the app becomes visible, provided the last successful sync occurred more than 10 minutes ago.
 5. **Proactive Token Refresh:** Within the `syncLoads` process, the application checks if the current JWT token is older than 80 days. If online, it proactively refreshes the token with the BFF (`POST /api/auth/refresh`) to prevent session expiration after 90 days.
    - **Active Status Check:** During refresh, the BFF verifies the user's `Active user status` in Airtable.
    - **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of any pending local data (using the existing, still-valid token) before redirecting the user to the session expired page.
@@ -111,7 +150,7 @@ graph TD
 To prevent the local database from growing indefinitely, a housekeeping process runs during each sync cycle (triggered by `syncLoads`):
 
 - **Log Cleanup:** The `logs` table is capped at the **100 most recent entries**. Older logs are deleted automatically based on their auto-incrementing ID.
-- **Old Record Cleanup:** Synced or orphaned `orders` records older than **15 days** (based on `updatedAt`) are removed.
+- **Old Record Cleanup:** Synced or orphaned `orders` records older than **15 days** (based on `updatedAt`) are removed. This cleanup ensures that even with embedded photo blobs, the database size remains manageable.
 - **Log Error Resilience:** The `log()` utility includes `try...catch` blocks to ensure that failures in the IndexedDB logging system do not crash the application.
 
 ```mermaid
@@ -187,7 +226,7 @@ The application uses **Dexie.js** to manage IndexedDB. All data displayed in the
 | Table | Primary Key | Indexes | Description |
 | :--- | :--- | :--- | :--- |
 | `profile` | `id` | - | Stores current user profile and session metadata (including `authToken` for SW). |
-| `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders (both open and completed). |
+| `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders (both open and completed). Includes blobs for offline photo viewing. |
 | `loads` | `id` | `truckId`, `updatedAt` | Current and historical load information. |
 | `clients` | `id` | `name`, `updatedAt` | Lookup table for clients (different from Trucking Hero clients). |
 | `locations` | `id` | `name`, `updatedAt` | Lookup table for pickup/drop-off location names. |
@@ -210,6 +249,8 @@ Stores the logged-in user's context. `id` is always set to `'me'`.
 Represents a fuel expense record. 
 - `status`: Tracks the lifecycle of the record (`pending`, `in_progress`, `completed`, `synced`, `failed`, `orphaned`).
 - `supplierOrderDocBlob`: Stores the PDF document as a binary blob for offline access.
+- `odometerPhotoBlob`, `pumpPhoto1Blob`, `pumpPhoto2Blob`, `slipPhotoBlob`: Stores captured photos as binary blobs for offline viewing.
+- `odometerPhotoUrls`, `pumpPhotoUrls`, `slipPhotoUrls`: Array of remote URLs synced from Airtable for each photo field.
 - `truckId` & `truckName`: Technical and display identifiers for the vehicle.
 - `hasPredefinedRate`: Boolean indicating if the refueling location has a fixed price, affecting whether `amountRand` is required.
 
@@ -219,7 +260,7 @@ Stores information about assigned loads.
 
 **Sync Queue (`SyncQueueRow`)**
 The backbone of the offline-first write strategy.
-- `payload`: Contains the changed fields to be sent to the BFF.
+- `payload`: Contains the changed fields to be sent to the BFF. For images, this includes the blob, filename, and target field ID.
 - `retries`: Number of failed sync attempts (max 5).
 
 ## 3. Technology Stack

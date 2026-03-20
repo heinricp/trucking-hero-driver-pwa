@@ -145,8 +145,11 @@ To ensure a stable development experience and avoid browser caching conflicts, t
 
 To prevent the local IndexedDB from growing indefinitely, a housekeeping process runs during each synchronization cycle:
 
-- **Logs:** Only the last 100 log messages are kept. Older logs are automatically deleted.
+- **Log Cleanup:** Only the last 100 log messages are kept. Older logs are automatically deleted.
 - **Orders:** Synced or orphaned records older than 15 days are removed from the local database.
+- **Photos & Multi-photo Support:** The application supports multiple attachments per photo field (e.g., multiple pump photos).
+- **Local-First Display:** When viewing orders, the app prioritizes local `Blob` images for instant offline access. If local blobs are missing, it falls back to remote URLs synced from Airtable.
+- **Source Indicators:** Displayed photos include a badge indicating if they are "Local" (📱) or "Central" (☁️) from Airtable.
 
 ### 4. Troubleshooting: Stale UI or Assets
 

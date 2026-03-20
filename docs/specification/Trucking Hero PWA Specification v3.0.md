@@ -1,8 +1,8 @@
 # Trucking Hero - PWA Specification
 
-**Version: 3.1**
+**Version: 3.3**
 
-**Date: 2026-03-15**
+**Date: 2026-03-20**
 
 ## 1. Introduction
 
@@ -109,7 +109,7 @@ If the JWT expires or is invalidated, the app ensures data is not lost.
 The application is designed to be "offline-first," meaning the UI always interacts with the local IndexedDB, never waiting for a network response.
 
 - **Reads:** All data displayed in the UI is read directly from Dexie.js.
-- **Writes:** All data creations or updates are written to a `syncQueue` table in Dexie.js.
+- **Writes:** All data creations or updates are written to a `syncQueue` table in Dexie.js. In the case of fuel orders, photo blobs are also written directly to the `orders` table to ensure offline availability for historical viewing.
 
 ### 4.2. Background Synchronization
 A robust background sync process handles data exchange with the server.
@@ -127,10 +127,43 @@ A robust background sync process handles data exchange with the server.
 - **Retry Logic:** A failed item in the `syncQueue` is retried up to 5 times. After 5 failures, it is marked as `failed`.
 - **"Zombie" Records:** If a sync operation fails because the corresponding record was deleted in Airtable (resulting in a `404 Not Found`), the local record's status is updated to `orphaned`.
 - **Housekeeping:** To prevent the IndexedDB from exceeding browser storage limits, a housekeeping routine is executed during each sync cycle:
-    - **Order Records:** `synced` and `orphaned` records are automatically deleted from the local database after 15 days.
+    - **Order Records:** `synced` and `orphaned` records are automatically deleted from the local database after 15 days. This ensures that stored photo blobs do not cause indefinite storage growth.
     - **Logs:** The `logs` table is automatically capped at the **100 most recent entries**. Older logs are purged during housekeeping to manage storage space and improve performance.
     - **Reliability:** Logging operations are wrapped in error handlers to ensure that local storage errors do not disrupt the application's core functionality.
 
 ---
 ## 5. Functional Requirements (MVP)
-... (Sections 5, 6, and 7 remain unchanged) ...
+
+### 5.1. Fuel Order History View
+This feature provides drivers with a read-only view of their recently completed fuel orders, ensuring they can review past entries and associated photos even when offline.
+
+#### 5.1.1. User Flow & Navigation
+
+```mermaid
+graph TD
+    A[Order History Page<br>/fuel-expense/fuel-order-hist] -->|User clicks "View"| B(Order View Page<br>/fuel-expense/fuel-order?id=...);
+    B -->|User clicks "History"| A;
+    B -->|User clicks "Home"| C(Home Page<br>/);
+```
+
+#### 5.1.2. Requirements
+- **Access:** The view is accessed via a "View" button on each order card in the "Recent Fuel Order History" page (`/fuel-expense/fuel-order-hist`).
+- **Page Layout:**
+    - The page is located at `/fuel-expense/fuel-order.vue`.
+    - The layout and styling must be consistent with the `complete-order.vue` page.
+    - The header includes navigation buttons for "Home" and "History".
+- **Data Display:**
+    - The page is **view-only**. No fields can be edited.
+    - All fields from the completed order are displayed, including Odometer, Liters Pumped, and photos.
+    - If a field is empty (e.g., `pumpPhoto2` was not provided), the label is still displayed with a placeholder like "No photo available" to maintain a consistent layout.
+- **Sync Status:**
+    - The record's sync status (`Synced`, `Failed`, `Orphaned`, `Pending Sync`) is prominently displayed.
+    - A clear warning message is shown if the status is `Failed` or `Orphaned`.
+- **Image Viewing:**
+    - All captured photos (Odometer, Pump, Slip) are displayed as thumbnails.
+    - **Local-First Display:** The page prioritizes local blobs for instant viewing. Remote URLs synced from Airtable are used as a fallback if local blobs are missing (e.g., on a different device).
+    - **Multi-Photo Support:** All photo fields support multiple attachments. If multiple photos exist, they are displayed in a horizontal scrolling gallery.
+    - **Source Badging:** Each photo thumbnail features a badge indicating its source: "Local" (📱) for IndexedDB blobs or "Central" (☁️) for Airtable URLs.
+    - Clicking a thumbnail opens a full-screen modal overlay to display the image at a larger size.
+
+...(Remaining sections 5, 6, and 7 would follow)...
