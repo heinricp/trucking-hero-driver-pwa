@@ -269,20 +269,26 @@ function selectOrder(order: OrderRow) {
 }
 
 .btn-home, .btn-truck {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
   color: var(--text-color);
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.125rem;
 }
 
-.btn-home span, .btn-truck span, .btn-logout span {
-  font-size: 1.25rem;
+.btn-home:hover, .btn-truck:hover {
+  opacity: 0.8;
+}
+
+.btn-home span, .btn-truck span {
+  font-size: 1.125rem;
 }
 
 

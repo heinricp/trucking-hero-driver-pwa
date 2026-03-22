@@ -570,20 +570,25 @@ function openUrl(url: string | undefined) {
 
 .header-right button {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  background: none;
-  border: none;
-  font-size: 0.75rem;
+  gap: 0.25rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
   color: var(--text-color);
   cursor: pointer;
-  padding: 0.25rem;
-  border-radius: 0.375rem;
+}
+
+.header-right button:hover {
+  opacity: 0.8;
 }
 
 .header-right button span {
-  font-size: 1.25rem;
-  margin-bottom: 0.125rem;
+  font-size: 1.125rem;
 }
 
 .content-section {

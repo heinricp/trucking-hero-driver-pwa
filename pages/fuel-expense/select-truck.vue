@@ -162,21 +162,30 @@ function selectTruck(truck: TruckRow) {
 
 .header-right {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .btn-home {
-  background: none;
-  border: 1px solid var(--border-color);
-  padding: 0.25rem 0.5rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  color: var(--text-color);
-  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.btn-home:hover {
+  opacity: 0.8;
+}
+
+.btn-home span {
+  font-size: 1.125rem;
 }
 
 .content-section {
