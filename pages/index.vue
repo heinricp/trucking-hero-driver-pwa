@@ -14,7 +14,6 @@
           </button>
           <button type="button" class="btn-settings" @click="goToSettings">
             <span>⚙️</span>
-            Settings
           </button>
         </div>
       </div>

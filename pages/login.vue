@@ -57,7 +57,7 @@ const handleLogin = async () => {
     
     // Show feedback; the real session is set by /auth/verify magic link
     linkSent.value = true
-    message.value = 'You may now close this page and complete your login by opening the link that have been sent to the e-mail address provided'
+    message.value = 'You may now close this screen and continue with your login by selecting the link sent to you via WhatsApp.'
     messageType.value = 'success'
     email.value = ''
   } catch (error: any) {
