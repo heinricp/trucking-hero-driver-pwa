@@ -395,6 +395,17 @@
                     },
                     "id": "flduBQprzOtPPicOB",
                     "name": "Fire extinguishers"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbleRPwTGcvMVmOLn",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldZUEeViJjUCsb2y"
+                    },
+                    "id": "fldiY3uEeUhpKcPao",
+                    "name": "Messages"
                 }
             ],
             "views": [
@@ -486,11 +497,6 @@
                     "name": "Email"
                 },
                 {
-                    "type": "singleLineText",
-                    "id": "fldZRXLKpbvc5xA3j",
-                    "name": "Name"
-                },
-                {
                     "type": "checkbox",
                     "options": {
                         "icon": "check",
@@ -569,16 +575,6 @@
                     "name": "User/Driver group"
                 },
                 {
-                    "type": "singleLineText",
-                    "id": "fldPcYEUM070WV4F9",
-                    "name": "Added by"
-                },
-                {
-                    "type": "singleLineText",
-                    "id": "flddz3zbAr42YBzA5",
-                    "name": "Last edited by"
-                },
-                {
                     "type": "multipleRecordLinks",
                     "options": {
                         "linkedTableId": "tbldJyJ70KeJDKCU7",
@@ -591,8 +587,18 @@
                 },
                 {
                     "type": "singleLineText",
-                    "id": "fldg0QDz7Zx980kLP",
-                    "name": "magicauthtoken"
+                    "id": "fldPcYEUM070WV4F9",
+                    "name": "Added by"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "flddz3zbAr42YBzA5",
+                    "name": "Last edited by"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldZRXLKpbvc5xA3j",
+                    "name": "Name"
                 },
                 {
                     "type": "dateTime",
@@ -609,6 +615,104 @@
                     },
                     "id": "fldq5gKeM43b0FdYo",
                     "name": "magicauthexpiry"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldg0QDz7Zx980kLP",
+                    "name": "magicauthtoken"
+                },
+                {
+                    "type": "phoneNumber",
+                    "id": "fldgJc2IV6KzwYru1",
+                    "name": "WhatsApp Number"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "{fldUWvxfsXjjViwtt} & {fldg0QDz7Zx980kLP}",
+                        "referencedFieldIds": [
+                            "fldUWvxfsXjjViwtt",
+                            "fldg0QDz7Zx980kLP"
+                        ],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldsbOsrc0JEZrV8w",
+                    "name": "Link with token",
+                    "description": "Concatenates Link1 and magicauthtoken fields to form a complete link."
+                },
+                {
+                    "type": "checkbox",
+                    "options": {
+                        "icon": "check",
+                        "color": "greenBright"
+                    },
+                    "id": "fldSeofMeE2nD2CVy",
+                    "name": "Send WhatsApp"
+                },
+                {
+                    "type": "singleSelect",
+                    "options": {
+                        "choices": [
+                            {
+                                "id": "sel7qvl9sUT3Wfc3b",
+                                "name": "https://trucking-hero-pwa-1086508147628.europe-west1.run.app/auth/verify?token=",
+                                "color": "blueLight2"
+                            }
+                        ]
+                    },
+                    "id": "fldUWvxfsXjjViwtt",
+                    "name": "Link1"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "IF({fldg0QDz7Zx980kLP}, {fldUWvxfsXjjViwtt} & {fldg0QDz7Zx980kLP}, BLANK())",
+                        "referencedFieldIds": [
+                            "fldg0QDz7Zx980kLP",
+                            "fldUWvxfsXjjViwtt"
+                        ],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldX4Pn8vC7hF0F8s",
+                    "name": "Login link",
+                    "description": "Concatenates Link1 and magicauthtoken if magicauthtoken is not empty; otherwise returns blank."
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldrE6FNMx5iISYmJ",
+                    "name": "WhatsApp status"
+                },
+                {
+                    "type": "dateTime",
+                    "options": {
+                        "dateFormat": {
+                            "name": "local",
+                            "format": "l"
+                        },
+                        "timeFormat": {
+                            "name": "24hour",
+                            "format": "HH:mm"
+                        },
+                        "timeZone": "client"
+                    },
+                    "id": "fldKBrJEm23IMdoQ0",
+                    "name": "Last WhatsApp sent at"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldcJh1kds1tA27u0",
+                    "name": "Meta message id"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldTUZRya2tCpnPeB",
+                    "name": "WhatsApp error"
                 },
                 {
                     "type": "singleLineText",
@@ -817,6 +921,62 @@
                     },
                     "id": "fldOePBv0yVezRA2F",
                     "name": "LoadsOrders 3"
+                },
+                {
+                    "type": "lastModifiedTime",
+                    "options": {
+                        "isValid": true,
+                        "referencedFieldIds": [
+                            "fldg0QDz7Zx980kLP"
+                        ],
+                        "result": {
+                            "type": "dateTime",
+                            "options": {
+                                "dateFormat": {
+                                    "name": "local",
+                                    "format": "l"
+                                },
+                                "timeFormat": {
+                                    "name": "12hour",
+                                    "format": "h:mma"
+                                },
+                                "timeZone": "client"
+                            }
+                        }
+                    },
+                    "id": "fldxHO7bNFZQps1qK",
+                    "name": "Last modified time"
+                },
+                {
+                    "type": "checkbox",
+                    "options": {
+                        "icon": "check",
+                        "color": "greenBright"
+                    },
+                    "id": "fld2KGZ5FnPTTJaoO",
+                    "name": "WhatsApp invite"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbleRPwTGcvMVmOLn",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldqTWjqDBHGJmr4P"
+                    },
+                    "id": "fldfMb7MwBhGWYW4c",
+                    "name": "Messages"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbleRPwTGcvMVmOLn",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldXAX06Hr11yawRg"
+                    },
+                    "id": "fldRQuD5iS4IZc9oT",
+                    "name": "Messages 2"
                 }
             ],
             "views": [
@@ -843,6 +1003,128 @@
                 {
                     "id": "viw1ErfXG9Cijb3Kc",
                     "name": "Active users",
+                    "type": "grid"
+                },
+                {
+                    "id": "viweemoW2l9DYvs88",
+                    "name": "My User",
+                    "type": "grid"
+                }
+            ]
+        },
+        {
+            "id": "tbleRPwTGcvMVmOLn",
+            "name": "Messages",
+            "primaryFieldId": "fld2PXm5RD4PuklLD",
+            "fields": [
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "RECORD_ID()",
+                        "referencedFieldIds": [],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fld2PXm5RD4PuklLD",
+                    "name": "RecordId",
+                    "description": "Displays the unique Airtable record ID for each row."
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbldJyJ70KeJDKCU7",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": true,
+                        "inverseLinkFieldId": "fldiY3uEeUhpKcPao"
+                    },
+                    "id": "fldZUEeViJjUCsb2y",
+                    "name": "Trucing Hero Client"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldxkOM2HYswGRYlr",
+                    "name": "Message"
+                },
+                {
+                    "type": "singleSelect",
+                    "options": {
+                        "choices": [
+                            {
+                                "id": "selkc3njDU4ddeqFK",
+                                "name": "👍",
+                                "color": "blueLight2"
+                            }
+                        ]
+                    },
+                    "id": "fldefDID5aSIPNDRs",
+                    "name": "Acknowledged"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbltnveTU5hycZO4G",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": true,
+                        "inverseLinkFieldId": "fldfMb7MwBhGWYW4c"
+                    },
+                    "id": "fldqTWjqDBHGJmr4P",
+                    "name": "Driver"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbltnveTU5hycZO4G",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldRQuD5iS4IZc9oT"
+                    },
+                    "id": "fldXAX06Hr11yawRg",
+                    "name": "Sent by"
+                },
+                {
+                    "type": "createdTime",
+                    "options": {
+                        "result": {
+                            "type": "dateTime",
+                            "options": {
+                                "dateFormat": {
+                                    "name": "iso",
+                                    "format": "YYYY-MM-DD"
+                                },
+                                "timeFormat": {
+                                    "name": "24hour",
+                                    "format": "HH:mm"
+                                },
+                                "timeZone": "client"
+                            }
+                        }
+                    },
+                    "id": "fldmEbM7YZ7xDDvEk",
+                    "name": "Created"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "DATESTR({fldmEbM7YZ7xDDvEk})",
+                        "referencedFieldIds": [
+                            "fldmEbM7YZ7xDDvEk"
+                        ],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldEC56IQE73f9f1i",
+                    "name": "Created date search helper",
+                    "description": "Formats the Created datetime as YYYY-MM-DD for easier searching and filtering."
+                }
+            ],
+            "views": [
+                {
+                    "id": "viwHhxd4m6tZCylMF",
+                    "name": "Grid view",
                     "type": "grid"
                 }
             ]
@@ -1809,6 +2091,22 @@
                     },
                     "id": "fldH8Z9WGD5qo4bj7",
                     "name": "Active (from Fire extinguishers)"
+                },
+                {
+                    "type": "number",
+                    "options": {
+                        "precision": 0
+                    },
+                    "id": "fldmbLfsg2ZsEiJEr",
+                    "name": "Max range per tank (Km)"
+                },
+                {
+                    "type": "number",
+                    "options": {
+                        "precision": 0
+                    },
+                    "id": "fldjvvso6QzpNm5a7",
+                    "name": "Fuel tank capacity (L)"
                 }
             ],
             "views": [
@@ -3708,6 +4006,43 @@
                     "description": "Calculates the distance traveled by subtracting the start odometer from the completed odometer."
                 },
                 {
+                    "type": "checkbox",
+                    "options": {
+                        "icon": "thumbsUp",
+                        "color": "greenBright"
+                    },
+                    "id": "fldSRGCQoZmRyQATP",
+                    "name": "Acknowledge message from driver"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldP8XnkNFyuVHKmh",
+                    "name": "Manager acknowledgeing note from driver"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "CONCATENATE(\r\n  {fldlikt87CL2Hjp1e}, \" : \",\r\n  IF({fldSRGCQoZmRyQATP} = TRUE(), \"👍\"), \"  \",\r\n  {fldP8XnkNFyuVHKmh}\r\n)",
+                        "referencedFieldIds": [
+                            "fldlikt87CL2Hjp1e",
+                            "fldSRGCQoZmRyQATP",
+                            "fldP8XnkNFyuVHKmh"
+                        ],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldBnVsHMxGfdB78b",
+                    "name": "Latest note from driver acknowledged",
+                    "description": "Combines the latest note from the driver with the manager's acknowledgement into one field."
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldchr2B1ixuvyjrD",
+                    "name": "Messages"
+                },
+                {
                     "type": "autoNumber",
                     "id": "flduqs5iAZGPvOk0E",
                     "name": "Autonumber"
@@ -4133,38 +4468,6 @@
                     "description": "Displays 'Done' if the load is completed, based on the 'Multiple loads driver update' and 'Load status' fields."
                 },
                 {
-                    "type": "checkbox",
-                    "options": {
-                        "icon": "thumbsUp",
-                        "color": "greenBright"
-                    },
-                    "id": "fldSRGCQoZmRyQATP",
-                    "name": "Acknowledge message from driver"
-                },
-                {
-                    "type": "singleLineText",
-                    "id": "fldP8XnkNFyuVHKmh",
-                    "name": "Manager acknowledgeing note from driver"
-                },
-                {
-                    "type": "formula",
-                    "options": {
-                        "isValid": true,
-                        "formula": "CONCATENATE(\r\n  {fldlikt87CL2Hjp1e}, \" : \",\r\n  IF({fldSRGCQoZmRyQATP} = TRUE(), \"👍\"), \"  \",\r\n  {fldP8XnkNFyuVHKmh}\r\n)",
-                        "referencedFieldIds": [
-                            "fldlikt87CL2Hjp1e",
-                            "fldSRGCQoZmRyQATP",
-                            "fldP8XnkNFyuVHKmh"
-                        ],
-                        "result": {
-                            "type": "singleLineText"
-                        }
-                    },
-                    "id": "fldBnVsHMxGfdB78b",
-                    "name": "Latest note from driver acknowledged",
-                    "description": "Combines the latest note from the driver with the manager's acknowledgement into one field."
-                },
-                {
                     "type": "lastModifiedTime",
                     "options": {
                         "isValid": true,
@@ -4188,12 +4491,55 @@
                     },
                     "id": "fldEzcdgzjkSXPW1t",
                     "name": "Initial driver last modified"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldFPaYBGLjTmYSuJ",
+                    "name": "Deleted by"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldVzH1yiVbcewU6O",
+                    "name": "Load status update last user"
+                },
+                {
+                    "type": "multipleAttachments",
+                    "options": {
+                        "isReversed": false
+                    },
+                    "id": "fldANb2V6xCxvUb3o",
+                    "name": "Voicenote"
+                },
+                {
+                    "type": "aiText",
+                    "options": {
+                        "referencedFieldIds": [
+                            "fldANb2V6xCxvUb3o"
+                        ],
+                        "prompt": [
+                            "You are an expert in audio content analysis, specializing in extracting key information and insights from voicenotes. Your task is to listen to the voicenote and provide a concise summary of its content.\n\nBegin by carefully listening to the entire voicenote to understand the main points and any important details. Focus on identifying the key messages, themes, or instructions conveyed in the audio.\n\nOutput the summary as plain text, formatted as a concise paragraph followed by bullet-pointed insights or takeaways. Do not include any additional text or headings. If you cannot extract any information, output \"No insights available.\" For example, \"The voicenote discusses the delivery schedule changes. Key points include: - Delivery moved to 3 PM. - Contact client for confirmation.\"\n\nContext and Data:\nVoicenote: ",
+                            {
+                                "field": {
+                                    "fieldId": "fldANb2V6xCxvUb3o"
+                                }
+                            },
+                            "\n\nOutput:"
+                        ]
+                    },
+                    "id": "fldnFfJs0foiEIsQa",
+                    "name": "Voicenote summary",
+                    "description": "Provides a summary of the key information and insights from the voicenote attachment."
                 }
             ],
             "views": [
                 {
                     "id": "viwmDf5zqqfagB4FQ",
                     "name": "Grid view",
+                    "type": "grid"
+                },
+                {
+                    "id": "viw38UflGEBwPiSqS",
+                    "name": "Filters",
                     "type": "grid"
                 },
                 {
@@ -6111,6 +6457,34 @@
                     },
                     "id": "fldNSwkuaEsC1NxUL",
                     "name": "VAT option"
+                },
+                {
+                    "type": "singleSelect",
+                    "options": {
+                        "choices": [
+                            {
+                                "id": "selhWjlO4ui6QhTLE",
+                                "name": "Active",
+                                "color": "greenLight2"
+                            },
+                            {
+                                "id": "selLYgs2rGRLbkhdv",
+                                "name": "Inactive",
+                                "color": "orangeLight2"
+                            }
+                        ]
+                    },
+                    "id": "fld7TeUgVap8v9pwQ",
+                    "name": "Active status"
+                },
+                {
+                    "type": "currency",
+                    "options": {
+                        "precision": 0,
+                        "symbol": "R"
+                    },
+                    "id": "fldDkIHq3RfC2NfmU",
+                    "name": "Maximum transaction amount (Rands)"
                 }
             ],
             "views": [
@@ -6351,7 +6725,7 @@
                 {
                     "type": "number",
                     "options": {
-                        "precision": 1
+                        "precision": 2
                     },
                     "id": "fldM5SATqXD0lr0lm",
                     "name": "Liters pumped"
@@ -6560,7 +6934,7 @@
                     "type": "formula",
                     "options": {
                         "isValid": true,
-                        "formula": "IF(\r\n    AND(\r\n        MONTH({flduoZqW52fzEmNN9}) = MONTH(DATETIME_PARSE(DATETIME_FORMAT(NOW(), 'YYYY-MM'), 'YYYY-MM')) - 1,\r\n        YEAR({flduoZqW52fzEmNN9}) = YEAR(NOW())\r\n    ),\r\n    {fldBvkDHSYZxqplMY},\r\n    BLANK()\r\n)",
+                        "formula": "IF(\r\n  AND(\r\n    IS_SAME({flduoZqW52fzEmNN9}, DATEADD(TODAY(), -1, \"month\"), \"month\"),\r\n    IS_SAME({flduoZqW52fzEmNN9}, DATEADD(TODAY(), -1, \"month\"), \"year\")\r\n  ),\r\n  {fldBvkDHSYZxqplMY},\r\n  BLANK()\r\n)\r\n",
                         "referencedFieldIds": [
                             "flduoZqW52fzEmNN9",
                             "fldBvkDHSYZxqplMY"
@@ -6579,7 +6953,7 @@
                     "type": "formula",
                     "options": {
                         "isValid": true,
-                        "formula": "IF(\r\n    AND(\r\n        MONTH({flduoZqW52fzEmNN9}) = MONTH(DATETIME_PARSE(DATETIME_FORMAT(NOW(), 'YYYY-MM'), 'YYYY-MM')) - 2,\r\n        YEAR({flduoZqW52fzEmNN9}) = YEAR(NOW())\r\n    ),\r\n    {fldBvkDHSYZxqplMY},\r\n    BLANK()\r\n)",
+                        "formula": "IF(\r\n  AND(\r\n    IS_SAME({flduoZqW52fzEmNN9}, DATEADD(TODAY(), -2, \"month\"), \"month\"),\r\n    IS_SAME({flduoZqW52fzEmNN9}, DATEADD(TODAY(), -2, \"month\"), \"year\")\r\n  ),\r\n  {fldBvkDHSYZxqplMY},\r\n  BLANK()\r\n)\r\n",
                         "referencedFieldIds": [
                             "flduoZqW52fzEmNN9",
                             "fldBvkDHSYZxqplMY"
@@ -6648,6 +7022,47 @@
                     },
                     "id": "fldnz0rNIlGX776os",
                     "name": "Has predefined rate (from Refueling location)"
+                },
+                {
+                    "type": "singleSelect",
+                    "options": {
+                        "choices": [
+                            {
+                                "id": "selDN30btEIzohvUO",
+                                "name": "Online",
+                                "color": "blueLight2"
+                            },
+                            {
+                                "id": "selRZWFSXyVMDJY4I",
+                                "name": "Offline",
+                                "color": "cyanLight2"
+                            },
+                            {
+                                "id": "selz4oKMLNsHp6yGI",
+                                "name": "Manager",
+                                "color": "tealLight2"
+                            }
+                        ]
+                    },
+                    "id": "fldtwdwH849JE2wVh",
+                    "name": "Fuel Offline"
+                },
+                {
+                    "type": "multipleLookupValues",
+                    "options": {
+                        "isValid": true,
+                        "recordLinkFieldId": "fldZtZ2wkezmrSwIB",
+                        "fieldIdInLinkedTable": "fldDkIHq3RfC2NfmU",
+                        "result": {
+                            "type": "currency",
+                            "options": {
+                                "precision": 0,
+                                "symbol": "R"
+                            }
+                        }
+                    },
+                    "id": "fldWBwKoBJoWYxnTr",
+                    "name": "Maximum transaction amount (Rands) (from Expense)"
                 }
             ],
             "views": [
@@ -6684,6 +7099,21 @@
                 {
                     "id": "viwBMrCPDtvCVHiBv",
                     "name": "Tyre expenses",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwFSOLegV4N5kBsq",
+                    "name": "Open Trucking Hero Fuel Expenses",
+                    "type": "grid"
+                },
+                {
+                    "id": "viweceqEziIa17tEh",
+                    "name": "Driver Feul Orders",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwGmB4yrsHUi7x8o",
+                    "name": "HK Open Feul Orders",
                     "type": "grid"
                 }
             ]
