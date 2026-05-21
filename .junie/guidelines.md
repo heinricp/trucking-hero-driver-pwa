@@ -80,7 +80,14 @@ When interacting with Airtable via the BFF, follow these rules to ensure query r
     - *Example:* `AND({Truck} = 'T101', {Liters pumped} = BLANK())`
 5.  **Empty Checks:** Use `BLANK()` to check for empty values instead of `null`.
 
-### 4.5. Linked Record Filtering Strategy (CRITICAL)
+### 4.5. Airtable MCP
+When interacting with Airtable via a MCP (Model Context Protocol):
+
+1. Never make a change (alter) to a Schema without approval
+2. Never make a change (alter) to a Table without approval
+
+
+### 4.6. Linked Record Filtering Strategy (CRITICAL)
 
 Airtable formulas treat linked record fields as a comma-separated string of **Display Names** (the primary field of the linked record), not technical Record IDs.
 
