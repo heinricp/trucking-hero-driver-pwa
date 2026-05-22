@@ -15,7 +15,6 @@ export default defineEventHandler(async (event) => {
         const filterFormula = `AND(` +
             `SEARCH('${escapedClientName}', {Trucking hero clients} & ""), ` +
             `{Fuel expense} = 'Fuel', ` +
-            `NOT({Deleted}), ` +
             `OR(` +
                 `{Liters pumped} = BLANK(), ` +
                 `{Liters pumped} < 0, ` +

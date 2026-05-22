@@ -143,10 +143,12 @@ To ensure a stable development experience and avoid browser caching conflicts, t
 
 ### 3. Log Management (Housekeeping)
 
-To prevent the local IndexedDB from growing indefinitely, a housekeeping process runs during each synchronization cycle:
+To prevent the local IndexedDB from growing indefinitely and ensure data consistency with Airtable, a housekeeping and reconciliation process runs during each synchronization cycle:
 
 - **Log Cleanup:** Only the last 100 log messages are kept. Older logs are automatically deleted.
-- **Orders:** Synced or orphaned records older than 15 days are removed from the local database.
+- **Old Record Cleanup:** Synced or orphaned records older than 15 days are removed from the local database.
+- **Explicit Deletions:** Records explicitly marked as "Deleted" in Airtable are automatically removed from the device upon the next synchronization.
+- **Reconciliation for Open Orders:** Any local "Open" order (status: `pending`) that is missing from the remote Airtable response (indicating it was hard-deleted, reassigned, or filled elsewhere) is automatically removed from the device to prevent "ghost" records.
 - **Photos & Multi-photo Support:** The application supports multiple attachments per photo field (e.g., multiple pump photos).
 - **Local-First Display:** When viewing orders, the app prioritizes local `Blob` images for instant offline access. If local blobs are missing, it falls back to remote URLs synced from Airtable.
 - **Source Indicators:** Displayed photos include a badge indicating if they are "Local" (📱) or "Central" (☁️) from Airtable.

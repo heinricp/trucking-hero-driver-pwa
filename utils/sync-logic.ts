@@ -162,7 +162,15 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     if (orderData.orders) {
       const trucks = await db.trucks.toArray()
       const truckMap = new Map(trucks.map(t => [t.id, t.name]))
+      
+      const remoteOrderIds = new Set(orderData.orders.map(o => o.id))
+
       for (const order of orderData.orders) {
+        if (order.deleted) {
+          await db.orders.delete(order.id)
+          continue
+        }
+
         const local = await db.orders.get(order.id)
         if (local && (local.status === 'completed' || local.status === 'failed')) continue
 
@@ -181,6 +189,16 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
           slipPhotoUrls: order.slipPhotoUrls || local?.slipPhotoUrls
         }
         await db.orders.put(enriched)
+      }
+
+      // Reconciliation: Remove local 'pending' orders that are missing from remote response
+      // These are orders that were either hard-deleted, reassigned, or filled elsewhere
+      const localPendingOrders = await db.orders.where('status').equals('pending').toArray()
+      for (const localOrder of localPendingOrders) {
+        if (!remoteOrderIds.has(localOrder.id)) {
+          await db.orders.delete(localOrder.id)
+          await log('info', `Reconciliation: Deleted pending order ${localOrder.id} as it is missing from remote response.`)
+        }
       }
     }
 

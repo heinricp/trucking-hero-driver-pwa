@@ -146,34 +146,30 @@ graph TD
     SWTrigger --> SyncProcess
 ```
 
-#### 2.3.5 Housekeeping & Log Management
-To prevent the local database from growing indefinitely, a housekeeping process runs during each sync cycle (triggered by `syncLoads`):
+#### 2.3.5 Housekeeping, Deletion & Reconciliation
+To prevent the local database from growing indefinitely and to ensure data consistency with the Airtable source of truth, a multi-step process runs during each sync cycle:
 
-- **Log Cleanup:** The `logs` table is capped at the **100 most recent entries**. Older logs are deleted automatically based on their auto-incrementing ID.
-- **Old Record Cleanup:** Synced or orphaned `orders` records older than **15 days** (based on `updatedAt`) are removed. This cleanup ensures that even with embedded photo blobs, the database size remains manageable.
-- **Log Error Resilience:** The `log()` utility includes `try...catch` blocks to ensure that failures in the IndexedDB logging system do not crash the application.
+- **Explicit Deletions:** The sync API now includes records marked as `Deleted` in Airtable. If an incoming record has `deleted: true`, it is immediately removed from the local Dexie table.
+- **Reconciliation for Open Orders:** The application identifies local orders with `status: 'pending'` (Open orders) that are absent from the remote sync response. Since the API always returns all relevant Open orders, their absence indicates they were hard-deleted, reassigned, or filled elsewhere. These "ghost" records are automatically removed locally.
+- **Log Cleanup:** The `logs` table is capped at the **100 most recent entries**.
+- **Old Record Cleanup:** Synced or orphaned `orders` records older than **15 days** (based on `updatedAt`) are removed.
 
 ```mermaid
-sequenceDiagram
-    participant S as Sync Service
-    participant D as Dexie (IndexedDB)
-    participant L as Logs Table
-    
-    S->>S: syncLoads() triggered
-    S->>D: query orders older than 15 days (synced or orphaned)
-    D-->>S: list of IDs
-    S->>D: bulkDelete(oldOrderIds)
-    
-    S->>L: count()
-    L-->>S: logCount
-    alt logCount is more than 100
-        S->>L: fetch IDs of (logCount - 100) oldest logs
-        L-->>S: oldestLogIds
-        S->>L: bulkDelete(oldestLogIds)
-        S->>L: add("Housekeeping: Deleted X old logs")
-    end
-    
-    S->>S: Proceed with data sync...
+graph TD
+    A[Sync Logic Started] --> B{Process Remote Orders}
+    B -- order.deleted == true --> C[Delete Local Record]
+    B -- order.deleted == false --> D[Upsert Local Record]
+    D --> E{Reconciliation}
+    E --> F[Identify Local 'pending' Orders]
+    F --> G{Is Order in Remote Response?}
+    G -- No --> H[Delete Local Record]
+    G -- Yes --> I[Keep Record]
+    H --> J[Housekeeping]
+    I --> J
+    C --> E
+    J --> K[Cleanup Logs > 100]
+    K --> L[Cleanup Orders > 15 days]
+    L --> M[Sync Finished]
 ```
 
 #### 2.3.6 Proactive Token Refresh & Graceful Exit
@@ -248,6 +244,7 @@ Stores the logged-in user's context. `id` is always set to `'me'`.
 **Fuel Order (`OrderRow`)**
 Represents a fuel expense record. 
 - `status`: Tracks the lifecycle of the record (`pending`, `in_progress`, `completed`, `synced`, `failed`, `orphaned`).
+- `deleted`: Boolean flag indicating if the record has been marked as deleted in Airtable.
 - `supplierOrderDocBlob`: Stores the PDF document as a binary blob for offline access.
 - `odometerPhotoBlob`, `pumpPhoto1Blob`, `pumpPhoto2Blob`, `slipPhotoBlob`: Stores captured photos as binary blobs for offline viewing.
 - `odometerPhotoUrls`, `pumpPhotoUrls`, `slipPhotoUrls`: Array of remote URLs synced from Airtable for each photo field.

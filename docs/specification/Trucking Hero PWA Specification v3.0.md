@@ -126,6 +126,9 @@ A robust background sync process handles data exchange with the server.
 ### 4.3. Error & Conflict Handling
 - **Retry Logic:** A failed item in the `syncQueue` is retried up to 5 times. After 5 failures, it is marked as `failed`.
 - **"Zombie" Records:** If a sync operation fails because the corresponding record was deleted in Airtable (resulting in a `404 Not Found`), the local record's status is updated to `orphaned`.
+- **Deletion & Reconciliation:** To ensure the device strictly mirrors the authorized work in Airtable, the synchronization process handles two types of removals:
+    - **Soft Deletions:** Records marked as `Deleted` (checkbox) in Airtable are included in the sync response and explicitly deleted from the local database.
+    - **Hard Deletions/Reassignments:** Any local "Open" order (status: `pending`) that is no longer present in the remote sync response is automatically removed. This handles cases where a record was hard-deleted or moved to a different client.
 - **Housekeeping:** To prevent the IndexedDB from exceeding browser storage limits, a housekeeping routine is executed during each sync cycle:
     - **Order Records:** `synced` and `orphaned` records are automatically deleted from the local database after 15 days. This ensures that stored photo blobs do not cause indefinite storage growth.
     - **Logs:** The `logs` table is automatically capped at the **100 most recent entries**. Older logs are purged during housekeeping to manage storage space and improve performance.
