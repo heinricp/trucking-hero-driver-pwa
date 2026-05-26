@@ -29,11 +29,11 @@
     "vue-router": "^4.6.3"
   },
   "devDependencies": {
-    "@nuxt/test-utils": "^3.15.4",
+    "@nuxt/test-utils": "^4.0.3",
     "@types/node": "^25.0.1",
     "@vue/test-utils": "^2.4.6",
     "fake-indexeddb": "^6.2.5",
-    "happy-dom": "^17.1.8",
+    "happy-dom": "^20.9.0",
     "vite-plugin-mkcert": "^1.17.6",
     "vitest": "^4.1.7"
   }
