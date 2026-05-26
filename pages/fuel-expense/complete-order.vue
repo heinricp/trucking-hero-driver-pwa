@@ -33,7 +33,7 @@
         <h2 v-else-if="loading">Loading order details...</h2>
         <h2 v-else>Order not found</h2>
 
-        <form v-if="order" @submit.prevent="saveOrder" class="order-form">
+        <form v-if="order" @submit.prevent="submitOrder" class="order-form">
           <!-- Odometer -->
           <div class="form-group">
             <label for="odometer">Odometer <span class="required">*</span></label>
@@ -173,9 +173,26 @@
             <div v-else-if="savedLocally" class="success-message">
               ✅ Saved Offline!
             </div>
-            <button v-if="(!savedLocally && !savedOnline) || saveError" type="submit" class="btn-submit" :disabled="saving">
-              {{ saving ? 'Saving...' : 'Save Fuel Expense' }}
-            </button>
+            
+            <div v-if="(!savedLocally && !savedOnline) || saveError" class="actions-container">
+              <button 
+                v-if="!isFormComplete"
+                type="button" 
+                class="btn-primary" 
+                :disabled="saving"
+                @click="saveProgress"
+              >
+                {{ saving ? 'Saving...' : 'Save Progress' }}
+              </button>
+              <button 
+                v-else
+                type="submit" 
+                class="btn-primary" 
+                :disabled="saving"
+              >
+                {{ saving ? 'Submitting...' : 'Submit Order' }}
+              </button>
+            </div>
           </div>
         </form>
       </div>
@@ -231,13 +248,92 @@ onMounted(async () => {
   if (foundOrder) {
     order.value = foundOrder
 
-    // Pre-fill if exists (unlikely for open orders but good practice)
+    // Pre-fill if exists
     formData.odometer = foundOrder.odometer
     formData.litersPumped = foundOrder.litersPumped
     formData.amountRand = foundOrder.amountRand
+
+    // Load photos from blobs
+    if (foundOrder.odometerPhotoBlob) {
+      formData.odometerPhoto = foundOrder.odometerPhotoBlob
+      previews.odometerPhoto = URL.createObjectURL(foundOrder.odometerPhotoBlob)
+    }
+    if (foundOrder.pumpPhoto1Blob) {
+      formData.pumpPhoto = foundOrder.pumpPhoto1Blob
+      previews.pumpPhoto = URL.createObjectURL(foundOrder.pumpPhoto1Blob)
+    }
+    if (foundOrder.pumpPhoto2Blob) {
+      formData.pumpPhoto2 = foundOrder.pumpPhoto2Blob
+      previews.pumpPhoto2 = URL.createObjectURL(foundOrder.pumpPhoto2Blob)
+    }
+    if (foundOrder.slipPhotoBlob) {
+      formData.slipPhoto = foundOrder.slipPhotoBlob
+      previews.slipPhoto = URL.createObjectURL(foundOrder.slipPhotoBlob)
+    }
   }
   loading.value = false
 })
+
+const isFormComplete = computed(() => {
+  if (!order.value) return false
+  
+  const hasOdometer = formData.odometer !== undefined && formData.odometer !== null && formData.odometer > 0
+  const hasOdometerPhoto = !!formData.odometerPhoto
+  const hasLiters = formData.litersPumped !== undefined && formData.litersPumped !== null && formData.litersPumped > 0
+  const hasPumpPhoto = !!formData.pumpPhoto
+  const hasSlipPhoto = !!formData.slipPhoto
+  
+  const basicFields = hasOdometer && hasOdometerPhoto && hasLiters && hasPumpPhoto && hasSlipPhoto
+  
+  if (order.value.hasPredefinedRate) {
+    return basicFields
+  } else {
+    return basicFields && formData.amountRand !== undefined && formData.amountRand !== null && formData.amountRand > 0
+  }
+})
+
+async function saveProgress() {
+  if (!order.value) return
+  saveError.value = ''
+
+  // Minimal validation: if provided, must be positive
+  if (formData.odometer !== undefined && formData.odometer !== null && formData.odometer <= 0) {
+    saveError.value = 'Odometer reading must be greater than 0.'
+    return
+  }
+  if (formData.litersPumped !== undefined && formData.litersPumped !== null && formData.litersPumped <= 0) {
+    saveError.value = 'Liters pumped must be greater than 0.'
+    return
+  }
+  if (!order.value.hasPredefinedRate && formData.amountRand !== undefined && formData.amountRand !== null && formData.amountRand <= 0) {
+    saveError.value = 'Amount (Rand) must be greater than 0.'
+    return
+  }
+
+  saving.value = true
+  try {
+    const updatedOrder: OrderRow = {
+      ...toRaw(order.value),
+      status: 'busy',
+      updatedAt: Date.now(),
+      odometer: formData.odometer,
+      litersPumped: formData.litersPumped,
+      amountRand: order.value.hasPredefinedRate ? undefined : formData.amountRand,
+      odometerPhotoBlob: formData.odometerPhoto || undefined,
+      pumpPhoto1Blob: formData.pumpPhoto || undefined,
+      pumpPhoto2Blob: formData.pumpPhoto2 || undefined,
+      slipPhotoBlob: formData.slipPhoto || undefined
+    }
+
+    await db.orders.put(updatedOrder)
+    appStore.showToast('Progress saved locally', 'success')
+  } catch (e) {
+    console.error('Save progress failed:', e)
+    saveError.value = 'Failed to save progress locally.'
+  } finally {
+    saving.value = false
+  }
+}
 
 async function onFileChange(event: Event, field: 'odometerPhoto' | 'pumpPhoto' | 'pumpPhoto2' | 'slipPhoto') {
   const input = event.target as HTMLInputElement
@@ -305,7 +401,7 @@ async function compressImage(file: File, maxWidth: number, maxHeight: number): P
   })
 }
 
-async function saveOrder() {
+async function submitOrder() {
   if (!order.value) return
   
   // Validation
@@ -706,8 +802,15 @@ function openUrl(url: string | undefined) {
   margin-top: 1rem;
 }
 
-.btn-submit {
+.actions-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.btn-primary {
   width: 100%;
+  max-width: 400px;
   background-color: #2563eb;
   color: white;
   border: none;
@@ -716,9 +819,15 @@ function openUrl(url: string | undefined) {
   font-weight: 700;
   font-size: 1.125rem;
   cursor: pointer;
+  transition: background-color 0.2s;
+  text-align: center;
 }
 
-.btn-submit:disabled {
+.btn-primary:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.btn-primary:disabled {
   background-color: #93c5fd;
   cursor: not-allowed;
 }

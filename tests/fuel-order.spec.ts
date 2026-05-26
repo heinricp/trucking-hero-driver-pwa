@@ -37,7 +37,7 @@ describe('Fuel Order with Photos', () => {
     const orderId = 'test-order-1'
     const mockOrder: Omit<OrderRow, 'id'> & { id: string } = {
       id: orderId,
-      status: 'in_progress',
+      status: 'busy',
       date: new Date().toISOString(),
       station: 'Test Station',
       truckId: 'truck-1',

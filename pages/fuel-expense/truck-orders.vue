@@ -37,7 +37,11 @@
                 </div>
                 <div class="info-row">
                   <span class="label">Supplier order nr:</span>
-                  <span class="value">{{ order.supplierOrderNr || 'N/A' }}</span>
+                  <div class="value-with-badge">
+                    <span class="value">{{ order.supplierOrderNr || 'N/A' }}</span>
+                    <span v-if="order.status === 'busy'" class="badge-draft">Draft</span>
+                    <span v-if="order.status === 'orphaned'" class="badge-orphaned">Missing Remote</span>
+                  </div>
                 </div>
                 <div class="info-row">
                   <span class="label">Refueling location:</span>
@@ -135,7 +139,7 @@ watchEffect((onCleanup) => {
       .where('truckId')
       .equals(id)
       .filter(order => 
-        (order.litersPumped === undefined || order.litersPumped === null || order.litersPumped === '' || order.litersPumped < 0) && 
+        (order.status === 'pending' || order.status === 'busy' || order.status === 'orphaned') && 
         order.fuelExpense === 'Fuel'
       )
       .toArray()
@@ -366,6 +370,34 @@ function selectOrder(order: OrderRow) {
   font-size: 1rem;
   font-weight: 500;
   color: var(--text-color);
+}
+
+.value-with-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badge-draft {
+  background-color: #fef3c7;
+  color: #d97706; /* Darker amber for readability */
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  border: 1px solid #fcd34d;
+}
+
+.badge-orphaned {
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  border: 1px solid #fecaca;
 }
 
 .icon-btn {

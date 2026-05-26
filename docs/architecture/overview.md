@@ -264,7 +264,7 @@ Stores the logged-in user's context. `id` is always set to `'me'`.
 
 **Fuel Order (`OrderRow`)**
 Represents a fuel expense record. 
-- `status`: Tracks the lifecycle of the record (`pending`, `in_progress`, `completed`, `synced`, `failed`, `orphaned`).
+- `status`: Tracks the lifecycle of the record (`pending`, `busy`, `completed`, `synced`, `failed`, `orphaned`).
 - `deleted`: Boolean flag indicating if the record has been marked as deleted in Airtable.
 - `supplierOrderDocBlob`: Stores the PDF document as a binary blob for offline access.
 - `odometerPhotoBlob`, `pumpPhoto1Blob`, `pumpPhoto2Blob`, `slipPhotoBlob`: Stores captured photos as binary blobs for offline viewing.

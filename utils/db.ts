@@ -20,7 +20,7 @@ export interface ProfileRow {
 
 export interface OrderRow {
   id: string
-  status: 'pending' | 'in_progress' | 'completed' | 'synced' | 'failed' | 'orphaned'
+  status: 'pending' | 'busy' | 'completed' | 'synced' | 'failed' | 'orphaned'
   date: string
   station: string
   truckId: string // Airtable Record ID

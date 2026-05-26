@@ -177,6 +177,11 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
         const enriched: OrderRow = {
           ...order,
           truckName: truckMap.get(order.truckId) || order.truckName || '',
+          // Preserve local fields if 'busy'
+          status: local?.status === 'busy' ? 'busy' : order.status,
+          odometer: local?.status === 'busy' ? local.odometer : order.odometer,
+          litersPumped: local?.status === 'busy' ? local.litersPumped : order.litersPumped,
+          amountRand: local?.status === 'busy' ? local.amountRand : order.amountRand,
           // Preserve local blobs
           odometerPhotoBlob: local?.odometerPhotoBlob,
           pumpPhoto1Blob: local?.pumpPhoto1Blob,
@@ -192,12 +197,21 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
       }
 
       // Reconciliation: Remove local 'pending' orders that are missing from remote response
-      // These are orders that were either hard-deleted, reassigned, or filled elsewhere
-      const localPendingOrders = await db.orders.where('status').equals('pending').toArray()
-      for (const localOrder of localPendingOrders) {
+      // For 'busy' orders, mark as 'orphaned' instead of deleting to preserve local progress
+      const localOpenOrders = await db.orders
+        .where('status')
+        .anyOf(['pending', 'busy'])
+        .toArray()
+
+      for (const localOrder of localOpenOrders) {
         if (!remoteOrderIds.has(localOrder.id)) {
-          await db.orders.delete(localOrder.id)
-          await log('info', `Reconciliation: Deleted pending order ${localOrder.id} as it is missing from remote response.`)
+          if (localOrder.status === 'busy') {
+            await db.orders.update(localOrder.id, { status: 'orphaned' })
+            await log('warn', `Reconciliation: Order ${localOrder.id} is 'busy' but missing from remote. Marked as 'orphaned'.`)
+          } else {
+            await db.orders.delete(localOrder.id)
+            await log('info', `Reconciliation: Deleted pending order ${localOrder.id} as it is missing from remote response.`)
+          }
         }
       }
     }
