@@ -27,21 +27,26 @@
           >
         </div>
 
-        <!-- Assigned Truck Section (F3.2) -->
-        <div v-if="assignedTruck && !searchQuery" class="truck-section">
+        <!-- Assigned Truck Section -->
+        <div v-if="assignedTruck" class="truck-section">
           <h3 class="section-label">Your Current Load’s Truck</h3>
-          <button 
-            class="truck-card assigned" 
-            @click="selectTruck(assignedTruck)"
-          >
-            <div class="truck-name">{{ assignedTruck.name }}</div>
-            <div class="truck-reg">{{ assignedTruck.reg }}</div>
-          </button>
+          <div v-if="assignedTruckMatchesSearch">
+            <button 
+              class="truck-card assigned" 
+              @click="selectTruck(assignedTruck)"
+            >
+              <div class="truck-name">{{ assignedTruck.name }}</div>
+              <div class="truck-reg">{{ assignedTruck.reg }}</div>
+            </button>
+          </div>
+          <div v-else class="empty-state">
+            No trucks found.
+          </div>
         </div>
 
-        <!-- All Other Trucks Section (F3.2) -->
-        <div class="truck-section">
-          <h3 v-if="assignedTruck && !searchQuery" class="section-label">All Other Trucks</h3>
+        <!-- All Trucks Section -->
+        <div v-else class="truck-section">
+          <h3 class="section-label">All Trucks</h3>
           <div class="truck-list">
             <button 
               v-for="truck in filteredTrucks" 
@@ -89,30 +94,27 @@ const allTrucks = useObservable<TruckRow[]>(
   { initialValue: [] }
 )
 
-// Computed logic for F3.2
+// Computed logic for truck selection
 const assignedTruck = computed(() => {
   const currentLoad = loads.value[0]
   if (!currentLoad?.truckId || !allTrucks.value) return null
   return allTrucks.value.find(t => t.id === currentLoad.truckId) || null
 })
 
-const otherTrucks = computed(() => {
-  const assignedId = assignedTruck.value?.id
-  return allTrucks.value.filter(t => t.id !== assignedId)
+const assignedTruckMatchesSearch = computed(() => {
+  if (!assignedTruck.value) return false
+  if (!searchQuery.value) return true
+  const q = searchQuery.value.toLowerCase()
+  return assignedTruck.value.name.toLowerCase().includes(q) || 
+         assignedTruck.value.reg.toLowerCase().includes(q)
 })
 
 const filteredTrucks = computed(() => {
-  let list = searchQuery.value ? allTrucks.value : otherTrucks.value
-  
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase()
-    list = list.filter(t => 
-      t.name.toLowerCase().includes(q) || 
-      t.reg.toLowerCase().includes(q)
-    )
-  }
-  
-  return list
+  const q = searchQuery.value.toLowerCase()
+  return allTrucks.value.filter(t => 
+    t.name.toLowerCase().includes(q) || 
+    t.reg.toLowerCase().includes(q)
+  )
 })
 
 function goHome() {
