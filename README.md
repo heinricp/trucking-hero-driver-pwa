@@ -149,6 +149,7 @@ To prevent the local IndexedDB from growing indefinitely and ensure data consist
 - **Old Record Cleanup:** Synced or orphaned records older than 15 days are removed from the local database.
 - **Explicit Deletions:** Records explicitly marked as "Deleted" in Airtable are automatically removed from the device upon the next synchronization.
 - **Reconciliation for Open Orders:** Any local "Open" order (status: `pending`) that is missing from the remote Airtable response (indicating it was hard-deleted, reassigned, or filled elsewhere) is automatically removed from the device to prevent "ghost" records.
+- **Smart Truck Selection:** The truck selection UI dynamically filters vehicles based on active loads. If a driver has an assigned load, they only see that specific truck. Otherwise, they see the full fleet.
 - **Photos & Multi-photo Support:** The application supports multiple attachments per photo field (e.g., multiple pump photos).
 - **Local-First Display:** When viewing orders, the app prioritizes local `Blob` images for instant offline access. If local blobs are missing, it falls back to remote URLs synced from Airtable.
 - **Source Indicators:** Displayed photos include a badge indicating if they are "Local" (📱) or "Central" (☁️) from Airtable.
@@ -197,3 +198,19 @@ If a session token expires while the user still has unsynced data in their local
 - **Suspending Sync:** Setting a global `isSyncSuspended` flag to stop all background synchronization attempts and prevent log flooding.
 - **Data Preservation:** Unlike a standard logout, local data (Dexie/IndexedDB) is **not** cleared when a 401 error occurs.
 - **Re-authentication:** The user is redirected to a `/session-expired` page where they can request a new magic link to resume their session and synchronization without losing their local work.
+
+## Testing
+
+The project uses [Vitest](https://vitest.dev/) for unit and component testing, with `fake-indexeddb` to mock the offline storage.
+
+### Running Tests
+
+```bash
+# Run all tests
+npx vitest run
+
+# Run tests in watch mode
+npx vitest
+```
+
+Test files are located in the `tests/` directory.

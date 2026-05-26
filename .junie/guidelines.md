@@ -6,6 +6,7 @@ These guidelines define the architectural patterns, coding standards, and best p
 
 - Use markdown files for documentation.
 - Use Mermaid to create any diagrams for documentation
+- After implementing code changes, review and update the relevant documentation (inside the .docs/ folder). Include mermaid diagrams where it will add value. Also verify that the README.md is reflecting the truth. It is important to review the docs/architecture/overview.md and docs/specification/“Trucking Hero PWA Specification v3.0.md” files for accuracy.
 
 ## 2. Technology Stack 
 

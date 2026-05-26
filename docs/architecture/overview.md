@@ -203,7 +203,28 @@ sequenceDiagram
             Note over PWA: syncQueue is preserved for future restoration
         end
     end
+
+#### 2.3.7 Truck Selection Logic (Context-Aware UI)
+The truck selection process (`select-truck.vue`) is optimized to reduce friction by presenting only the most relevant vehicle based on the driver's current workload.
+
+```mermaid
+graph TD
+    Start[Driver opens Select Truck] --> CheckLoad{Active Load assigned?}
+    CheckLoad -- Yes --> ShowAssigned[Show ONLY 'Your Current Load’s Truck']
+    ShowAssigned --> FilterAssigned{Search matches assigned?}
+    FilterAssigned -- Yes --> DisplayAssigned[Display Truck Card]
+    FilterAssigned -- No --> NoFound[Display 'No trucks found']
+    
+    CheckLoad -- No --> ShowAll[Show ONLY 'All Trucks' block]
+    ShowAll --> FilterAll[Filter all available trucks by search query]
+    FilterAll --> Results{Any matches?}
+    Results -- Yes --> DisplayList[Display matching trucks]
+    Results -- No --> NoFound
 ```
+
+- **Load-Dependent Blocks:** If a driver has an active load (synced to the `loads` table), they are restricted to selecting the truck associated with that load. This prevents accidental data entry against incorrect vehicles.
+- **Fallback to Full Fleet:** If no load is active, the driver can search and select from all trucks available in the `trucks` table.
+- **Reactive Filtering:** Both scenarios support real-time searching by truck name or registration number.
 
 ### 2.4 Authentication Flow (Magic Link)
 1. **Request:** User enters email -> BFF validates user existence -> BFF generates token/expiry -> Airtable stores token.

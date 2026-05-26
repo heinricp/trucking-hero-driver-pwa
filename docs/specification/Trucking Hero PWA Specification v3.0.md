@@ -169,4 +169,19 @@ graph TD
     - **Source Badging:** Each photo thumbnail features a badge indicating its source: "Local" (📱) for IndexedDB blobs or "Central" (☁️) for Airtable URLs.
     - Clicking a thumbnail opens a full-screen modal overlay to display the image at a larger size.
 
-...(Remaining sections 5, 6, and 7 would follow)...
+### 5.2. Truck Selection (Smart Filtering)
+This feature ensures drivers select the correct vehicle for their fuel expenses by dynamically filtering the available options based on their current active load.
+
+#### 5.2.1. Scenario: Active Load Assigned
+- **Constraint:** If the driver has an active load assigned in the system, only the truck associated with that load is displayed.
+- **Display:** A single block titled "Your Current Load’s Truck" is shown.
+- **Search Behavior:** Searching within this view will filter the assigned truck (showing it if the name or registration matches, or showing "No trucks found" if it doesn't).
+- **Navigation:** Clicking the truck card proceeds to the fuel order selection for that vehicle.
+
+#### 5.2.2. Scenario: No Active Load
+- **Availability:** If no active load is found for the driver, the app displays a full list of all trucks belonging to the driver's client.
+- **Display:** A single block titled "All Trucks" is shown.
+- **Search Behavior:** Searching will dynamically filter the list of all available trucks.
+- **Empty State:** If the search query results in no matches, a "No trucks found" message is displayed.
+
+---
