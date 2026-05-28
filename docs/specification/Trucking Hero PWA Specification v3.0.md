@@ -129,10 +129,23 @@ A robust background sync process handles data exchange with the server.
 - **Deletion & Reconciliation:** To ensure the device strictly mirrors the authorized work in Airtable, the synchronization process handles two types of removals:
     - **Soft Deletions:** Records marked as `Deleted` (checkbox) in Airtable are included in the sync response and explicitly deleted from the local database.
     - **Hard Deletions/Reassignments:** Any local "Open" order (status: `pending`) that is no longer present in the remote sync response is automatically removed. This handles cases where a record was hard-deleted or moved to a different client.
-- **Housekeeping:** To prevent the IndexedDB from exceeding browser storage limits, a housekeeping routine is executed during each sync cycle:
+    - **Housekeeping:** To prevent the IndexedDB from exceeding browser storage limits, a housekeeping routine is executed during each sync cycle:
     - **Order Records:** `synced` and `orphaned` records are automatically deleted from the local database after 15 days. This ensures that stored photo blobs do not cause indefinite storage growth.
-    - **Logs:** The `logs` table is automatically capped at the **100 most recent entries**. Older logs are purged during housekeeping to manage storage space and improve performance.
+    - **Logs:** The `logs` table is automatically capped at the **100 most recent entries**. Housekeeping prioritizes keeping any logs marked for sync (`sync: 1`) that have not yet been uploaded (`synced: 0`).
     - **Reliability:** Logging operations are wrapped in error handlers to ensure that local storage errors do not disrupt the application's core functionality.
+
+### 4.4. App Audit & Sync Logging
+To improve remote support and diagnostics, the PWA includes a selective log synchronization mechanism.
+
+- **Selective Syncing:** Logs are only synced if enabled for the user and if they meet the minimum severity level.
+- **Airtable Fields (Users Table):**
+    - `Sync Logs` (Single Select: `Yes`, `No`)
+    - `Sync Log Level` (Single Select: `Debug`, `Info`, `Warning`, `Error`)
+- **Process:**
+    1. Local `log()` checks profile settings.
+    2. Logs meeting criteria are marked for sync (`sync: 1`).
+    3. Background sync uploads marked logs in batches of 50 to the `App Logs` table via `POST /api/sync/logs`.
+- **Data Preservation:** Housekeeping ensures that logs marked for sync are not deleted until they are successfully uploaded.
 
 ---
 ## 5. Functional Requirements (MVP)

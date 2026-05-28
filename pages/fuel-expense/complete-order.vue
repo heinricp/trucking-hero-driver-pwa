@@ -326,6 +326,7 @@ async function saveProgress() {
     }
 
     await db.orders.put(updatedOrder)
+    await log('debug', 'User saved partial fuel expense progress locally.', { context: { orderId: updatedOrder.id } })
     appStore.showToast('Progress saved locally', 'success')
   } catch (e) {
     console.error('Save progress failed:', e)
@@ -487,6 +488,7 @@ async function submitOrder() {
       retries: 0,
       ts: Date.now()
     })
+    await log('info', 'Fuel expense submitted and added to sync queue.', { context: { orderId: order.value.id } })
 
     const now = new Date().toISOString()
     const timestamp = now.slice(0, 10).replace(/-/g, '') + now.slice(11, 16).replace(/:/g, '')

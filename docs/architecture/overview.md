@@ -111,7 +111,8 @@ sequenceDiagram
 3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates via `useSync`.
 4. **Data Merging:** When syncing orders, remote data is merged with local records. Crucially, local photo blobs are preserved during this process to ensure they remain available offline.
 5. **Opportunistic Sync:** A sync is automatically triggered when the user navigates between pages or when the app becomes visible, provided the last successful sync occurred more than 10 minutes ago.
-5. **Proactive Token Refresh:** Within the `syncLoads` process, the application checks if the current JWT token is older than 80 days. If online, it proactively refreshes the token with the BFF (`POST /api/auth/refresh`) to prevent session expiration after 90 days.
+6. **App Audit & Sync Logging:** Critical system logs are selectively synchronized to Airtable based on per-user configuration (Sync Logs/Level).
+7. **Proactive Token Refresh:** Within the `syncLoads` process, the application checks if the current JWT token is older than 80 days. If online, it proactively refreshes the token with the BFF (`POST /api/auth/refresh`) to prevent session expiration after 90 days.
    - **Active Status Check:** During refresh, the BFF verifies the user's `Active user status` in Airtable.
    - **Inactive Account Handling:** If the user is no longer "Active", the BFF returns a `403 Forbidden` error. The client will attempt one final sync of any pending local data (using the existing, still-valid token) before redirecting the user to the session expired page.
    - **Data Retention:** Local data (Dexie/IndexedDB) is **not** cleared when a session expires or an account is deactivated. The sync queue is preserved so that pending data can be synced once the user is re-authenticated or their access is restored.
@@ -151,7 +152,7 @@ To prevent the local database from growing indefinitely and to ensure data consi
 
 - **Explicit Deletions:** The sync API now includes records marked as `Deleted` in Airtable. If an incoming record has `deleted: true`, it is immediately removed from the local Dexie table.
 - **Reconciliation for Open Orders:** The application identifies local orders with `status: 'pending'` (Open orders) that are absent from the remote sync response. Since the API always returns all relevant Open orders, their absence indicates they were hard-deleted, reassigned, or filled elsewhere. These "ghost" records are automatically removed locally.
-- **Log Cleanup:** The `logs` table is capped at the **100 most recent entries**.
+- **Log Cleanup:** The `logs` table is capped at the **100 most recent entries**. Housekeeping prioritizes keeping any logs marked for sync (`sync: 1`) that have not yet been uploaded (`synced: 0`), even if they fall outside the 100-limit.
 - **Old Record Cleanup:** Synced or orphaned `orders` records older than **15 days** (based on `updatedAt`) are removed.
 
 ```mermaid
@@ -242,7 +243,7 @@ The application uses **Dexie.js** to manage IndexedDB. All data displayed in the
 
 | Table | Primary Key | Indexes | Description |
 | :--- | :--- | :--- | :--- |
-| `profile` | `id` | - | Stores current user profile and session metadata (including `authToken` for SW). |
+| `profile` | `id` | - | Stores current user profile and session metadata (including `authToken` for SW, `syncLogs`, `minSyncLogLevel`). |
 | `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders (both open and completed). Includes blobs for offline photo viewing. |
 | `loads` | `id` | `truckId`, `updatedAt` | Current and historical load information. |
 | `clients` | `id` | `name`, `updatedAt` | Lookup table for clients (different from Trucking Hero clients). |
@@ -251,7 +252,7 @@ The application uses **Dexie.js** to manage IndexedDB. All data displayed in the
 | `refuelingLocations` | `id` | `shortName`, `updatedAt` | List of authorized refueling stations. |
 | `truckingHeroClients` | `id` | `name`, `updatedAt` | Organization/Client details. |
 | `syncQueue` | `++id` | `status`, `table`, `ts` | Background synchronization tasks. |
-| `logs` | `++id` | `ts` | Local system and sync logs for debugging. |
+| `logs` | `++id` | `ts, sync, synced` | Local system and sync logs for debugging. |
 
 #### 2.5.2 Data Models (Key Entities)
 
@@ -261,6 +262,17 @@ Stores the logged-in user's context. `id` is always set to `'me'`.
 - `truckingHeroClientId`: Used for data filtering.
 - `lastSync`: Timestamp of the last successful full synchronization.
 - `authToken`: Mirror of the JWT for Service Worker access.
+- `syncLogs`: Per-user control for log synchronization ('Yes'/'No').
+- `minSyncLogLevel`: Minimum level required for remote logging ('Debug'/'Info'/'Warning'/'Error').
+
+**System Log (`LogRow`)**
+Represents a local event or error.
+- `level`: debug, info, warn, error.
+- `message`: The log description.
+- `ts`: Unix timestamp (ms).
+- `sync`: Flag (1/0) indicating if this log should be sent to Airtable.
+- `synced`: Flag (1/0) indicating if the log has been successfully uploaded.
+- `context`: Optional JSON string containing additional metadata.
 
 **Fuel Order (`OrderRow`)**
 Represents a fuel expense record. 

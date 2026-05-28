@@ -110,6 +110,14 @@ onMounted(async () => {
     if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true) {
       appStore.setIsInstalled(true)
     }
+
+    // Connectivity listeners
+    window.addEventListener('online', async () => {
+      await log('info', 'Device is back online.')
+    })
+    window.addEventListener('offline', async () => {
+      await log('info', 'Device has gone offline.')
+    })
   }
 
   // 1. Clean up legacy IndexedDB if it exists
@@ -127,6 +135,7 @@ onMounted(async () => {
 
     // 2. Bootstrap if logged in
     if (localStorage.getItem('hero_token')) {
+      await log('debug', 'Initializing app from app.vue')
       console.log('[DEBUG_LOG] Initializing app from app.vue')
       await bootstrapAfterLogin()
 

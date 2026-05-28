@@ -63,6 +63,8 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
           continue
         }
 
+        await log('debug', `Starting image upload: ${item.payload.fileName}`, { context: { size: blob.size } })
+
         const base64Content = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader()
           reader.onload = () => resolve((reader.result as string).split(',')[1])
@@ -81,6 +83,7 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
             file: base64Content
           }
         })
+        await log('debug', `Successfully uploaded image: ${item.payload.fileName}`)
       } else {
         const payload = { ...item.payload }
         for (const key in payload) {
@@ -108,21 +111,23 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
         throw e
       }
       const errorMsg = e.data?.statusMessage || e.message || 'Unknown sync error'
-      await log('error', `Sync failed for item ${item.id}: ${errorMsg}`)
       const retries = (item.retries || 0) + 1
       
       if (e.statusCode === 404) {
          await db.syncQueue.update(item.id!, { status: 'failed', error: 'Orphaned (404)' })
+         await log('warn', `Sync failed for item ${item.id}: Orphaned (404). Item marked as failed.`)
          if (item.table === 'All driver expenses') {
             await db.orders.update(item.recordId, { status: 'orphaned' })
          }
       } else if (retries >= 5) {
         await db.syncQueue.update(item.id!, { status: 'failed', error: e.message, retries })
+        await log('error', `Sync failed for item ${item.id} after 5 attempts: ${errorMsg}`)
         if (item.table === 'All driver expenses') {
           await db.orders.update(item.recordId, { status: 'failed' })
         }
       } else {
         await db.syncQueue.update(item.id!, { retries })
+        await log('warn', `Sync failed for item ${item.id}. Attempt ${retries}/5.`, { context: { error: errorMsg } })
       }
     }
   }
@@ -140,6 +145,9 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     // This uses the current (still valid) token
     await processSyncQueue(fetchFn)
 
+    // 0.1 Sync App Logs
+    await syncAppLogs(fetchFn)
+
     // -1. Refresh token if needed
     // If this fails (e.g., 403), the error is caught after the sync queue has processed
     await checkAndRefreshToken(fetchFn)
@@ -155,6 +163,7 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     if (truckData.trucks) {
       await db.trucks.clear()
       await db.trucks.bulkPut(truckData.trucks)
+      await log('debug', `Synced ${truckData.trucks.length} trucks from remote.`)
     }
 
     // 3. Orders
@@ -207,10 +216,10 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
         if (!remoteOrderIds.has(localOrder.id)) {
           if (localOrder.status === 'busy') {
             await db.orders.update(localOrder.id, { status: 'orphaned' })
-            await log('warn', `Reconciliation: Order ${localOrder.id} is 'busy' but missing from remote. Marked as 'orphaned'.`)
+            await log('warn', `Reconciliation: Order ${localOrder.id} is 'busy' but missing from remote. Marked as 'orphaned'.`, { context: { order: localOrder } })
           } else {
             await db.orders.delete(localOrder.id)
-            await log('info', `Reconciliation: Deleted pending order ${localOrder.id} as it is missing from remote response.`)
+            await log('info', `Reconciliation: Deleted pending order ${localOrder.id} as it is missing from remote response.`, { context: { orderId: localOrder.id } })
           }
         }
       }
@@ -232,6 +241,7 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     if (locData.locations) {
       await db.locations.clear()
       await db.locations.bulkPut(locData.locations)
+      await log('debug', `Synced ${locData.locations.length} locations from remote.`)
     }
 
     // 6. Clients
@@ -239,6 +249,7 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     if (clientData.clients) {
       await db.clients.clear()
       await db.clients.bulkPut(clientData.clients)
+      await log('debug', `Synced ${clientData.clients.length} clients from remote.`)
     }
 
     // 7. Loads
@@ -272,5 +283,44 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
       throw e
     }
     await log('error', `Background sync failed: ${e.message}`)
+  }
+}
+
+export async function syncAppLogs(fetchFn: typeof fetch | any = $fetch) {
+  try {
+    const unsyncedLogs = await db.logs
+      .where('sync').equals(1)
+      .toArray()
+    
+    // Filter locally to double check synced status
+    const pendingLogs = unsyncedLogs.filter(l => l.synced !== 1)
+
+    if (pendingLogs.length === 0) return
+
+    await log('info', `Syncing ${pendingLogs.length} logs to Airtable`)
+    const headers = await getAuthHeader()
+    if (!headers.Authorization) return
+
+    // Batch in 20s (Airtable requested reduction)
+    for (let i = 0; i < pendingLogs.length; i += 20) {
+      const batch = pendingLogs.slice(i, i + 20)
+      try {
+        await fetchFn('/api/sync/logs', {
+          method: 'POST',
+          headers,
+          body: { logs: batch }
+        })
+        
+        const ids = batch.map(l => l.id!)
+        await db.logs.where('id').anyOf(ids).modify({ synced: 1 })
+      } catch (e: any) {
+        // Log locally but don't re-throw to avoid blocking main sync
+        console.error('Failed to sync log batch:', e)
+        await log('error', `Failed to sync log batch: ${e.message}`)
+        break 
+      }
+    }
+  } catch (e: any) {
+    console.error('syncAppLogs error:', e)
   }
 }

@@ -32,7 +32,9 @@ export default defineEventHandler(async (event) => {
                 currentTruckId: fields['Current truck'] ? fields['Current truck'][0] : '',
                 loadsOrdersIds: fields['Loads/Orders'] || [],
                 currentLoadRef: currentLoadRef,
-                latestNote: fields['Latest note from driver']
+                latestNote: fields['Latest note from driver'],
+                syncLogs: fields['Sync Logs'] || 'No',
+                minSyncLogLevel: fields['Sync Log Level'] || 'Error'
             }
         }
     } catch (e: any) {

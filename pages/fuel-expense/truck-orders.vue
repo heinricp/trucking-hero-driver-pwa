@@ -94,6 +94,7 @@ import { useRoute, useRouter } from 'vue-router'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useDb, type OrderRow, type TruckRow } from '~/composables/useDb'
+import { log } from '~/utils/db'
 
 const route = useRoute()
 const router = useRouter()
@@ -109,6 +110,7 @@ const refuelingLocationsMap = ref<Record<string, { name: string, gisLink?: strin
 
 watchEffect((onCleanup) => {
   const id = truckId.value
+  log('debug', `truckId updated: ${id}`)
   console.log('[DEBUG_LOG] truckId updated:', id)
   
   if (!id) {
@@ -123,6 +125,7 @@ watchEffect((onCleanup) => {
   // Subscribe to Truck details
   const tSub = liveQuery(() => db.trucks.get(id)).subscribe({
     next: (val) => {
+      log('debug', `Truck data received from IndexedDB: ${val?.name}`)
       console.log('[DEBUG_LOG] Truck data received from IndexedDB:', val?.name)
       truck.value = val as TruckRow
       loading.value = false
@@ -145,6 +148,7 @@ watchEffect((onCleanup) => {
       .toArray()
   ).subscribe({
     next: (val) => {
+      log('debug', `Open orders received from IndexedDB. Count: ${val?.length}`)
       console.log('[DEBUG_LOG] Open orders received from IndexedDB. Count:', val?.length)
       openOrders.value = val as OrderRow[]
     },
@@ -168,6 +172,7 @@ watchEffect((onCleanup) => {
   })
 
   onCleanup(() => {
+    log('debug', `Cleaning up subscriptions for truckId: ${id}`)
     console.log('[DEBUG_LOG] Cleaning up subscriptions for truckId:', id)
     tSub.unsubscribe()
     oSub.unsubscribe()

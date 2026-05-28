@@ -12,12 +12,13 @@
 
 <script setup lang="ts">
 import { useAppStore } from '~/stores/app'
-import { db } from '~/utils/db'
+import { db, log } from '~/utils/db'
 
 const router = useRouter()
 const appStore = useAppStore()
 
 const handleLogin = async () => {
+  await log('debug', 'Clearing session and redirecting to login.')
   console.log('[DEBUG_LOG] Clearing session and redirecting to login.')
   localStorage.removeItem('hero_token')
   localStorage.removeItem('hero_token_ts')

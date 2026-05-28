@@ -54,17 +54,20 @@ export function useSync() {
         await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced/orphaned orders`)
       }
 
-      // 2. Clean up old logs (Keep only last 100)
+      // 2. Clean up old logs (Keep only last 100, but preserve unsynced ones)
       const logCount = await db.logs.count()
       if (logCount > 100) {
         const excessCount = logCount - 100
         const oldLogs = await db.logs
           .orderBy('id')
           .limit(excessCount)
+          .filter(l => l.sync !== 1 || l.synced === 1)
           .primaryKeys()
         
-        await db.logs.bulkDelete(oldLogs)
-        await log('info', `Housekeeping: Deleted ${oldLogs.length} old log messages (Kept last 100)`)
+        if (oldLogs.length > 0) {
+          await db.logs.bulkDelete(oldLogs)
+          await log('info', `Housekeeping: Deleted ${oldLogs.length} old log messages (Kept last 100 and any unsynced)`)
+        }
       }
     } catch (e: any) {
       await log('error', `Housekeeping failed: ${e.message}`)
@@ -131,12 +134,12 @@ export function useSync() {
         
         // Log the timer setup BEFORE setInterval to ensure it's recorded
         const nextSyncTime = new Date(Date.now() + intervalMinutes * 60 * 1000).toLocaleTimeString()
-        await log('info', `Periodic sync timer started. Next sync scheduled for approx. ${nextSyncTime}.`)
+        await log('debug', `Periodic sync timer started. Next sync scheduled for approx. ${nextSyncTime}.`)
         console.log(`[DEBUG_LOG] Periodic sync timer started. Next sync scheduled for approx. ${nextSyncTime}.`)
 
         setInterval(async () => {
             const nextSyncTime = new Date(Date.now() + intervalMinutes * 60 * 1000).toLocaleTimeString()
-            await log('info', `Starting periodic ${intervalMinutes}-minute sync. Next sync scheduled for approx. ${nextSyncTime}.`)
+            await log('debug', `Starting periodic ${intervalMinutes}-minute sync. Next sync scheduled for approx. ${nextSyncTime}.`)
             console.log(`[DEBUG_LOG] Starting periodic ${intervalMinutes}-minute sync. Next sync scheduled for approx. ${nextSyncTime}.`)
             await syncLoads()
         }, intervalMinutes * 60 * 1000)
@@ -151,6 +154,7 @@ export function useSync() {
         const registerPeriodicSync = async () => {
             if ('serviceWorker' in navigator && 'periodicSync' in (navigator as any)) {
                 try {
+                    await log('debug', 'Attempting Periodic Sync registration...')
                     console.log('[DEBUG_LOG] Attempting Periodic Sync registration...')
                     const registration = await navigator.serviceWorker.ready;
                     // @ts-ignore
@@ -160,7 +164,9 @@ export function useSync() {
                         await registration.periodicSync.register('sync-loads', {
                             minInterval: 10 * 60 * 1000,
                         });
-                        await log('info', 'Periodic Background Sync registered for Service Worker.')
+                        await log('info', 'Periodic Background Sync successfully registered for Service Worker.')
+                    } else {
+                        await log('debug', 'Periodic Background Sync already registered.')
                     }
                 } catch (e: any) {
                     await log('warn', `Periodic Sync registration failed: ${e.message}`)
@@ -172,7 +178,7 @@ export function useSync() {
     }
 
     // Now, run the initial sync
-    await log('info', 'Running initial sync on startup.')
+    await log('debug', 'Running initial sync on startup.')
     console.log('[DEBUG_LOG] Running initial sync on startup.')
     await syncLoads()
   }

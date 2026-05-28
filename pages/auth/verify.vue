@@ -22,6 +22,7 @@
 
 <script setup lang="ts">
 import { upsertProfile, clearDatabase } from '~/composables/useDb'
+import { log } from '~/utils/db'
 import { bootstrapAfterLogin } from '~/composables/useBootstrap'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
@@ -77,6 +78,7 @@ onMounted(async () => {
     })
 
     // Bootstrap and Start background sync immediately after verification
+    await log('debug', 'Initializing app from verify.vue')
     console.log('[DEBUG_LOG] Initializing app from verify.vue')
     await bootstrapAfterLogin()
     await startBackgroundSync()

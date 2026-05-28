@@ -91,8 +91,35 @@ export const useAirtable = () => {
         }
     }
 
+    const createRecords = async (tableName: string, records: { fields: any }[]) => {
+        const url = `https://api.airtable.com/v0/${baseId}/${tableName}`
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: getHeaders(),
+                body: JSON.stringify({ records })
+            })
+
+            if (!response.ok) {
+                const errorText = await response.text()
+                console.error(`DEBUG: Airtable Create Error [${response.status}]:`, errorText)
+                throw createError({
+                    statusCode: response.status,
+                    statusMessage: `Airtable Create Error: ${errorText}`
+                })
+            }
+
+            return await response.json()
+        } catch (error) {
+            console.error('Airtable create error:', error)
+            throw error
+        }
+    }
+
     return {
         fetchTable,
-        updateRecord
+        updateRecord,
+        createRecords
     }
 }

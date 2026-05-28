@@ -16,6 +16,8 @@ export interface ProfileRow {
   lastSync?: number
   themePreference?: 'auto' | 'light' | 'dark'
   authToken?: string // Added for SW access
+  syncLogs?: 'Yes' | 'No'
+  minSyncLogLevel?: 'Info' | 'Warning' | 'Error'
 }
 
 export interface OrderRow {
@@ -120,9 +122,12 @@ export interface SyncQueueRow {
 
 export interface LogRow {
   id?: number
-  level: 'info' | 'warn' | 'error'
+  level: 'debug' | 'info' | 'warn' | 'error'
   message: string
   ts: number
+  sync?: number // 1 for true, 0 for false
+  synced?: number // 1 for true, 0 for false
+  context?: string
 }
 
 export class HeroDb extends Dexie {
@@ -139,7 +144,7 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(9).stores({ // Bumped version to include photo blobs in orders
+    this.version(10).stores({ // Bumped version for App Logs sync
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',
@@ -149,16 +154,39 @@ export class HeroDb extends Dexie {
       refuelingLocations: 'id, shortName, updatedAt',
       truckingHeroClients: 'id, name, updatedAt',
       syncQueue: '++id, status, table, ts',
-      logs: '++id, ts'
+      logs: '++id, ts, sync, synced'
     })
   }
 }
 
 export const db = new HeroDb()
 
-export async function log(level: LogRow['level'], message: string) {
+export async function log(level: LogRow['level'], message: string, options: { sync?: boolean, context?: any } = {}) {
   try {
-    await db.logs.add({ level, message, ts: Date.now() })
+    const profile = await db.profile.get('me')
+    let shouldSync = options.sync || false
+
+    if (!shouldSync && profile?.syncLogs === 'Yes') {
+      const levels = ['debug', 'info', 'warn', 'error']
+      const minLevelStr = (profile.minSyncLogLevel || 'Error').toLowerCase()
+      const minLevel = minLevelStr === 'warning' ? 'warn' : minLevelStr
+      
+      const currentIdx = levels.indexOf(level)
+      const minIdx = levels.indexOf(minLevel as any)
+      
+      if (currentIdx >= minIdx && minIdx !== -1) {
+        shouldSync = true
+      }
+    }
+
+    await db.logs.add({ 
+      level, 
+      message, 
+      ts: Date.now(), 
+      sync: shouldSync ? 1 : 0, 
+      synced: 0,
+      context: options.context ? JSON.stringify(options.context) : undefined
+    })
   } catch (e) {
     console.error('Logging to IndexedDB failed:', e)
   }
