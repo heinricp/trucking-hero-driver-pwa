@@ -181,7 +181,7 @@ function goHome() {
 }
 
 function goHistory() {
-  router.push('/fuel-expense/fuel-order-hist')
+  router.push('/history')
 }
 
 function showImage(src: string) {

@@ -108,6 +108,33 @@ export interface TruckRow {
   updatedAt: number
 }
 
+export interface TruckExpenseRow {
+  id: string
+  name: string
+  expenseType: string
+  activeStatus: string
+  maxAmount?: number
+  truckingHeroClientId: string[]
+  updatedAt: number
+}
+
+export interface DriverExpenseRow {
+  id: string
+  status: 'pending' | 'synced' | 'failed' | 'orphaned'
+  date: string
+  truckId: string
+  truckName: string
+  truckingHeroClientId: string
+  expenseId: string
+  expenseName: string
+  amountRand: number
+  paymentOption: string
+  slipPhotoBlob?: Blob
+  slipPhotoUrl?: string
+  lastEditedBy?: string
+  updatedAt: number
+}
+
 export interface SyncQueueRow {
   id?: number
   table: string
@@ -137,6 +164,8 @@ export class HeroDb extends Dexie {
   clients!: Table<ClientRow, string>
   locations!: Table<LocationRow, string>
   trucks!: Table<TruckRow, string>
+  truckExpenses!: Table<TruckExpenseRow, string>
+  driverExpenses!: Table<DriverExpenseRow, string>
   refuelingLocations!: Table<RefuelingLocationRow, string>
   truckingHeroClients!: Table<TruckingHeroClientRow, string>
   syncQueue!: Table<SyncQueueRow, number>
@@ -144,16 +173,18 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(10).stores({ // Bumped version for App Logs sync
+    this.version(11).stores({ // Bumped version for Ad-hoc Expenses
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',
       clients: 'id, name, updatedAt',
       locations: 'id, name, updatedAt',
       trucks: 'id, reg, name, updatedAt',
+      truckExpenses: 'id, expenseType, activeStatus, updatedAt',
+      driverExpenses: 'id, updatedAt, status, truckId, expenseId',
       refuelingLocations: 'id, shortName, updatedAt',
       truckingHeroClients: 'id, name, updatedAt',
-      syncQueue: '++id, status, table, ts',
+      syncQueue: '++id, status, table, recordId, ts',
       logs: '++id, ts, sync, synced'
     })
   }

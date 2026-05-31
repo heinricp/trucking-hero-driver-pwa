@@ -146,7 +146,7 @@ To ensure a stable development experience and avoid browser caching conflicts, t
 To prevent the local IndexedDB from growing indefinitely and ensure data consistency with Airtable, a housekeeping and reconciliation process runs during each synchronization cycle:
 
 - **Log Cleanup:** Only the last 100 log messages are kept. Older logs are automatically deleted.
-- **Old Record Cleanup:** Synced or orphaned records older than 15 days are removed from the local database.
+- **Old Record Cleanup:** Synced or orphaned records (Fuel and Ad-hoc Expenses) older than 15 days are removed from the local database.
 - **Explicit Deletions:** Records explicitly marked as "Deleted" in Airtable are automatically removed from the device upon the next synchronization.
 - **Reconciliation for Open Orders:** Any local "Open" order (status: `pending`) that is missing from the remote Airtable response (indicating it was hard-deleted, reassigned, or filled elsewhere) is automatically removed from the device to prevent "ghost" records.
 - **Smart Truck Selection:** The truck selection UI dynamically filters vehicles based on active loads. If a driver has an assigned load, they only see that specific truck. Otherwise, they see the full fleet.

@@ -54,6 +54,18 @@ export function useSync() {
         await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced/orphaned orders`)
       }
 
+      // 1b. Clean up old driver expenses
+      const oldExpenses = await db.driverExpenses
+        .where('updatedAt').below(fifteenDaysAgo)
+        .and(exp => exp.status === 'synced' || exp.status === 'orphaned')
+        .toArray()
+
+      if (oldExpenses.length > 0) {
+        const idsToDelete = oldExpenses.map(e => e.id)
+        await db.driverExpenses.bulkDelete(idsToDelete)
+        await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced/orphaned expenses`)
+      }
+
       // 2. Clean up old logs (Keep only last 100, but preserve unsynced ones)
       const logCount = await db.logs.count()
       if (logCount > 100) {

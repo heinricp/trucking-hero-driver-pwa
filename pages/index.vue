@@ -56,9 +56,13 @@
           <span class="icon">⛽</span>
           <span class="label">Add Fuel Expense</span>
         </button>
-        <button class="action-btn outline" @click="viewHistory">
+        <button class="action-btn" @click="addOtherExpense">
+          <span class="icon">💸</span>
+          <span class="label">Add Other Expense</span>
+        </button>
+        <button class="action-btn outline full-width" @click="viewHistory">
           <span class="icon">📜</span>
-          <span class="label">View Fuel History</span>
+          <span class="label">View History</span>
         </button>
       </div>
 
@@ -122,11 +126,22 @@ function goToSettings() {
 }
 
 function addFuelExpense() {
-  navigateTo('/fuel-expense/select-truck')
+  if (currentLoad.value?.truckId) {
+    navigateTo({
+      path: '/fuel-expense/truck-orders',
+      query: { truckId: currentLoad.value.truckId }
+    })
+  } else {
+    navigateTo('/fuel-expense/select-truck')
+  }
+}
+
+function addOtherExpense() {
+  navigateTo('/expenses/expense-add')
 }
 
 function viewHistory() {
-  router.push('/fuel-expense/fuel-order-hist')
+  router.push('/history')
 }
 </script>
 
@@ -286,6 +301,10 @@ function viewHistory() {
   background: var(--card-background);
   border: 1px solid var(--border-color);
   color: var(--text-color);
+}
+
+.action-btn.full-width {
+  grid-column: span 2;
 }
 
 .action-btn.outline:hover {

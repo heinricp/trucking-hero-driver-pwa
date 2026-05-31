@@ -1,25 +1,30 @@
 export default defineEventHandler(async (event) => {
     const { userId } = await useAuth(event)
-    const { updateRecord } = useAirtable()
+    const { updateRecord, createRecords } = useAirtable()
     
     const body = await readBody(event)
     const { recordId, fields } = body
 
-    if (!recordId || !fields) {
+    if (!fields) {
         throw createError({
             statusCode: 400,
-            statusMessage: 'Missing recordId or fields'
+            statusMessage: 'Missing fields'
         })
     }
 
     try {
-        const response = await updateRecord('All driver expenses', recordId, fields)
-        return { success: true, response }
+        if (recordId) {
+            const response = await updateRecord('All driver expenses', recordId, fields)
+            return { success: true, response }
+        } else {
+            const response = await createRecords('All driver expenses', [{ fields }])
+            return { success: true, response: response.records[0] }
+        }
     } catch (e: any) {
-        console.error('Expense update error:', e)
+        console.error('Expense sync error:', e)
         throw createError({
             statusCode: e.statusCode || 500,
-            statusMessage: e.statusMessage || 'Failed to update expense in Airtable'
+            statusMessage: e.statusMessage || 'Failed to sync expense in Airtable'
         })
     }
 })

@@ -65,8 +65,8 @@ describe('App Logs Sync', () => {
     const fetchMock = vi.fn().mockResolvedValue({ success: true, count: 50 })
     await syncAppLogs(fetchMock)
 
-    // Should be called twice (50 + 10)
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    // Should be called 3 times (20 + 20 + 20)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
     
     const syncedCount = await db.logs.where('synced').equals(1).count()
     expect(syncedCount).toBe(60)

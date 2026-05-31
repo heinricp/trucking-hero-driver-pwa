@@ -1,6 +1,6 @@
 import { db, log, type ProfileRow, type LogRow } from '~/utils/db'
 
-export { type ProfileRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type ClientRow, type LoadRow, type LocationRow, type TruckRow, type SyncQueueRow, type LogRow } from '~/utils/db'
+export { type ProfileRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type ClientRow, type LoadRow, type LocationRow, type TruckRow, type SyncQueueRow, type LogRow, type TruckExpenseRow, type DriverExpenseRow } from '~/utils/db'
 
 export function useDb() {
   return db
@@ -18,6 +18,8 @@ export async function clearDatabase() {
     db.clients.clear(),
     db.locations.clear(),
     db.trucks.clear(),
+    db.truckExpenses.clear(),
+    db.driverExpenses.clear(),
     db.refuelingLocations.clear(),
     db.truckingHeroClients.clear(),
     db.syncQueue.clear(),

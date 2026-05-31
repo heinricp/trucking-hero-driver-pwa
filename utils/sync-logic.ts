@@ -1,4 +1,4 @@
-import { db, log, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type LocationRow, type ClientRow } from './db'
+import { db, log, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type LocationRow, type ClientRow, type TruckExpenseRow } from './db'
 
 export async function getAuthHeader() {
   const profile = await db.profile.get('me')
@@ -53,9 +53,19 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
   await log('info', `Processing ${queue.length} items from syncQueue`)
   const headers = await getAuthHeader()
   
-  for (const item of queue) {
+  for (const queueItem of queue) {
+    let item = queueItem
     try {
+      // Re-fetch item to get potential updates (e.g. new recordId from previous task)
+      const latestItem = await db.syncQueue.get(queueItem.id!)
+      if (!latestItem) continue
+      item = latestItem
       if (item.payload._isImage) {
+        if (!item.recordId || !item.recordId.startsWith('rec')) {
+          await log('warn', `Skipping image upload for ${item.recordId} as it is not a valid Airtable ID yet.`)
+          continue
+        }
+
         const blob = item.payload.blob
         if (blob.size > 5 * 1024 * 1024) {
           await db.syncQueue.update(item.id!, { status: 'failed', error: 'Image exceeds 5MB limit' })
@@ -92,19 +102,47 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
           }
         }
 
-        await fetchFn('/api/sync/expenses', {
+        const response = await fetchFn<{ success: boolean, response: any }>('/api/sync/expenses', {
           method: 'POST',
           headers,
-          body: { recordId: item.recordId, fields: payload }
+          body: { recordId: item.action === 'create' ? undefined : item.recordId, fields: payload }
         })
+
+        if (item.action === 'create' && response.success && response.response?.id) {
+          const newAirtableId = response.response.id
+
+          // Update the local record ID so we can find it later
+          if (item.table === 'driverExpenses') {
+            const localRecord = await db.driverExpenses.get(item.recordId)
+            if (localRecord) {
+              // We must delete and re-insert because ID is the primary key
+              await db.driverExpenses.delete(item.recordId)
+              await db.driverExpenses.put({ ...localRecord, id: newAirtableId })
+              await log('debug', `Updated local driverExpense record ID from ${item.recordId} to ${newAirtableId}`)
+            }
+          }
+
+          // Update subsequent 'upload-image' tasks in the queue with the newly assigned Airtable Record ID
+          await db.syncQueue
+            .where('recordId').equals(item.recordId)
+            .and(q => q.payload._isImage === true)
+            .modify({ recordId: newAirtableId })
+          
+          await log('debug', `Updated subsequent image uploads with new Airtable ID: ${newAirtableId}`)
+          
+          // Update current item recordId so the status update below works
+          item.recordId = newAirtableId
+        }
       }
 
       await db.syncQueue.delete(item.id!)
-      if (item.table === 'All driver expenses') {
+      if (item.table === 'All driver expenses' || item.table === 'orders') {
         const order = await db.orders.get(item.recordId)
         if (order) {
           await db.orders.update(item.recordId, { status: 'synced' })
         }
+      } else if (item.table === 'driverExpenses') {
+        await db.driverExpenses.update(item.recordId, { status: 'synced' })
       }
     } catch (e: any) {
       if (e.statusCode === 401 || e.statusCode === 403) {
@@ -122,8 +160,10 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
       } else if (retries >= 5) {
         await db.syncQueue.update(item.id!, { status: 'failed', error: e.message, retries })
         await log('error', `Sync failed for item ${item.id} after 5 attempts: ${errorMsg}`)
-        if (item.table === 'All driver expenses') {
+        if (item.table === 'All driver expenses' || item.table === 'orders') {
           await db.orders.update(item.recordId, { status: 'failed' })
+        } else if (item.table === 'driverExpenses') {
+          await db.driverExpenses.update(item.recordId, { status: 'failed' })
         }
       } else {
         await db.syncQueue.update(item.id!, { retries })
@@ -275,9 +315,14 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
 
       await db.loads.clear()
       await db.loads.bulkPut(enrichedLoads)
-      await db.profile.update('me', { lastSync: Date.now() })
+      
       await log('info', `Background sync: ${enrichedLoads.length} loads synced`)
     }
+
+    // 8. Truck Expenses (Lookup data) - Moved out of the block to ensure it always runs
+    await syncTruckExpenses(fetchFn)
+
+    await db.profile.update('me', { lastSync: Date.now() })
   } catch (e: any) {
     if (e.statusCode === 401 || e.statusCode === 403) {
       throw e
@@ -322,5 +367,21 @@ export async function syncAppLogs(fetchFn: typeof fetch | any = $fetch) {
     }
   } catch (e: any) {
     console.error('syncAppLogs error:', e)
+  }
+}
+
+export async function syncTruckExpenses(fetchFn: typeof fetch | any = $fetch) {
+  try {
+    const headers = await getAuthHeader()
+    if (!headers.Authorization) return
+
+    const data = await fetchFn<{ truckExpenses: TruckExpenseRow[] }>('/api/sync/truck-expenses', { headers })
+    if (data.truckExpenses) {
+      await db.truckExpenses.clear()
+      await db.truckExpenses.bulkPut(data.truckExpenses)
+      await log('debug', `Synced ${data.truckExpenses.length} truck expenses lookup data.`)
+    }
+  } catch (e: any) {
+    await log('error', `syncTruckExpenses failed: ${e.message}`)
   }
 }

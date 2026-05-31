@@ -56,8 +56,8 @@ graph TD
 *   **Client-side Compression:** Images (Odometer, Pump, Slip photos) are compressed client-side (max 1024px, 0.8 quality JPEG) before being stored.
 *   **Dual Storage Strategy:**
     *   **Sync Queue:** Blobs are added to the `syncQueue` for immediate background upload.
-    *   **Historical Record:** Blobs are also saved directly into the `orders` table (`odometerPhotoBlob`, `pumpPhoto1Blob`, etc.).
-    *   **Remote URL Fallback:** During sync, all attachment URLs from Airtable are retrieved and stored in arrays (e.g., `pumpPhotoUrls: string[]`).
+    *   **Historical Record:** Blobs are also saved directly into the `orders` or `driverExpenses` table.
+    *   **Remote URL Fallback:** During sync, all attachment URLs from Airtable are retrieved and stored.
 *   **Local-First Priority:** The UI (e.g., `fuel-order.vue`) always prioritizes local blobs for instant viewing. Remote URLs are used as a fallback if blobs are missing.
 *   **Multi-Photo Support:** All photo fields (Odometer, Pump, Slip) support multiple attachments. These are displayed in a horizontal scrolling gallery if more than one exists.
 *   **Source Badging:** Photos are explicitly labeled as "Local" (📱) or "Central" (☁️) to inform the user of the data source.
@@ -65,14 +65,15 @@ graph TD
 
 ### 2.3 Data Flow & Synchronization
 
-#### 2.3.1 Write Flow (e.g., Save Fuel Expense)
+#### 2.3.1 Write Flow (e.g., Save Expense)
 1. User submits the form, including photos.
 2. Data is validated. Blobs are generated from the photos.
-3. The record is saved to the local `orders` table in Dexie, with photo blobs included.
-4. A primary task (for text data) and separate tasks for each photo are added to the `syncQueue`.
-5. The `Sync Service` detects the new tasks.
-6. Tasks are sent to the Nuxt BFF, which updates Airtable.
-7. The local record is marked as `synced`.
+3. The record is saved to the local `orders` or `driverExpenses` table in Dexie.
+4. For new records (ad-hoc), a 'create' task is added to `syncQueue`. For existing records (fuel), an 'update' task is added.
+5. Separate 'update' tasks for each photo are added to the `syncQueue`.
+6. The `Sync Service` detects the new tasks.
+7. Tasks are sent to the Nuxt BFF. If it was a 'create', the local record's ID is updated to the newly assigned Airtable ID, and subsequent image tasks in the queue are also updated with this ID.
+8. The local record is marked as `synced`.
 
 #### 2.3.2 Read & Background Sync Flow
 
@@ -243,16 +244,18 @@ The application uses **Dexie.js** to manage IndexedDB. All data displayed in the
 
 | Table | Primary Key | Indexes | Description |
 | :--- | :--- | :--- | :--- |
-| `profile` | `id` | - | Stores current user profile and session metadata (including `authToken` for SW, `syncLogs`, `minSyncLogLevel`). |
-| `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders (both open and completed). Includes blobs for offline photo viewing. |
+| `profile` | `id` | - | Stores current user profile and session metadata. |
+| `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders. |
+| `driverExpenses` | `id` | `updatedAt`, `status`, `truckId`, `expenseId` | Ad-hoc expenses captured by the driver. |
 | `loads` | `id` | `truckId`, `updatedAt` | Current and historical load information. |
-| `clients` | `id` | `name`, `updatedAt` | Lookup table for clients (different from Trucking Hero clients). |
-| `locations` | `id` | `name`, `updatedAt` | Lookup table for pickup/drop-off location names. |
-| `trucks` | `id` | `reg`, `name`, `updatedAt` | List of available trucks for the client. |
+| `clients` | `id` | `name`, `updatedAt` | Lookup table for clients. |
+| `locations` | `id` | `name`, `updatedAt` | Lookup table for location names. |
+| `trucks` | `id` | `reg`, `name`, `updatedAt` | List of available trucks. |
+| `truckExpenses` | `id` | `expenseType`, `activeStatus`, `updatedAt` | Lookup for available ad-hoc expense types. |
 | `refuelingLocations` | `id` | `shortName`, `updatedAt` | List of authorized refueling stations. |
 | `truckingHeroClients` | `id` | `name`, `updatedAt` | Organization/Client details. |
 | `syncQueue` | `++id` | `status`, `table`, `ts` | Background synchronization tasks. |
-| `logs` | `++id` | `ts, sync, synced` | Local system and sync logs for debugging. |
+| `logs` | `++id` | `ts, sync, synced` | Local system and sync logs. |
 
 #### 2.5.2 Data Models (Key Entities)
 

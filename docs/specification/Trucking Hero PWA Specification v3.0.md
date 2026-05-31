@@ -1,8 +1,8 @@
 # Trucking Hero - PWA Specification
 
-**Version: 3.3**
+**Version: 3.4**
 
-**Date: 2026-03-20**
+**Date: 2026-05-30**
 
 ## 1. Introduction
 
@@ -17,9 +17,8 @@ The "Trucking Hero" project is a Progressive Web Application (PWA) designed to r
 - **Authentication Independence:** The app uses a custom "Magic Link" (Passwordless) authentication flow, removing dependencies on third-party portals.
 
 ### 1.3. Out of Scope (for MVP)
-- Ad-hoc Expense Creation
-- Non-fuel related expenses
-- Load Management (beyond viewing assigned loads)
+- Editing existing expenses after submission
+- Full load management (e.g. status updates beyond driver notes)
 
 ---
 
@@ -150,37 +149,35 @@ To improve remote support and diagnostics, the PWA includes a selective log sync
 ---
 ## 5. Functional Requirements (MVP)
 
-### 5.1. Fuel Order History View
-This feature provides drivers with a read-only view of their recently completed fuel orders, ensuring they can review past entries and associated photos even when offline.
+### 5.1. Unified History View
+This feature provides drivers with a read-only view of their recently completed fuel and ad-hoc expenses, ensuring they can review past entries even when offline.
 
 #### 5.1.1. User Flow & Navigation
 
 ```mermaid
 graph TD
-    A[Order History Page<br>/fuel-expense/fuel-order-hist] -->|User clicks "View"| B(Order View Page<br>/fuel-expense/fuel-order?id=...);
-    B -->|User clicks "History"| A;
-    B -->|User clicks "Home"| C(Home Page<br>/);
+    A[History Page<br>/history] -->|User clicks "View"| B{Expense Type?};
+    B -->|FUEL| C(Fuel View Page<br>/fuel-expense/fuel-order?id=...);
+    B -->|EXPENSE| D(Ad-hoc View Page<br>/expenses/expense-view?id=...);
+    C -->|User clicks "History"| A;
+    D -->|User clicks "History"| A;
+    C -->|User clicks "Home"| E(Home Page<br>/);
+    D -->|User clicks "Home"| E;
 ```
 
 #### 5.1.2. Requirements
-- **Access:** The view is accessed via a "View" button on each order card in the "Recent Fuel Order History" page (`/fuel-expense/fuel-order-hist`).
-- **Page Layout:**
-    - The page is located at `/fuel-expense/fuel-order.vue`.
-    - The layout and styling must be consistent with the `complete-order.vue` page.
-    - The header includes navigation buttons for "Home" and "History".
-- **Data Display:**
-    - The page is **view-only**. No fields can be edited.
-    - All fields from the completed order are displayed, including Odometer, Liters Pumped, and photos.
-    - If a field is empty (e.g., `pumpPhoto2` was not provided), the label is still displayed with a placeholder like "No photo available" to maintain a consistent layout.
-- **Sync Status:**
-    - The record's sync status (`Synced`, `Failed`, `Orphaned`, `Pending Sync`) is prominently displayed.
-    - A clear warning message is shown if the status is `Failed` or `Orphaned`.
-- **Image Viewing:**
-    - All captured photos (Odometer, Pump, Slip) are displayed as thumbnails.
-    - **Local-First Display:** The page prioritizes local blobs for instant viewing. Remote URLs synced from Airtable are used as a fallback if local blobs are missing (e.g., on a different device).
-    - **Multi-Photo Support:** All photo fields support multiple attachments. If multiple photos exist, they are displayed in a horizontal scrolling gallery.
-    - **Source Badging:** Each photo thumbnail features a badge indicating its source: "Local" (📱) for IndexedDB blobs or "Central" (☁️) for Airtable URLs.
-    - Clicking a thumbnail opens a full-screen modal overlay to display the image at a larger size.
+- **Access:** The view is accessed via the "View History" button on the Home page.
+- **Filtering:** 
+    - Only records edited by the current user are shown.
+    - Non-synced records are always shown.
+    - Synced records are shown for **7 days**.
+- **Display:**
+    - Unified list showing both "FUEL" and "EXPENSE" types with distinct tags.
+    - Sorted by `updatedAt` descending.
+- **Navigation:**
+    - Fuel entries link to `/fuel-expense/fuel-order.vue`.
+    - Ad-hoc entries link to `/expenses/expense-view.vue`.
+- **Read-Only:** All history views are strictly read-only.
 
 ### 5.2. Truck Selection (Smart Filtering)
 This feature ensures drivers select the correct vehicle for their fuel expenses by dynamically filtering the available options based on their current active load.
@@ -196,5 +193,19 @@ This feature ensures drivers select the correct vehicle for their fuel expenses 
 - **Display:** A single block titled "All Trucks" is shown.
 - **Search Behavior:** Searching will dynamically filter the list of all available trucks.
 - **Empty State:** If the search query results in no matches, a "No trucks found" message is displayed.
+
+### 5.3. Ad-hoc Expense Capture
+Drivers can capture non-fuel expenses (e.g., road tolls, minor repairs) directly in the app.
+
+#### 5.3.1. Requirements
+- **Access:** Via "Add other expense" button on the Home page.
+- **Fields:**
+    - **Truck:** Dropdown (pre-filtered by active load if available).
+    - **Expense Type:** Lookup from "List of Truck Expenses" table.
+    - **Amount:** Must be > 0 and <= Max Allowed for selected type.
+    - **Payment Option:** Single select (Fleet card, Cash, etc.).
+    - **Slip Photo:** Captured via camera, compressed to 1024px.
+- **Offline Support:** Saves immediately to `driverExpenses` table and syncs via `syncQueue`.
+- **Sync Integration:** Uses "All driver expenses" table on Airtable.
 
 ---
