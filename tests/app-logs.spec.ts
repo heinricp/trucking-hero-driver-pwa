@@ -72,11 +72,20 @@ describe('App Logs Sync', () => {
     expect(syncedCount).toBe(60)
   })
 
-  it('log() should respect disabled sync in profile', async () => {
+  it('log() should respect disabled sync in profile even with force sync', async () => {
     await db.profile.update('me', { syncLogs: 'No' })
-    await log('error', 'Critical error but sync disabled')
+    await log('error', 'Critical error but sync disabled', { sync: true })
     
     const logs = await db.logs.toArray()
     expect(logs[0].sync).toBe(0)
+  })
+
+  it('log() should force sync when enabled in profile', async () => {
+    await db.profile.update('me', { syncLogs: 'Yes', minSyncLogLevel: 'Error' })
+    await log('info', 'Info log with force sync', { sync: true })
+    
+    const logs = await db.logs.toArray()
+    const logEntry = logs.find(l => l.message === 'Info log with force sync')
+    expect(logEntry?.sync).toBe(1)
   })
 })

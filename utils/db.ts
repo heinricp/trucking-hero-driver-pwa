@@ -45,6 +45,7 @@ export interface OrderRow {
   pumpPhotoUrls?: string[]
   slipPhotoUrls?: string[]
   refuelingLocationName?: string | string[]
+  addedBy?: string
   lastEditedBy?: string
   hasPredefinedRate?: boolean
   fuelPrice?: number | null
@@ -131,6 +132,7 @@ export interface DriverExpenseRow {
   paymentOption: string
   slipPhotoBlob?: Blob
   slipPhotoUrl?: string
+  addedBy?: string
   lastEditedBy?: string
   updatedAt: number
 }
@@ -195,18 +197,23 @@ export const db = new HeroDb()
 export async function log(level: LogRow['level'], message: string, options: { sync?: boolean, context?: any } = {}) {
   try {
     const profile = await db.profile.get('me')
-    let shouldSync = options.sync || false
+    const syncLogsEnabled = profile?.syncLogs === 'Yes'
+    let shouldSync = false
 
-    if (!shouldSync && profile?.syncLogs === 'Yes') {
-      const levels = ['debug', 'info', 'warn', 'error']
-      const minLevelStr = (profile.minSyncLogLevel || 'Error').toLowerCase()
-      const minLevel = minLevelStr === 'warning' ? 'warn' : minLevelStr
-      
-      const currentIdx = levels.indexOf(level)
-      const minIdx = levels.indexOf(minLevel as any)
-      
-      if (currentIdx >= minIdx && minIdx !== -1) {
+    if (syncLogsEnabled) {
+      if (options.sync) {
         shouldSync = true
+      } else {
+        const levels = ['debug', 'info', 'warn', 'error']
+        const minLevelStr = (profile.minSyncLogLevel || 'Error').toLowerCase()
+        const minLevel = minLevelStr === 'warning' ? 'warn' : minLevelStr
+        
+        const currentIdx = levels.indexOf(level)
+        const minIdx = levels.indexOf(minLevel as any)
+        
+        if (currentIdx >= minIdx && minIdx !== -1) {
+          shouldSync = true
+        }
       }
     }
 

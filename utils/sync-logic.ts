@@ -148,18 +148,29 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
       if (e.statusCode === 401 || e.statusCode === 403) {
         throw e
       }
-      const errorMsg = e.data?.statusMessage || e.message || 'Unknown sync error'
+      
+      let errorMsg = e.message || 'Unknown sync error'
+      let errorData = e.data
+      
+      // If e.data is a string, it might be the statusMessage
+      if (typeof errorData === 'string') {
+        errorMsg = errorData
+      } else if (errorData && typeof errorData === 'object') {
+        // If it is a Nuxt error object
+        errorMsg = errorData.statusMessage || errorData.message || errorMsg
+      }
+
       const retries = (item.retries || 0) + 1
       
       if (e.statusCode === 404) {
          await db.syncQueue.update(item.id!, { status: 'failed', error: 'Orphaned (404)' })
-         await log('warn', `Sync failed for item ${item.id}: Orphaned (404). Item marked as failed.`)
+         await log('warn', `Sync failed for item ${item.id}: Orphaned (404). Item marked as failed.`, { sync: true })
          if (item.table === 'All driver expenses') {
             await db.orders.update(item.recordId, { status: 'orphaned' })
          }
       } else if (retries >= 5) {
-        await db.syncQueue.update(item.id!, { status: 'failed', error: e.message, retries })
-        await log('error', `Sync failed for item ${item.id} after 5 attempts: ${errorMsg}`)
+        await db.syncQueue.update(item.id!, { status: 'failed', error: errorMsg, retries })
+        await log('error', `Sync failed for item ${item.id} after 5 attempts: ${errorMsg}`, { sync: true, context: { error: errorMsg, data: errorData } })
         if (item.table === 'All driver expenses' || item.table === 'orders') {
           await db.orders.update(item.recordId, { status: 'failed' })
         } else if (item.table === 'driverExpenses') {
@@ -167,7 +178,7 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
         }
       } else {
         await db.syncQueue.update(item.id!, { retries })
-        await log('warn', `Sync failed for item ${item.id}. Attempt ${retries}/5.`, { context: { error: errorMsg } })
+        await log('warn', `Sync failed for item ${item.id}. Attempt ${retries}/5.`, { sync: true, context: { error: errorMsg, data: errorData } })
       }
     }
   }
@@ -327,7 +338,7 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     if (e.statusCode === 401 || e.statusCode === 403) {
       throw e
     }
-    await log('error', `Background sync failed: ${e.message}`)
+    await log('error', `Background sync failed: ${e.message}`, { sync: true, context: { error: e.message, data: e.data } })
   }
 }
 
@@ -360,8 +371,9 @@ export async function syncAppLogs(fetchFn: typeof fetch | any = $fetch) {
         await db.logs.where('id').anyOf(ids).modify({ synced: 1 })
       } catch (e: any) {
         // Log locally but don't re-throw to avoid blocking main sync
+        const errorMsg = e.data?.statusMessage || e.message || 'Unknown syncAppLogs batch error'
         console.error('Failed to sync log batch:', e)
-        await log('error', `Failed to sync log batch: ${e.message}`)
+        await log('error', `Failed to sync log batch: ${errorMsg}`, { context: { error: errorMsg, data: e.data } })
         break 
       }
     }

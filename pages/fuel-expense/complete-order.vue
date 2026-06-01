@@ -330,6 +330,7 @@ async function saveProgress() {
     appStore.showToast('Progress saved locally', 'success')
   } catch (e) {
     console.error('Save progress failed:', e)
+    await log('error', 'Failed to save fuel expense progress locally', { context: { error: e instanceof Error ? e.message : String(e), orderId: orderId.value } })
     saveError.value = 'Failed to save progress locally.'
   } finally {
     saving.value = false
@@ -355,6 +356,7 @@ async function onFileChange(event: Event, field: 'odometerPhoto' | 'pumpPhoto' |
       previews[field] = URL.createObjectURL(compressedBlob)
     } catch (e) {
       console.error('Image compression failed:', e)
+      await log('warn', 'Fuel expense image compression failed, using original', { context: { field, error: e instanceof Error ? e.message : String(e) } })
       // Fallback to original file if compression fails (though we should handle it better)
       formData[field] = file
       previews[field] = URL.createObjectURL(file)
@@ -448,6 +450,7 @@ async function submitOrder() {
       odometer: formData.odometer || 0,
       litersPumped: formData.litersPumped || 0,
       amountRand: order.value.hasPredefinedRate ? undefined : formData.amountRand,
+      addedBy: order.value.addedBy || profile.username || profile.airtableId || '',
       lastEditedBy: profile.username || profile.airtableId || '',
       updatedAt: Date.now(),
       odometerPhotoBlob: formData.odometerPhoto,
@@ -464,7 +467,9 @@ async function submitOrder() {
       'Odometer': Number(formData.odometer || 0),
       'Liters pumped': Number(formData.litersPumped || 0),
       'Date and time': updatedOrder.date.split('T')[0],
-      'Payment option': 'Account'
+      'Payment option': 'Account',
+      'Added by': updatedOrder.addedBy,
+      'Last edited by': updatedOrder.lastEditedBy
     }
 
     // Only include Amount (Rand) if no predefined rate
@@ -475,8 +480,6 @@ async function submitOrder() {
     // Only add Driver if we have a valid airtableId
     if (profile.airtableId) {
       syncPayload['Driver'] = [profile.airtableId]
-      // Use username if available, otherwise fallback to airtableId
-      syncPayload['Last edited by'] = profile.username || profile.airtableId
     }
 
     await db.syncQueue.add({
@@ -573,12 +576,14 @@ async function submitOrder() {
     // Kick off sync in background (not awaited)
     processSyncQueue().catch(syncErr => {
       console.error('Background sync failed:', syncErr)
+      log('error', 'Immediate background sync trigger failed for fuel expense', { context: { error: syncErr instanceof Error ? syncErr.message : String(syncErr) } })
     })
 
     // Navigate home immediately
     goHome()
   } catch (e: any) {
     console.error('Save failed:', e)
+    await log('error', 'Submit fuel expense failed during local save', { context: { error: e.message || String(e), orderId: order.value?.id } })
     saveError.value = 'The data could not be saved. Please try again!'
   } finally {
     saving.value = false

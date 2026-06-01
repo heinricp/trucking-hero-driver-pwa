@@ -192,6 +192,7 @@ async function onFileChange(event: Event) {
       previewUrl.value = URL.createObjectURL(compressedBlob)
     } catch (e) {
       console.error('Image compression failed:', e)
+      await log('warn', 'Image compression failed, using original file', { context: { error: e instanceof Error ? e.message : String(e) } })
       formData.slipPhoto = file
       previewUrl.value = URL.createObjectURL(file)
     }
@@ -282,6 +283,7 @@ async function submitExpense() {
       amountRand: formData.amountRand,
       paymentOption: formData.paymentOption,
       slipPhotoBlob: formData.slipPhoto,
+      addedBy: profile.username || profile.airtableId || '',
       lastEditedBy: profile.username || profile.airtableId || '',
       updatedAt: Date.now()
     }
@@ -296,7 +298,9 @@ async function submitExpense() {
       'Amount (Rand)': Number(formData.amountRand),
       'Payment option': formData.paymentOption,
       'Date and time': now.split('T')[0],
-      'Trucking hero clients': [profile.truckingHeroClientId]
+      'Trucking hero clients': [profile.truckingHeroClientId],
+      'Added by': profile.username || profile.airtableId || '',
+      'Last edited by': profile.username || profile.airtableId || ''
     }
 
     if (profile.airtableId) {
@@ -338,11 +342,15 @@ async function submitExpense() {
     savedLocally.value = true
     appStore.showToast('Saved Offline!', 'success')
     
-    processSyncQueue().catch(err => console.error('Background sync failed:', err))
+    processSyncQueue().catch(err => {
+      console.error('Background sync failed:', err)
+      log('error', 'Immediate background sync trigger failed', { context: { error: err instanceof Error ? err.message : String(err) } })
+    })
     
     goHome()
   } catch (e: any) {
     console.error('Submit expense failed:', e)
+    await log('error', 'Submit expense failed during local save', { context: { error: e.message || String(e) } })
     saveError.value = 'Failed to save expense. Please try again.'
   } finally {
     saving.value = false

@@ -43,6 +43,8 @@ describe('Driver Expenses Creation and Sync', () => {
       expenseName: 'Tolls',
       amountRand: 150.50,
       paymentOption: 'Cash',
+      addedBy: 'testuser',
+      lastEditedBy: 'testuser',
       updatedAt: Date.now()
     })
 
@@ -51,7 +53,11 @@ describe('Driver Expenses Creation and Sync', () => {
       table: 'driverExpenses',
       recordId: localId,
       action: 'create',
-      payload: { 'Amount (Rand)': 150.50 },
+      payload: { 
+        'Amount (Rand)': 150.50,
+        'Added by': 'testuser',
+        'Last edited by': 'testuser'
+      },
       status: 'pending',
       retries: 0,
       ts: Date.now()
@@ -92,7 +98,11 @@ describe('Driver Expenses Creation and Sync', () => {
     // Check if fetch was called for creation
     expect(fetchMock).toHaveBeenCalledWith('/api/sync/expenses', expect.objectContaining({
       body: expect.objectContaining({
-        fields: { 'Amount (Rand)': 150.50 }
+        fields: expect.objectContaining({
+          'Amount (Rand)': 150.50,
+          'Added by': 'testuser',
+          'Last edited by': 'testuser'
+        })
       })
     }))
 
