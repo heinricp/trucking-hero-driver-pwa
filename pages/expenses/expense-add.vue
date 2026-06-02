@@ -20,15 +20,15 @@
           <!-- Truck Selection -->
           <div class="form-group">
             <label for="truck">Truck <span class="required">*</span></label>
-            <select id="truck" v-model="formData.truckId" :disabled="isTruckLocked" required>
+            <div v-if="isTruckLocked" class="readonly-value">
+              {{ currentLoad?.truckName }}
+            </div>
+            <select v-else id="truck" v-model="formData.truckId" required>
               <option value="" disabled>Select a truck</option>
               <option v-for="truck in trucks" :key="truck.id" :value="truck.id">
                 {{ truck.name }}
               </option>
             </select>
-            <div v-if="isTruckLocked" class="locked-info">
-              Locked to current load: <strong>{{ currentLoad?.truckName }}</strong>
-            </div>
           </div>
 
           <!-- Expense Type Selection -->
@@ -155,10 +155,9 @@ const isTruckLocked = computed(() => !!currentLoad.value)
 
 onMounted(async () => {
   // Load trucks, expenses and loads from Dexie
-  const [trucksList, expensesList, profile, loadsList] = await Promise.all([
+  const [trucksList, expensesList, loadsList] = await Promise.all([
     db.trucks.toArray(),
     db.truckExpenses.toArray(),
-    db.profile.get('me'),
     db.loads.toArray()
   ])
   
@@ -166,11 +165,9 @@ onMounted(async () => {
   truckExpenses.value = expensesList
   loads.value = loadsList
 
-  // Default truck from current load or profile
+  // Default truck from current load
   if (currentLoad.value?.truckId) {
     formData.truckId = currentLoad.value.truckId
-  } else if (profile?.currentTruckId) {
-    formData.truckId = profile.currentTruckId
   }
 })
 
@@ -454,10 +451,11 @@ function goHome() {
   font-weight: 500;
 }
 
-.locked-info {
-  font-size: 0.875rem;
-  color: var(--text-muted);
-  font-style: italic;
+.readonly-value {
+  padding: 0.5rem 0;
+  font-weight: 600;
+  color: var(--text-color);
+  font-size: 1.125rem;
 }
 
 .photo-upload {
