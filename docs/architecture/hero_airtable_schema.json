@@ -46,11 +46,6 @@
                     "name": "Time zone"
                 },
                 {
-                    "type": "autoNumber",
-                    "id": "fld5Pb0tyIgfsUsMD",
-                    "name": "Referral code"
-                },
-                {
                     "type": "multipleRecordLinks",
                     "options": {
                         "linkedTableId": "tbltnveTU5hycZO4G",
@@ -406,6 +401,33 @@
                     },
                     "id": "fldiY3uEeUhpKcPao",
                     "name": "Messages"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbldJyJ70KeJDKCU7",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldQNUpNAyuseGLLN"
+                    },
+                    "id": "fld3HfI8Bm9Jlk1Ol",
+                    "name": "Sub-contractor"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbldJyJ70KeJDKCU7",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fld3HfI8Bm9Jlk1Ol"
+                    },
+                    "id": "fldQNUpNAyuseGLLN",
+                    "name": "From field: Sub-contractor"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldZU9EdKqL10COzP",
+                    "name": "Clients copy"
                 }
             ],
             "views": [
@@ -715,6 +737,26 @@
                     "name": "WhatsApp error"
                 },
                 {
+                    "type": "singleSelect",
+                    "options": {
+                        "choices": [
+                            {
+                                "id": "selXeoZ8IVnz7378g",
+                                "name": "Yes",
+                                "color": "orangeBright"
+                            },
+                            {
+                                "id": "selAsGA83TGb2N4NS",
+                                "name": "No",
+                                "color": "greenLight2"
+                            }
+                        ]
+                    },
+                    "id": "fld2yBNFYckxmrGPl",
+                    "name": "Sync Logs",
+                    "description": "Turn the syncing of logs from the offline app on and of per for the user"
+                },
+                {
                     "type": "singleLineText",
                     "id": "fldLTIqXJfRKiEoJy",
                     "name": "ID/Passport number"
@@ -977,6 +1019,47 @@
                     },
                     "id": "fldRQuD5iS4IZc9oT",
                     "name": "Messages 2"
+                },
+                {
+                    "type": "singleSelect",
+                    "options": {
+                        "choices": [
+                            {
+                                "id": "selGCkSoqNTBJvc9V",
+                                "name": "Info",
+                                "color": "greenLight2"
+                            },
+                            {
+                                "id": "selPwhbGidJGebD0z",
+                                "name": "Warning",
+                                "color": "orangeLight1"
+                            },
+                            {
+                                "id": "sel7KqwThLuzDNiXQ",
+                                "name": "Error",
+                                "color": "orangeBright"
+                            },
+                            {
+                                "id": "selDnszyj96AfOm1m",
+                                "name": "Debug",
+                                "color": "yellowLight2"
+                            }
+                        ]
+                    },
+                    "id": "fldKLihxWi46DYhOk",
+                    "name": "Sync Log Level",
+                    "description": "If logs are syned from the offline app, set the level of logs that should be synced from the device"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tblhNXAukMzED2rGm",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fld4yz6HivcX6vStG"
+                    },
+                    "id": "fldFWIYQ1soC8SvCa",
+                    "name": "App Logs"
                 }
             ],
             "views": [
@@ -1008,123 +1091,6 @@
                 {
                     "id": "viweemoW2l9DYvs88",
                     "name": "My User",
-                    "type": "grid"
-                }
-            ]
-        },
-        {
-            "id": "tbleRPwTGcvMVmOLn",
-            "name": "Messages",
-            "primaryFieldId": "fld2PXm5RD4PuklLD",
-            "fields": [
-                {
-                    "type": "formula",
-                    "options": {
-                        "isValid": true,
-                        "formula": "RECORD_ID()",
-                        "referencedFieldIds": [],
-                        "result": {
-                            "type": "singleLineText"
-                        }
-                    },
-                    "id": "fld2PXm5RD4PuklLD",
-                    "name": "RecordId",
-                    "description": "Displays the unique Airtable record ID for each row."
-                },
-                {
-                    "type": "multipleRecordLinks",
-                    "options": {
-                        "linkedTableId": "tbldJyJ70KeJDKCU7",
-                        "isReversed": false,
-                        "prefersSingleRecordLink": true,
-                        "inverseLinkFieldId": "fldiY3uEeUhpKcPao"
-                    },
-                    "id": "fldZUEeViJjUCsb2y",
-                    "name": "Trucing Hero Client"
-                },
-                {
-                    "type": "singleLineText",
-                    "id": "fldxkOM2HYswGRYlr",
-                    "name": "Message"
-                },
-                {
-                    "type": "singleSelect",
-                    "options": {
-                        "choices": [
-                            {
-                                "id": "selkc3njDU4ddeqFK",
-                                "name": "👍",
-                                "color": "blueLight2"
-                            }
-                        ]
-                    },
-                    "id": "fldefDID5aSIPNDRs",
-                    "name": "Acknowledged"
-                },
-                {
-                    "type": "multipleRecordLinks",
-                    "options": {
-                        "linkedTableId": "tbltnveTU5hycZO4G",
-                        "isReversed": false,
-                        "prefersSingleRecordLink": true,
-                        "inverseLinkFieldId": "fldfMb7MwBhGWYW4c"
-                    },
-                    "id": "fldqTWjqDBHGJmr4P",
-                    "name": "Driver"
-                },
-                {
-                    "type": "multipleRecordLinks",
-                    "options": {
-                        "linkedTableId": "tbltnveTU5hycZO4G",
-                        "isReversed": false,
-                        "prefersSingleRecordLink": false,
-                        "inverseLinkFieldId": "fldRQuD5iS4IZc9oT"
-                    },
-                    "id": "fldXAX06Hr11yawRg",
-                    "name": "Sent by"
-                },
-                {
-                    "type": "createdTime",
-                    "options": {
-                        "result": {
-                            "type": "dateTime",
-                            "options": {
-                                "dateFormat": {
-                                    "name": "iso",
-                                    "format": "YYYY-MM-DD"
-                                },
-                                "timeFormat": {
-                                    "name": "24hour",
-                                    "format": "HH:mm"
-                                },
-                                "timeZone": "client"
-                            }
-                        }
-                    },
-                    "id": "fldmEbM7YZ7xDDvEk",
-                    "name": "Created"
-                },
-                {
-                    "type": "formula",
-                    "options": {
-                        "isValid": true,
-                        "formula": "DATESTR({fldmEbM7YZ7xDDvEk})",
-                        "referencedFieldIds": [
-                            "fldmEbM7YZ7xDDvEk"
-                        ],
-                        "result": {
-                            "type": "singleLineText"
-                        }
-                    },
-                    "id": "fldEC56IQE73f9f1i",
-                    "name": "Created date search helper",
-                    "description": "Formats the Created datetime as YYYY-MM-DD for easier searching and filtering."
-                }
-            ],
-            "views": [
-                {
-                    "id": "viwHhxd4m6tZCylMF",
-                    "name": "Grid view",
                     "type": "grid"
                 }
             ]
@@ -2129,6 +2095,11 @@
                     "id": "viwpqTWRFFzxxMpMK",
                     "name": "JJC Transport",
                     "type": "grid"
+                },
+                {
+                    "id": "viwfX4ocXZ9yfV8QX",
+                    "name": "Grain Cariers",
+                    "type": "grid"
                 }
             ]
         },
@@ -2568,6 +2539,21 @@
                     "type": "grid"
                 },
                 {
+                    "id": "viwyvNzxf8wvZacYf",
+                    "name": "HKagritrading 2",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwpSz5mUzNyZTpvp",
+                    "name": "JJC Transport",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwdidi0hO9imxHNC",
+                    "name": "HKagritrading",
+                    "type": "grid"
+                },
+                {
                     "id": "viw2bz2cl5HZsjVyi",
                     "name": "Trucking hero",
                     "type": "grid"
@@ -2577,10 +2563,46 @@
         {
             "id": "tbl2azDR8PkToxBHW",
             "name": "Clients",
-            "primaryFieldId": "fldCGitoJuoyhQbMJ",
+            "primaryFieldId": "fldEakpL60O2qncZ8",
             "fields": [
                 {
-                    "type": "singleLineText",
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "{fldCGitoJuoyhQbMJ}",
+                        "referencedFieldIds": [
+                            "fldCGitoJuoyhQbMJ"
+                        ],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldEakpL60O2qncZ8",
+                    "name": "Client",
+                    "description": "Displays the client name(s) as plain text from the linked record field."
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "RECORD_ID()",
+                        "referencedFieldIds": [],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldp8EI7g6Odw5KRN",
+                    "name": "RecordID",
+                    "description": "Displays the unique Airtable record ID for each record."
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbleiCjOzoaqkDIaY",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": true,
+                        "inverseLinkFieldId": "fldA8hHCViGEfMapr"
+                    },
                     "id": "fldCGitoJuoyhQbMJ",
                     "name": "Client name"
                 },
@@ -2596,28 +2618,13 @@
                     "name": "Trucking hero clients"
                 },
                 {
-                    "type": "singleSelect",
+                    "type": "checkbox",
                     "options": {
-                        "choices": [
-                            {
-                                "id": "sel1KL0qp6QufhJwg",
-                                "name": "Client",
-                                "color": "blueLight2"
-                            },
-                            {
-                                "id": "selsY4tocLkl9b12s",
-                                "name": "Supplier",
-                                "color": "cyanLight2"
-                            },
-                            {
-                                "id": "selNrjyGR6vI2Ttea",
-                                "name": "Partner",
-                                "color": "tealLight2"
-                            }
-                        ]
+                        "icon": "check",
+                        "color": "greenBright"
                     },
                     "id": "fldoAFLG7R4PV1CAS",
-                    "name": "Relation"
+                    "name": "TH test client"
                 },
                 {
                     "type": "singleLineText",
@@ -2687,6 +2694,46 @@
             ]
         },
         {
+            "id": "tbleiCjOzoaqkDIaY",
+            "name": "Clients Master",
+            "primaryFieldId": "fldOOl9la3e5dWifL",
+            "fields": [
+                {
+                    "type": "singleLineText",
+                    "id": "fldOOl9la3e5dWifL",
+                    "name": "Client name"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbl2azDR8PkToxBHW",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldCGitoJuoyhQbMJ"
+                    },
+                    "id": "fldA8hHCViGEfMapr",
+                    "name": "Clients"
+                }
+            ],
+            "views": [
+                {
+                    "id": "viwHzi5dkd9KJ3Tti",
+                    "name": "Grid view",
+                    "type": "grid"
+                },
+                {
+                    "id": "viw9K2eQU7my3X7Zj",
+                    "name": "Suppliers",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwAx6D5bIHVYYiFi",
+                    "name": "Client",
+                    "type": "grid"
+                }
+            ]
+        },
+        {
             "id": "tblU3sm7RfScVnlP9",
             "name": "LoadsOrders",
             "primaryFieldId": "fldJKLD7sBqnNHB7c",
@@ -2707,6 +2754,17 @@
                     },
                     "id": "fldvuLaRZgZPGI4Er",
                     "name": "Delete load"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbldJyJ70KeJDKCU7",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": true,
+                        "inverseLinkFieldId": "fld7AEbQzzLDo9VLF"
+                    },
+                    "id": "fldmnCvkQHMwAAu2V",
+                    "name": "Trucking hero clients"
                 },
                 {
                     "type": "createdTime",
@@ -2872,15 +2930,21 @@
                     "name": "Driver taking over"
                 },
                 {
-                    "type": "multipleRecordLinks",
+                    "type": "multipleLookupValues",
                     "options": {
-                        "linkedTableId": "tbldJyJ70KeJDKCU7",
-                        "isReversed": false,
-                        "prefersSingleRecordLink": true,
-                        "inverseLinkFieldId": "fld7AEbQzzLDo9VLF"
+                        "isValid": true,
+                        "recordLinkFieldId": "fldmnCvkQHMwAAu2V",
+                        "fieldIdInLinkedTable": "fld3HfI8Bm9Jlk1Ol",
+                        "result": {
+                            "type": "multipleRecordLinks",
+                            "options": {
+                                "isReversed": false,
+                                "prefersSingleRecordLink": false
+                            }
+                        }
                     },
-                    "id": "fldmnCvkQHMwAAu2V",
-                    "name": "Trucking hero clients"
+                    "id": "fldr11y7bZsWwHNFl",
+                    "name": "Sub-contractor (from Trucking hero clients)"
                 },
                 {
                     "type": "multipleRecordLinks",
@@ -4043,6 +4107,20 @@
                     "name": "Messages"
                 },
                 {
+                    "type": "rollup",
+                    "options": {
+                        "isValid": true,
+                        "recordLinkFieldId": "fldHLi2WyoYjOmQUT",
+                        "fieldIdInLinkedTable": "fldfMb7MwBhGWYW4c",
+                        "referencedFieldIds": [],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldhxHw3wPfVUJ7zx",
+                    "name": "Messages Rollup (from Driver)"
+                },
+                {
                     "type": "autoNumber",
                     "id": "flduqs5iAZGPvOk0E",
                     "name": "Autonumber"
@@ -4529,6 +4607,28 @@
                     "id": "fldnFfJs0foiEIsQa",
                     "name": "Voicenote summary",
                     "description": "Provides a summary of the key information and insights from the voicenote attachment."
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldyN5pUn6ynBbr60",
+                    "name": "Clients copy"
+                },
+                {
+                    "type": "multipleLookupValues",
+                    "options": {
+                        "isValid": true,
+                        "recordLinkFieldId": "fldmF2JXWxIQF5kDY",
+                        "fieldIdInLinkedTable": "fldCGitoJuoyhQbMJ",
+                        "result": {
+                            "type": "multipleRecordLinks",
+                            "options": {
+                                "isReversed": false,
+                                "prefersSingleRecordLink": false
+                            }
+                        }
+                    },
+                    "id": "fldHHk2ojIya9InWv",
+                    "name": "Client name (from Clients)"
                 }
             ],
             "views": [
@@ -4538,13 +4638,18 @@
                     "type": "grid"
                 },
                 {
-                    "id": "viw38UflGEBwPiSqS",
-                    "name": "Filters",
+                    "id": "viwx8lJLRLokuuErU",
+                    "name": "HKagritrading 2",
                     "type": "grid"
                 },
                 {
-                    "id": "viwnCDa5XHraw5Mne",
+                    "id": "viwZZLUcHokAszzKA",
                     "name": "Trucking Hero",
+                    "type": "grid"
+                },
+                {
+                    "id": "viw38UflGEBwPiSqS",
+                    "name": "Filters",
                     "type": "grid"
                 },
                 {
@@ -4558,8 +4663,148 @@
                     "type": "grid"
                 },
                 {
+                    "id": "viwB6QDJn2GNr9GZa",
+                    "name": "Grain Carriers Test",
+                    "type": "grid"
+                },
+                {
                     "id": "viwO8DRyXuWmhX09m",
                     "name": "Oop loads Produksie",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwPPAwOANWmp39Ly",
+                    "name": "LoadOrders by Driver",
+                    "type": "grid"
+                }
+            ]
+        },
+        {
+            "id": "tbleRPwTGcvMVmOLn",
+            "name": "Messages",
+            "primaryFieldId": "fldxkOM2HYswGRYlr",
+            "fields": [
+                {
+                    "type": "singleLineText",
+                    "id": "fldxkOM2HYswGRYlr",
+                    "name": "Message"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "RECORD_ID()",
+                        "referencedFieldIds": [],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fld2PXm5RD4PuklLD",
+                    "name": "RecordId",
+                    "description": "Displays the unique Airtable record ID for each row."
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbldJyJ70KeJDKCU7",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": true,
+                        "inverseLinkFieldId": "fldiY3uEeUhpKcPao"
+                    },
+                    "id": "fldZUEeViJjUCsb2y",
+                    "name": "Trucing Hero Client"
+                },
+                {
+                    "type": "singleSelect",
+                    "options": {
+                        "choices": [
+                            {
+                                "id": "selkc3njDU4ddeqFK",
+                                "name": "👍",
+                                "color": "blueLight2"
+                            }
+                        ]
+                    },
+                    "id": "fldefDID5aSIPNDRs",
+                    "name": "Acknowledged"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbltnveTU5hycZO4G",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": true,
+                        "inverseLinkFieldId": "fldfMb7MwBhGWYW4c"
+                    },
+                    "id": "fldqTWjqDBHGJmr4P",
+                    "name": "Driver"
+                },
+                {
+                    "type": "multipleLookupValues",
+                    "options": {
+                        "isValid": true,
+                        "recordLinkFieldId": "fldqTWjqDBHGJmr4P",
+                        "fieldIdInLinkedTable": "fldyTbdha2JT42Ijo",
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fld5XlalpVnn4lar8",
+                    "name": "Current load (from Driver)"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbltnveTU5hycZO4G",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldRQuD5iS4IZc9oT"
+                    },
+                    "id": "fldXAX06Hr11yawRg",
+                    "name": "Sent by"
+                },
+                {
+                    "type": "createdTime",
+                    "options": {
+                        "result": {
+                            "type": "dateTime",
+                            "options": {
+                                "dateFormat": {
+                                    "name": "iso",
+                                    "format": "YYYY-MM-DD"
+                                },
+                                "timeFormat": {
+                                    "name": "24hour",
+                                    "format": "HH:mm"
+                                },
+                                "timeZone": "client"
+                            }
+                        }
+                    },
+                    "id": "fldmEbM7YZ7xDDvEk",
+                    "name": "Created"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "DATESTR({fldmEbM7YZ7xDDvEk})",
+                        "referencedFieldIds": [
+                            "fldmEbM7YZ7xDDvEk"
+                        ],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldEC56IQE73f9f1i",
+                    "name": "Created date search helper",
+                    "description": "Formats the Created datetime as YYYY-MM-DD for easier searching and filtering."
+                }
+            ],
+            "views": [
+                {
+                    "id": "viwHhxd4m6tZCylMF",
+                    "name": "Grid view",
                     "type": "grid"
                 }
             ]
@@ -5935,6 +6180,11 @@
                     },
                     "id": "fld6TKa5Bxo3SFGdE",
                     "name": "Contract value"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldxiafcIz7FbrUqU",
+                    "name": "Clients copy"
                 }
             ],
             "views": [
@@ -6235,6 +6485,11 @@
                     "type": "grid"
                 },
                 {
+                    "id": "viwVmCyplOQUNLIhU",
+                    "name": "JJC Transport",
+                    "type": "grid"
+                },
+                {
                     "id": "viwe3Y10RsFMUIEvH",
                     "name": "Ready to trigger new fuel price",
                     "type": "grid"
@@ -6507,13 +6762,18 @@
                     "id": "viw4AzNmXra3pAAcc",
                     "name": "JJC Transport",
                     "type": "grid"
+                },
+                {
+                    "id": "viwZaaORow0KJcw8b",
+                    "name": "Trucking Hero | Ad Hoc Expenses",
+                    "type": "grid"
                 }
             ]
         },
         {
             "id": "tblP4whXpHjyIaZyU",
             "name": "All driver expenses",
-            "primaryFieldId": "fldNPTEOX4Xpof the ""KHsbh",
+            "primaryFieldId": "fldNPTEOX4XpKHsbh",
             "fields": [
                 {
                     "type": "autoNumber",
@@ -7063,6 +7323,19 @@
                     },
                     "id": "fldWBwKoBJoWYxnTr",
                     "name": "Maximum transaction amount (Rands) (from Expense)"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldOLiEmczAAxJub2",
+                    "name": "Clients copy"
+                },
+                {
+                    "type": "multipleAttachments",
+                    "options": {
+                        "isReversed": false
+                    },
+                    "id": "fldihpHbzj1evyKJR",
+                    "name": "Supplier order data"
                 }
             ],
             "views": [
@@ -7114,6 +7387,125 @@
                 {
                     "id": "viwGmB4yrsHUi7x8o",
                     "name": "HK Open Feul Orders",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwmHFmlXcd07A6RG",
+                    "name": "Driver expensis",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwfJXpuHBttUdoRq",
+                    "name": "Driver NonFeul Expenses",
+                    "type": "grid"
+                }
+            ]
+        },
+        {
+            "id": "tblhNXAukMzED2rGm",
+            "name": "App Logs",
+            "primaryFieldId": "fldu6N9BSakdJFffp",
+            "fields": [
+                {
+                    "type": "autoNumber",
+                    "id": "fldu6N9BSakdJFffp",
+                    "name": "Log ID"
+                },
+                {
+                    "type": "dateTime",
+                    "options": {
+                        "dateFormat": {
+                            "name": "iso",
+                            "format": "YYYY-MM-DD"
+                        },
+                        "timeFormat": {
+                            "name": "24hour",
+                            "format": "HH:mm"
+                        },
+                        "timeZone": "Africa/Johannesburg"
+                    },
+                    "id": "fldC37FUx1HeG7sRS",
+                    "name": "Timestamp"
+                },
+                {
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tbltnveTU5hycZO4G",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldFWIYQ1soC8SvCa"
+                    },
+                    "id": "fld4yz6HivcX6vStG",
+                    "name": "User"
+                },
+                {
+                    "type": "singleSelect",
+                    "options": {
+                        "choices": [
+                            {
+                                "id": "selxNfDsNDpc8SEUf",
+                                "name": "Info",
+                                "color": "grayLight2"
+                            },
+                            {
+                                "id": "sel7liytfFBBR0eY2",
+                                "name": "Warning",
+                                "color": "grayLight2"
+                            },
+                            {
+                                "id": "selKvi7Z41U6GXK57",
+                                "name": "Error",
+                                "color": "grayLight2"
+                            },
+                            {
+                                "id": "selvtsc3KDxo8D9fp",
+                                "name": "Debug",
+                                "color": "blueLight2"
+                            }
+                        ]
+                    },
+                    "id": "fldwAkZHx4EEKkn9E",
+                    "name": "Level"
+                },
+                {
+                    "type": "multilineText",
+                    "id": "fld2ZodE3IRhLE8E9",
+                    "name": "Message"
+                },
+                {
+                    "type": "multilineText",
+                    "id": "fldsWC4BQKgwi6Rr6",
+                    "name": "Context/Data"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "CREATED_TIME()",
+                        "referencedFieldIds": [],
+                        "result": {
+                            "type": "dateTime",
+                            "options": {
+                                "dateFormat": {
+                                    "name": "iso",
+                                    "format": "YYYY-MM-DD"
+                                },
+                                "timeFormat": {
+                                    "name": "24hour",
+                                    "format": "HH:mm"
+                                },
+                                "timeZone": "Africa/Johannesburg"
+                            }
+                        }
+                    },
+                    "id": "fld7EwM1fHz2QkALr",
+                    "name": "Created Time"
+                }
+            ],
+            "views": [
+                {
+                    "id": "viwY7xYHk89qSExzi",
+                    "name": "Grid view",
                     "type": "grid"
                 }
             ]

@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
         return {
             clients: response.records.map((r: any) => ({
                 id: r.id,
-                name: r.fields['Client name'] || '',
+                name: r.fields['Client'] || '',
                 truckingHeroClientId: r.fields['Trucking hero clients'] || [],
                 updatedAt: Date.now()
             }))

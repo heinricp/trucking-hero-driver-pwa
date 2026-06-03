@@ -51,7 +51,7 @@ export default defineEventHandler(async (event) => {
                 truckName: '', // Will be enriched client-side
                 truckingHeroClientId: Array.isArray(r.fields['Trucking hero clients']) ? r.fields['Trucking hero clients'][0] : (r.fields['Trucking hero clients'] || ''),
                 loadClientId: Array.isArray(r.fields['Clients']) ? r.fields['Clients'][0] : (r.fields['Clients'] || ''),
-                loadClientName: Array.isArray(r.fields['Clients (from Clients)']) ? r.fields['Clients (from Clients)'][0] : (r.fields['Clients (from Clients)'] || ''),
+                loadClientName: Array.isArray(r.fields['Client name (from Clients)']) ? r.fields['Client name (from Clients)'][0] : (r.fields['Client name (from Clients)'] || ''),
                 latestNote: r.fields['Latest note from driver'],
                 pickupLocation1: Array.isArray(r.fields['Pickup location 1']) ? r.fields['Pickup location 1'][0] : (r.fields['Pickup location 1'] || ''),
                 dropOffLocation1: Array.isArray(r.fields['Drop off location 1']) ? r.fields['Drop off location 1'][0] : (r.fields['Drop off location 1'] || ''),
