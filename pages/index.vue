@@ -281,10 +281,11 @@ function viewHistory() {
 
 .action-btn {
   display: flex;
-  flex-direction: column;
+  flex-direction: row; /* Align side-by-side */
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  gap: 0.5rem;         /* Space between icon and text */
+  padding: 0.6rem 1rem; /* Reduced top/bottom padding */
   background: var(--primary-color);
   color: white;
   border: none;
@@ -312,8 +313,8 @@ function viewHistory() {
 }
 
 .action-btn .icon {
-  font-size: 1.5rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  margin-bottom: 0; 
 }
 
 .action-btn .label {
