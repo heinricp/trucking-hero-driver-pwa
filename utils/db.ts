@@ -107,6 +107,9 @@ export interface TruckRow {
   name: string
   makeModel?: string
   updatedAt: number
+  maxRangePerTankKm?: number
+  fuelTankCapacityL?: number
+  maxOdometerCurrentMonth?: number
 }
 
 export interface TruckExpenseRow {
@@ -175,7 +178,7 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(11).stores({ // Bumped version for Ad-hoc Expenses
+    this.version(12).stores({ // Bumped version for Truck Validation fields
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',

@@ -45,6 +45,9 @@
               required
               placeholder="Enter current odometer"
             />
+            <div v-if="maxOdometer" class="rate-info">
+              Max allowed: {{ maxOdometer.toLocaleString() }}
+            </div>
           </div>
 
           <!-- Odometer Photo -->
@@ -80,6 +83,9 @@
               required
               placeholder="Enter liters pumped"
             />
+            <div v-if="maxLiters" class="rate-info">
+              Max allowed: {{ maxLiters.toLocaleString() }} L
+            </div>
           </div>
 
           <!-- Pump Photo 1 -->
@@ -203,7 +209,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed, toRaw } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useDb, type OrderRow } from '~/composables/useDb'
+import { useDb, type OrderRow, type TruckRow } from '~/composables/useDb'
+import { log } from '~/utils/db'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
 
@@ -215,6 +222,7 @@ const appStore = useAppStore()
 
 const orderId = computed(() => route.query.orderId as string)
 const order = ref<OrderRow | undefined>()
+const truck = ref<TruckRow | undefined>()
 const loading = ref(true)
 const saving = ref(false)
 const savedLocally = ref(false)
@@ -270,8 +278,21 @@ onMounted(async () => {
       formData.slipPhoto = foundOrder.slipPhotoBlob
       previews.slipPhoto = URL.createObjectURL(foundOrder.slipPhotoBlob)
     }
+
+    // Fetch truck details for validation
+    if (foundOrder.truckId) {
+      truck.value = await db.trucks.get(foundOrder.truckId)
+    }
   }
   loading.value = false
+})
+
+const maxLiters = computed(() => truck.value?.fuelTankCapacityL)
+const maxOdometer = computed(() => {
+  if (truck.value?.maxOdometerCurrentMonth && truck.value?.maxRangePerTankKm) {
+    return truck.value.maxOdometerCurrentMonth + truck.value.maxRangePerTankKm
+  }
+  return undefined
 })
 
 const isFormComplete = computed(() => {
@@ -296,14 +317,26 @@ async function saveProgress() {
   if (!order.value) return
   saveError.value = ''
 
-  // Minimal validation: if provided, must be positive
-  if (formData.odometer !== undefined && formData.odometer !== null && formData.odometer <= 0) {
-    saveError.value = 'Odometer reading must be greater than 0.'
-    return
+  // Minimal validation: if provided, must be positive and within limits
+  if (formData.odometer !== undefined && formData.odometer !== null) {
+    if (formData.odometer <= 0) {
+      saveError.value = 'Odometer reading must be greater than 0.'
+      return
+    }
+    if (maxOdometer.value && formData.odometer > maxOdometer.value) {
+      saveError.value = `Odometer reading cannot exceed ${maxOdometer.value.toLocaleString()}.`
+      return
+    }
   }
-  if (formData.litersPumped !== undefined && formData.litersPumped !== null && formData.litersPumped <= 0) {
-    saveError.value = 'Liters pumped must be greater than 0.'
-    return
+  if (formData.litersPumped !== undefined && formData.litersPumped !== null) {
+    if (formData.litersPumped <= 0) {
+      saveError.value = 'Liters pumped must be greater than 0.'
+      return
+    }
+    if (maxLiters.value && formData.litersPumped > maxLiters.value) {
+      saveError.value = `Liters pumped cannot exceed ${maxLiters.value.toLocaleString()} L.`
+      return
+    }
   }
   if (!order.value.hasPredefinedRate && formData.amountRand !== undefined && formData.amountRand !== null && formData.amountRand <= 0) {
     saveError.value = 'Amount (Rand) must be greater than 0.'
@@ -414,12 +447,20 @@ async function submitOrder() {
     saveError.value = 'Odometer reading is required and must be greater than 0.'
     return
   }
+  if (maxOdometer.value && formData.odometer > maxOdometer.value) {
+    saveError.value = `Odometer reading cannot exceed ${maxOdometer.value.toLocaleString()}.`
+    return
+  }
   if (!formData.odometerPhoto) {
     saveError.value = 'Odometer photo is required.'
     return
   }
   if (formData.litersPumped === undefined || formData.litersPumped === null || formData.litersPumped <= 0) {
     saveError.value = 'Liters pumped is required and must be greater than 0.'
+    return
+  }
+  if (maxLiters.value && formData.litersPumped > maxLiters.value) {
+    saveError.value = `Liters pumped cannot exceed ${maxLiters.value.toLocaleString()} L.`
     return
   }
   if (!formData.pumpPhoto) {

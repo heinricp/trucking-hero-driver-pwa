@@ -208,4 +208,17 @@ Drivers can capture non-fuel expenses (e.g., road tolls, minor repairs) directly
 - **Offline Support:** Saves immediately to `driverExpenses` table and syncs via `syncQueue`.
 - **Sync Integration:** Uses "All driver expenses" table on Airtable.
 
+### 5.4. Fuel Order Validation
+To ensure data accuracy, the application enforces limits on odometer readings and liters pumped based on truck-specific configuration.
+
+#### 5.4.1. Liters Validation
+- **Constraint:** If a `Fuel tank capacity (L)` is defined for the truck, the captured liters must be less than or equal to this value.
+- **Visual Feedback:** A "Max allowed" helper text is displayed below the input field when a limit is active.
+- **Missing Data:** If no capacity is defined, validation is skipped.
+
+#### 5.4.2. Odometer Validation
+- **Constraint:** If both `Max Odometer Current month` and `Max range per tank (Km)` are defined for the truck, the captured odometer must be less than or equal to their sum.
+- **Visual Feedback:** A "Max allowed" helper text is displayed below the input field when both parameters are available.
+- **Missing Data:** If either parameter is missing, validation is skipped.
+
 ---

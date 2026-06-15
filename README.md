@@ -149,6 +149,7 @@ To prevent the local IndexedDB from growing indefinitely and ensure data consist
 - **Old Record Cleanup:** Synced or orphaned records (Fuel and Ad-hoc Expenses) older than 15 days are removed from the local database.
 - **Explicit Deletions:** Records explicitly marked as "Deleted" in Airtable are automatically removed from the device upon the next synchronization.
 - **Reconciliation for Open Orders:** Any local "Open" order (status: `pending`) that is missing from the remote Airtable response (indicating it was hard-deleted, reassigned, or filled elsewhere) is automatically removed from the device to prevent "ghost" records.
+- **Fuel Order Validation:** Enforces limits on odometer readings and liters pumped based on truck capacity and monthly usage data from Airtable, preventing invalid data entry while allowing offline capture.
 - **Smart Truck Selection:** The truck selection UI dynamically filters vehicles based on active loads. If a driver has an assigned load, they only see that specific truck. Otherwise, they see the full fleet.
 - **Photos & Multi-photo Support:** The application supports multiple attachments per photo field (e.g., multiple pump photos).
 - **Local-First Display:** When viewing orders, the app prioritizes local `Blob` images for instant offline access. If local blobs are missing, it falls back to remote URLs synced from Airtable.

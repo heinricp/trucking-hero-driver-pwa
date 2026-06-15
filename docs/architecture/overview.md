@@ -291,6 +291,13 @@ Represents a fuel expense record.
 Stores information about assigned loads.
 - `pickupLocation1` & `dropOffLocation1`: These fields store the technical ID from Airtable, but are enriched with display names from the `locations` table during sync.
 
+**Truck (`TruckRow`)**
+Stores vehicle details and validation parameters.
+- `maxRangePerTankKm`: The maximum distance (in Km) a truck can typically travel on a full tank.
+- `fuelTankCapacityL`: The capacity of the fuel tank in liters.
+- `maxOdometerCurrentMonth`: The highest recorded odometer reading for the current month.
+- **Validation Usage:** These fields are used in `complete-order.vue` to prevent erroneous data entry.
+
 **Sync Queue (`SyncQueueRow`)**
 The backbone of the offline-first write strategy.
 - `payload`: Contains the changed fields to be sent to the BFF. For images, this includes the blob, filename, and target field ID.

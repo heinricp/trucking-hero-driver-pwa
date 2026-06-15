@@ -44,7 +44,13 @@ describe('Sync Logic', () => {
   it('syncLoads should fetch all data types', async () => {
     const fetchMock = vi.fn().mockImplementation((url) => {
       if (url === '/api/sync/profile') return Promise.resolve({ profile: { id: 'me', name: 'Test User' } })
-      if (url === '/api/sync/trucks') return Promise.resolve({ trucks: [{ id: 'truck1', name: 'Truck 1' }] })
+      if (url === '/api/sync/trucks') return Promise.resolve({ trucks: [{ 
+        id: 'truck1', 
+        name: 'Truck 1',
+        fuelTankCapacityL: 500,
+        maxRangePerTankKm: 1000,
+        maxOdometerCurrentMonth: 100000
+      }] })
       if (url === '/api/sync/orders') return Promise.resolve({ orders: [] })
       if (url === '/api/sync/refueling-locations') return Promise.resolve({ refuelingLocations: [], truckingHeroClients: [] })
       if (url === '/api/sync/locations') return Promise.resolve({ locations: [] })

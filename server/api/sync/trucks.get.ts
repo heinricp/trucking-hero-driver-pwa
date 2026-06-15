@@ -28,6 +28,9 @@ export default defineEventHandler(async (event) => {
                 id: r.id,
                 name: r.fields['Truck Name/Number'] || 'Unknown',
                 reg: r.fields['Registration number'] || '',
+                maxRangePerTankKm: r.fields['Max range per tank (Km)'],
+                fuelTankCapacityL: r.fields['Fuel tank capacity (L)'],
+                maxOdometerCurrentMonth: r.fields['Max Odometer Current month'],
                 updatedAt: Date.now()
             }))
         }

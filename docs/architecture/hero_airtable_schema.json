@@ -1850,6 +1850,14 @@
                     "name": "Max Odometer Current month"
                 },
                 {
+                    "type": "number",
+                    "options": {
+                        "precision": 0
+                    },
+                    "id": "fldmbLfsg2ZsEiJEr",
+                    "name": "Max range per tank (Km)"
+                },
+                {
                     "type": "formula",
                     "options": {
                         "isValid": true,
@@ -2057,14 +2065,6 @@
                     },
                     "id": "fldH8Z9WGD5qo4bj7",
                     "name": "Active (from Fire extinguishers)"
-                },
-                {
-                    "type": "number",
-                    "options": {
-                        "precision": 0
-                    },
-                    "id": "fldmbLfsg2ZsEiJEr",
-                    "name": "Max range per tank (Km)"
                 },
                 {
                     "type": "number",
@@ -2293,11 +2293,6 @@
                     "name": "Province"
                 },
                 {
-                    "type": "url",
-                    "id": "fld92HqSgAyoNhjDB",
-                    "name": "GIS Coordinate"
-                },
-                {
                     "type": "multipleRecordLinks",
                     "options": {
                         "linkedTableId": "tblRXHlfHdCCYaoYB",
@@ -2342,9 +2337,15 @@
                     "name": "Orders/Loads 2"
                 },
                 {
-                    "type": "singleLineText",
-                    "id": "fldkLkSofAWIxQrKx",
-                    "name": "Orders/Loads 3"
+                    "type": "multipleRecordLinks",
+                    "options": {
+                        "linkedTableId": "tblU3sm7RfScVnlP9",
+                        "isReversed": false,
+                        "prefersSingleRecordLink": false,
+                        "inverseLinkFieldId": "fldQHFIijpgesTYlS"
+                    },
+                    "id": "fldu2mavmBIJJGZfI",
+                    "name": "LoadsOrders"
                 },
                 {
                     "type": "singleLineText",
@@ -2521,26 +2522,74 @@
                     "name": "Loads/Orders copy"
                 },
                 {
-                    "type": "multipleRecordLinks",
+                    "type": "url",
+                    "id": "fld92HqSgAyoNhjDB",
+                    "name": "GIS Coordinate"
+                },
+                {
+                    "type": "number",
                     "options": {
-                        "linkedTableId": "tblU3sm7RfScVnlP9",
-                        "isReversed": false,
-                        "prefersSingleRecordLink": false,
-                        "inverseLinkFieldId": "fldQHFIijpgesTYlS"
+                        "precision": 8
                     },
-                    "id": "fldu2mavmBIJJGZfI",
-                    "name": "LoadsOrders"
+                    "id": "fldYYM77tbjV29GNt",
+                    "name": "Latitude"
+                },
+                {
+                    "type": "number",
+                    "options": {
+                        "precision": 8
+                    },
+                    "id": "fldcYfF6PLHoTWpvn",
+                    "name": "Longitude"
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldzhxmUpXYvEmi1E",
+                    "name": "Coordinate status"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "IF(\r\n    AND(\r\n        NOT({fldYYM77tbjV29GNt} = BLANK()),\r\n        NOT({fldcYfF6PLHoTWpvn} = BLANK())\r\n    ),\r\n    \"https://www.google.com/maps/search/?api=1&query=\" &\r\n    ROUND({fldYYM77tbjV29GNt}, 6) &\r\n    \"%2C\" &\r\n    ROUND({fldcYfF6PLHoTWpvn}, 6),\r\n    BLANK()\r\n)",
+                        "referencedFieldIds": [
+                            "fldYYM77tbjV29GNt",
+                            "fldcYfF6PLHoTWpvn"
+                        ],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldpb5wVkO3peRo84",
+                    "name": "Maps URL"
+                },
+                {
+                    "type": "formula",
+                    "options": {
+                        "isValid": true,
+                        "formula": "ROUND({fldYYM77tbjV29GNt}, 8) & \", \" & ROUND({fldcYfF6PLHoTWpvn}, 8)",
+                        "referencedFieldIds": [
+                            "fldYYM77tbjV29GNt",
+                            "fldcYfF6PLHoTWpvn"
+                        ],
+                        "result": {
+                            "type": "singleLineText"
+                        }
+                    },
+                    "id": "fldQr0asBLZi2PRmA",
+                    "name": "LongitudeLatitude",
+                    "description": "Displays the Latitude and Longitude fields separated by a comma."
+                },
+                {
+                    "type": "singleLineText",
+                    "id": "fldME6kTjEPsocngz",
+                    "name": "Location name"
                 }
             ],
             "views": [
                 {
                     "id": "viwQOaupRKLxJfx3C",
                     "name": "Grid view",
-                    "type": "grid"
-                },
-                {
-                    "id": "viwyvNzxf8wvZacYf",
-                    "name": "HKagritrading 2",
                     "type": "grid"
                 },
                 {
@@ -4638,11 +4687,6 @@
                     "type": "grid"
                 },
                 {
-                    "id": "viwx8lJLRLokuuErU",
-                    "name": "HKagritrading 2",
-                    "type": "grid"
-                },
-                {
                     "id": "viwZZLUcHokAszzKA",
                     "name": "Trucking Hero",
                     "type": "grid"
@@ -4675,6 +4719,11 @@
                 {
                     "id": "viwPPAwOANWmp39Ly",
                     "name": "LoadOrders by Driver",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwyatWSZNIUj3wOQ",
+                    "name": "LoadOrders by Client",
                     "type": "grid"
                 }
             ]
@@ -7336,6 +7385,11 @@
                     },
                     "id": "fldihpHbzj1evyKJR",
                     "name": "Supplier order data"
+                },
+                {
+                    "type": "lastModifiedBy",
+                    "id": "fldqNrYvOIF0FYpfy",
+                    "name": "Last Modified by"
                 }
             ],
             "views": [
