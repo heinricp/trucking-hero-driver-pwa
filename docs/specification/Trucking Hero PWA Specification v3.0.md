@@ -239,7 +239,7 @@ Drivers can send short text notes to their managers regarding their current load
     - Adds an update task to the `syncQueue`.
     - Triggers an immediate background synchronization attempt.
 - **Feedback:** 
-    - "Submit" button disabled if invalid.
+    - "Submit Note" button disabled if invalid.
     - Toast notification upon successful local save.
 
 ---

@@ -38,7 +38,7 @@
               :disabled="!noteText.trim() || isSubmitting"
               @click="submitNote"
             >
-              {{ isSubmitting ? 'Submitting...' : 'Submit' }}
+              {{ isSubmitting ? 'Submitting...' : 'Submit Note' }}
             </button>
           </div>
         </div>
