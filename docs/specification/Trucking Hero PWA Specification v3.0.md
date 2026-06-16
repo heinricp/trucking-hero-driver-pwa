@@ -1,6 +1,6 @@
 # Trucking Hero - PWA Specification
 
-**Version: 3.5**
+**Version: 3.6**
 
 **Date: 2026-06-16**
 
@@ -221,6 +221,26 @@ To ensure data accuracy, the application enforces limits on odometer readings an
 - **Constraint:** If both `Max Odometer Current month` and `Max range per tank (Km)` are defined for the truck, the captured odometer must be less than or equal to their sum.
 - **Visual Feedback:** A "Max allowed" helper text is displayed below the input field when both parameters are available.
     - **Missing Data:** If either parameter is missing, validation is skipped.
+
+---
+
+### 5.6. Driver Notes
+Drivers can send short text notes to their managers regarding their current load.
+
+#### 5.6.1. Requirements
+- **Access:** Via "Add a Note" button on the Home page.
+- **Content:** A single large text field for entering messages.
+- **Validation:** 
+    - The note cannot be empty.
+    - Maximum character limit: 1,000 characters.
+    - Real-time character count display.
+- **Offline Support:** 
+    - Saves immediately to the local `loads` table.
+    - Adds an update task to the `syncQueue`.
+    - Triggers an immediate background synchronization attempt.
+- **Feedback:** 
+    - "Submit" button disabled if invalid.
+    - Toast notification upon successful local save.
 
 ---
 

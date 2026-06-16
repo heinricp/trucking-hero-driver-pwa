@@ -74,7 +74,8 @@ export default defineEventHandler(async (event) => {
                 'Drop off location 4',
                 'GIS Coordinate (from Drop off location 4)',
                 'Drop off location 5',
-                'GIS Coordinate (from Drop off location 5)'
+                'GIS Coordinate (from Drop off location 5)',
+                'Note Driver to Manager'
             ]
         })
 
@@ -116,6 +117,7 @@ export default defineEventHandler(async (event) => {
                 gisDropOffLocation4: Array.isArray(r.fields['GIS Coordinate (from Drop off location 4)']) ? r.fields['GIS Coordinate (from Drop off location 4)'] : (r.fields['GIS Coordinate (from Drop off location 4)'] ? [r.fields['GIS Coordinate (from Drop off location 4)']] : []),
                 dropOffLocation5: Array.isArray(r.fields['Drop off location 5']) ? r.fields['Drop off location 5'][0] : (r.fields['Drop off location 5'] || ''),
                 gisDropOffLocation5: Array.isArray(r.fields['GIS Coordinate (from Drop off location 5)']) ? r.fields['GIS Coordinate (from Drop off location 5)'] : (r.fields['GIS Coordinate (from Drop off location 5)'] ? [r.fields['GIS Coordinate (from Drop off location 5)']] : []),
+                noteDriverToManager: r.fields['Note Driver to Manager'],
                 updatedAt: Date.now()
             }))
         }

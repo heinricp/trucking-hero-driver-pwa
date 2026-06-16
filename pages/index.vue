@@ -52,6 +52,10 @@
 
       <!-- Actions (F3.1) -->
       <div class="actions-grid">
+        <button class="action-btn" :disabled="!currentLoad" @click="addNote">
+          <span class="icon">📝</span>
+          <span class="label">Add a Note</span>
+        </button>
         <button class="action-btn" :disabled="!currentLoad" @click="viewLoadDetails">
           <span class="icon">📋</span>
           <span class="label">View Load Details</span>
@@ -131,6 +135,10 @@ function goToSettings() {
 
 function viewLoadDetails() {
   navigateTo('/load-details')
+}
+
+function addNote() {
+  navigateTo('/add-note')
 }
 
 function addFuelExpense() {

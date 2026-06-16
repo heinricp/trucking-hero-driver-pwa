@@ -116,6 +116,7 @@ export interface LoadRow {
   gisDropOffLocation4?: string[]
   dropOffLocation5?: string
   gisDropOffLocation5?: string[]
+  noteDriverToManager?: string
 }
 
 export interface LocationRow {

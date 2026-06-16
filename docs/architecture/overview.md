@@ -65,11 +65,11 @@ graph TD
 
 ### 2.3 Data Flow & Synchronization
 
-#### 2.3.1 Write Flow (e.g., Save Expense)
-1. User submits the form, including photos.
-2. Data is validated. Blobs are generated from the photos.
-3. The record is saved to the local `orders` or `driverExpenses` table in Dexie.
-4. For new records (ad-hoc), a 'create' task is added to `syncQueue`. For existing records (fuel), an 'update' task is added.
+#### 2.3.1 Write Flow (e.g., Save Expense or Driver Note)
+1. User submits the form (e.g., Expense form or Add Note form).
+2. Data is validated. For expenses, blobs are generated from the photos.
+3. The record is saved to the local `orders`, `driverExpenses`, or `loads` table in Dexie.
+4. For new records (ad-hoc expenses), a 'create' task is added to `syncQueue`. For existing records (fuel or loads), an 'update' task is added.
 5. Separate 'update' tasks for each photo are added to the `syncQueue`.
 6. The `Sync Service` detects the new tasks.
 7. Tasks are sent to the Nuxt BFF. If it was a 'create', the local record's ID is updated to the newly assigned Airtable ID, and subsequent image tasks in the queue are also updated with this ID.
@@ -290,6 +290,7 @@ Represents a fuel expense record.
 **Load (`LoadRow`)**
 Stores information about assigned loads.
 - `pickupLocation1` & `dropOffLocation1`: These fields store the technical ID from Airtable, but are enriched with display names from the `locations` table during sync.
+- `noteDriverToManager`: A field for the driver to capture notes for management, synced back to Airtable.
 - **Detailed Information:** Includes alternative routes, multiple pickup/drop-off locations, dates, times, and GIS coordinates for map integration.
 
 **Truck (`TruckRow`)**

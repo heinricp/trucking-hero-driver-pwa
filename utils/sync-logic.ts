@@ -102,7 +102,8 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
           }
         }
 
-        const response = await fetchFn<{ success: boolean, response: any }>('/api/sync/expenses', {
+        const endpoint = item.table === 'loads' ? '/api/sync/loads' : '/api/sync/expenses'
+        const response = await fetchFn<{ success: boolean, response: any }>(endpoint, {
           method: 'POST',
           headers,
           body: { recordId: item.action === 'create' ? undefined : item.recordId, fields: payload }
