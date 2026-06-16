@@ -1,8 +1,8 @@
 # Trucking Hero - PWA Specification
 
-**Version: 3.4**
+**Version: 3.5**
 
-**Date: 2026-05-30**
+**Date: 2026-06-16**
 
 ## 1. Introduction
 
@@ -14,6 +14,7 @@ The "Trucking Hero" project is a Progressive Web Application (PWA) designed to r
 - **Modern UI/UX:** The application features a modern, intuitive, and visually appealing user interface.
 - **Performance:** The app is designed to be fast and responsive, even on devices with slow or intermittent internet connections.
 - **Backend Reusability:** The existing Airtable base serves as the backend database.
+- **Detailed Load Info:** Drivers have access to detailed pickup/drop-off info including GIS coordinates and alternative routes.
 - **Authentication Independence:** The app uses a custom "Magic Link" (Passwordless) authentication flow, removing dependencies on third-party portals.
 
 ### 1.3. Out of Scope (for MVP)
@@ -219,6 +220,24 @@ To ensure data accuracy, the application enforces limits on odometer readings an
 #### 5.4.2. Odometer Validation
 - **Constraint:** If both `Max Odometer Current month` and `Max range per tank (Km)` are defined for the truck, the captured odometer must be less than or equal to their sum.
 - **Visual Feedback:** A "Max allowed" helper text is displayed below the input field when both parameters are available.
-- **Missing Data:** If either parameter is missing, validation is skipped.
+    - **Missing Data:** If either parameter is missing, validation is skipped.
+
+---
+
+### 5.5. Detailed Load Information
+Provides drivers with comprehensive details about their currently assigned load to facilitate efficient navigation and planning.
+
+#### 5.5.1. Requirements
+- **Access:** Via "View Load Details" button on the Home page.
+- **Button Behavior:** The button is disabled if no active load is assigned to the driver.
+- **Content Display:**
+    - Reference Number
+    - Alternative Routes (Pickup and Drop-off)
+    - Specific Locations (Alternative scale/sample, multiple Pickup/Drop-off points)
+    - Estimated Dates and Times
+- **Conditional Visibility:** Lines are only displayed if data is available for that specific field.
+- **Map Integration:** Each specific location includes a "📍" pindrop button.
+- **Navigation:** Clicking the pindrop button opens the location coordinates or URL in the device's default mapping application (Google Maps).
+- **Offline Access:** All load details are stored in the local `loads` table and are available without an internet connection.
 
 ---

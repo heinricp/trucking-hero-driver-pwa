@@ -40,7 +40,42 @@ export default defineEventHandler(async (event) => {
         }
 
         const loadsResponse: any = await fetchTable('LoadsOrders', {
-            filterByFormula: filterFormula
+            filterByFormula: filterFormula,
+            fields: [
+                'Our reference number',
+                'Truck',
+                'Trucking hero clients',
+                'Clients',
+                'Client name (from Clients)',
+                'Latest note from driver',
+                'Pickup location 1',
+                'Drop off location 1',
+                'Multiple Pickup locations',
+                'Multiple Drop off locations',
+                'Multiple loads driver update',
+                'Alt route (Pickup)',
+                'Alt route (Drop off)',
+                'Alt scale/sample location',
+                'GIS Coordinate (from Alt scale/sample location)',
+                'GIS Coordinate (from Pickup location 1)',
+                'Pickup Date',
+                'Pickup time',
+                'Pickup location 2',
+                'GIS Coordinate (from Pickup location 2)',
+                'Pickup location 3',
+                'GIS Coordinate (from Pickup location 3)',
+                'GIS Coordinate (from Drop off location 1)',
+                'Drop off Date',
+                'Dropoff time',
+                'Drop off location 2',
+                'GIS Coordinate (from Drop off location 2)',
+                'Drop off location 3',
+                'GIS Coordinate (from Drop off location 3)',
+                'Drop off location 4',
+                'GIS Coordinate (from Drop off location 4)',
+                'Drop off location 5',
+                'GIS Coordinate (from Drop off location 5)'
+            ]
         })
 
         return {
@@ -58,6 +93,29 @@ export default defineEventHandler(async (event) => {
                 multiplePickupLocations: parseInt(r.fields['Multiple Pickup locations']) || 0,
                 multipleDropOffLocations: parseInt(r.fields['Multiple Drop off locations']) || 0,
                 multipleLoadsDriverUpdate: r.fields['Multiple loads driver update'] || '',
+                // New fields for Load Detail page
+                altRoutePickup: r.fields['Alt route (Pickup)'],
+                altRouteDropOff: r.fields['Alt route (Drop off)'],
+                altScaleSampleLocation: Array.isArray(r.fields['Alt scale/sample location']) ? r.fields['Alt scale/sample location'][0] : (r.fields['Alt scale/sample location'] || ''),
+                gisAltScaleSampleLocation: Array.isArray(r.fields['GIS Coordinate (from Alt scale/sample location)']) ? r.fields['GIS Coordinate (from Alt scale/sample location)'] : (r.fields['GIS Coordinate (from Alt scale/sample location)'] ? [r.fields['GIS Coordinate (from Alt scale/sample location)']] : []),
+                gisPickupLocation1: Array.isArray(r.fields['GIS Coordinate (from Pickup location 1)']) ? r.fields['GIS Coordinate (from Pickup location 1)'] : (r.fields['GIS Coordinate (from Pickup location 1)'] ? [r.fields['GIS Coordinate (from Pickup location 1)']] : []),
+                pickupDate: r.fields['Pickup Date'],
+                pickupTime: r.fields['Pickup time'],
+                pickupLocation2: Array.isArray(r.fields['Pickup location 2']) ? r.fields['Pickup location 2'][0] : (r.fields['Pickup location 2'] || ''),
+                gisPickupLocation2: Array.isArray(r.fields['GIS Coordinate (from Pickup location 2)']) ? r.fields['GIS Coordinate (from Pickup location 2)'] : (r.fields['GIS Coordinate (from Pickup location 2)'] ? [r.fields['GIS Coordinate (from Pickup location 2)']] : []),
+                pickupLocation3: Array.isArray(r.fields['Pickup location 3']) ? r.fields['Pickup location 3'][0] : (r.fields['Pickup location 3'] || ''),
+                gisPickupLocation3: Array.isArray(r.fields['GIS Coordinate (from Pickup location 3)']) ? r.fields['GIS Coordinate (from Pickup location 3)'] : (r.fields['GIS Coordinate (from Pickup location 3)'] ? [r.fields['GIS Coordinate (from Pickup location 3)']] : []),
+                gisDropOffLocation1: Array.isArray(r.fields['GIS Coordinate (from Drop off location 1)']) ? r.fields['GIS Coordinate (from Drop off location 1)'] : (r.fields['GIS Coordinate (from Drop off location 1)'] ? [r.fields['GIS Coordinate (from Drop off location 1)']] : []),
+                dropOffDate: r.fields['Drop off Date'],
+                dropoffTime: r.fields['Dropoff time'],
+                dropOffLocation2: Array.isArray(r.fields['Drop off location 2']) ? r.fields['Drop off location 2'][0] : (r.fields['Drop off location 2'] || ''),
+                gisDropOffLocation2: Array.isArray(r.fields['GIS Coordinate (from Drop off location 2)']) ? r.fields['GIS Coordinate (from Drop off location 2)'] : (r.fields['GIS Coordinate (from Drop off location 2)'] ? [r.fields['GIS Coordinate (from Drop off location 2)']] : []),
+                dropOffLocation3: Array.isArray(r.fields['Drop off location 3']) ? r.fields['Drop off location 3'][0] : (r.fields['Drop off location 3'] || ''),
+                gisDropOffLocation3: Array.isArray(r.fields['GIS Coordinate (from Drop off location 3)']) ? r.fields['GIS Coordinate (from Drop off location 3)'] : (r.fields['GIS Coordinate (from Drop off location 3)'] ? [r.fields['GIS Coordinate (from Drop off location 3)']] : []),
+                dropOffLocation4: Array.isArray(r.fields['Drop off location 4']) ? r.fields['Drop off location 4'][0] : (r.fields['Drop off location 4'] || ''),
+                gisDropOffLocation4: Array.isArray(r.fields['GIS Coordinate (from Drop off location 4)']) ? r.fields['GIS Coordinate (from Drop off location 4)'] : (r.fields['GIS Coordinate (from Drop off location 4)'] ? [r.fields['GIS Coordinate (from Drop off location 4)']] : []),
+                dropOffLocation5: Array.isArray(r.fields['Drop off location 5']) ? r.fields['Drop off location 5'][0] : (r.fields['Drop off location 5'] || ''),
+                gisDropOffLocation5: Array.isArray(r.fields['GIS Coordinate (from Drop off location 5)']) ? r.fields['GIS Coordinate (from Drop off location 5)'] : (r.fields['GIS Coordinate (from Drop off location 5)'] ? [r.fields['GIS Coordinate (from Drop off location 5)']] : []),
                 updatedAt: Date.now()
             }))
         }

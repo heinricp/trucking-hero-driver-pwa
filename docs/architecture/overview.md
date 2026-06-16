@@ -1,7 +1,7 @@
 # Architecture Overview: Trucking Hero PWA
 
 ## 1. Introduction
-The Trucking Hero PWA is a modern, offline-first Progressive Web Application designed for truck drivers to manage their fuel expenses and view load information. It replaces legacy manual processes with a robust, mobile-first solution that works reliably even in areas with poor or no internet connectivity.
+The Trucking Hero PWA is a modern, offline-first Progressive Web Application designed for truck drivers to manage their fuel expenses and view detailed load information. It replaces legacy manual processes with a robust, mobile-first solution that works reliably even in areas with poor or no internet connectivity.
 
 ## 2. High-Level Design (HLD)
 
@@ -290,6 +290,7 @@ Represents a fuel expense record.
 **Load (`LoadRow`)**
 Stores information about assigned loads.
 - `pickupLocation1` & `dropOffLocation1`: These fields store the technical ID from Airtable, but are enriched with display names from the `locations` table during sync.
+- **Detailed Information:** Includes alternative routes, multiple pickup/drop-off locations, dates, times, and GIS coordinates for map integration.
 
 **Truck (`TruckRow`)**
 Stores vehicle details and validation parameters.

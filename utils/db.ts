@@ -93,6 +93,29 @@ export interface LoadRow {
   multipleDropOffLocations?: number
   multipleLoadsDriverUpdate?: string
   updatedAt: number
+  // New fields for load details
+  altRoutePickup?: string
+  altRouteDropOff?: string
+  altScaleSampleLocation?: string
+  gisAltScaleSampleLocation?: string[]
+  gisPickupLocation1?: string[]
+  pickupDate?: string
+  pickupTime?: string
+  pickupLocation2?: string
+  gisPickupLocation2?: string[]
+  pickupLocation3?: string
+  gisPickupLocation3?: string[]
+  gisDropOffLocation1?: string[]
+  dropOffDate?: string
+  dropoffTime?: string
+  dropOffLocation2?: string
+  gisDropOffLocation2?: string[]
+  dropOffLocation3?: string
+  gisDropOffLocation3?: string[]
+  dropOffLocation4?: string
+  gisDropOffLocation4?: string[]
+  dropOffLocation5?: string
+  gisDropOffLocation5?: string[]
 }
 
 export interface LocationRow {
@@ -178,7 +201,7 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(12).stores({ // Bumped version for Truck Validation fields
+    this.version(13).stores({ // Bumped version for Load Detail fields
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',

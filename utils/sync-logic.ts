@@ -321,7 +321,14 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
         truckingHeroClientName: heroClientMap.get(l.truckingHeroClientId || '') || l.truckingHeroClientId || '',
         loadClientName: clientMap.get(l.loadClientId || '') || l.loadClientName || '',
         pickupLocation1: locationMap.get(l.pickupLocation1 || '') || l.pickupLocation1 || '',
-        dropOffLocation1: locationMap.get(l.dropOffLocation1 || '') || l.dropOffLocation1 || ''
+        dropOffLocation1: locationMap.get(l.dropOffLocation1 || '') || l.dropOffLocation1 || '',
+        altScaleSampleLocation: locationMap.get(l.altScaleSampleLocation || '') || l.altScaleSampleLocation || '',
+        pickupLocation2: locationMap.get(l.pickupLocation2 || '') || l.pickupLocation2 || '',
+        pickupLocation3: locationMap.get(l.pickupLocation3 || '') || l.pickupLocation3 || '',
+        dropOffLocation2: locationMap.get(l.dropOffLocation2 || '') || l.dropOffLocation2 || '',
+        dropOffLocation3: locationMap.get(l.dropOffLocation3 || '') || l.dropOffLocation3 || '',
+        dropOffLocation4: locationMap.get(l.dropOffLocation4 || '') || l.dropOffLocation4 || '',
+        dropOffLocation5: locationMap.get(l.dropOffLocation5 || '') || l.dropOffLocation5 || ''
       }))
 
       await db.loads.clear()

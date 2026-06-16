@@ -52,6 +52,10 @@
 
       <!-- Actions (F3.1) -->
       <div class="actions-grid">
+        <button class="action-btn" :disabled="!currentLoad" @click="viewLoadDetails">
+          <span class="icon">📋</span>
+          <span class="label">View Load Details</span>
+        </button>
         <button class="action-btn" @click="addFuelExpense">
           <span class="icon">⛽</span>
           <span class="label">Add Fuel Expense</span>
@@ -123,6 +127,10 @@ onMounted(async () => {
 
 function goToSettings() {
   navigateTo('/settings')
+}
+
+function viewLoadDetails() {
+  navigateTo('/load-details')
 }
 
 function addFuelExpense() {
@@ -296,6 +304,12 @@ function viewHistory() {
 
 .action-btn:hover {
   filter: brightness(0.9);
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
 }
 
 .action-btn.outline {
