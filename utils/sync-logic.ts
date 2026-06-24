@@ -305,7 +305,7 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     }
 
     // 7. Loads
-    const loadData = await fetchFn<{ loads: LoadRow[] }>('/api/sync/loads', { headers })
+    const loadData = await fetchFn<{ loads: any[] }>('/api/sync/loads', { headers })
     if (loadData.loads) {
       const trucks = await db.trucks.toArray()
       const truckMap = new Map(trucks.map(t => [t.id, t.name]))
@@ -316,26 +316,64 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
       const locations = await db.locations.toArray()
       const locationMap = new Map(locations.map(l => [l.id, l.name]))
 
-      const enrichedLoads = loadData.loads.map(l => ({
-        ...l,
-        truckName: truckMap.get(l.truckId) || l.truckName || 'Unknown Truck',
-        truckingHeroClientName: heroClientMap.get(l.truckingHeroClientId || '') || l.truckingHeroClientId || '',
-        loadClientName: clientMap.get(l.loadClientId || '') || l.loadClientName || '',
-        pickupLocation1: locationMap.get(l.pickupLocation1 || '') || l.pickupLocation1 || '',
-        dropOffLocation1: locationMap.get(l.dropOffLocation1 || '') || l.dropOffLocation1 || '',
-        altScaleSampleLocation: locationMap.get(l.altScaleSampleLocation || '') || l.altScaleSampleLocation || '',
-        pickupLocation2: locationMap.get(l.pickupLocation2 || '') || l.pickupLocation2 || '',
-        pickupLocation3: locationMap.get(l.pickupLocation3 || '') || l.pickupLocation3 || '',
-        dropOffLocation2: locationMap.get(l.dropOffLocation2 || '') || l.dropOffLocation2 || '',
-        dropOffLocation3: locationMap.get(l.dropOffLocation3 || '') || l.dropOffLocation3 || '',
-        dropOffLocation4: locationMap.get(l.dropOffLocation4 || '') || l.dropOffLocation4 || '',
-        dropOffLocation5: locationMap.get(l.dropOffLocation5 || '') || l.dropOffLocation5 || ''
-      }))
-
-      await db.loads.clear()
-      await db.loads.bulkPut(enrichedLoads)
+      const remoteIds = new Set(loadData.loads.map(l => l.id))
       
-      await log('info', `Background sync: ${enrichedLoads.length} loads synced`)
+      for (const l of loadData.loads) {
+        // Warning for multiple attachments
+        if (l.truckstopOrderDocuments && l.truckstopOrderDocuments.length > 1) {
+          await log('warn', `Multiple attachments exist for the load order: ${l.referenceNumber}`)
+        }
+
+        const local = await db.loads.get(l.id)
+        
+        const enriched: LoadRow = {
+          ...l,
+          truckName: truckMap.get(l.truckId) || l.truckName || 'Unknown Truck',
+          truckingHeroClientName: heroClientMap.get(l.truckingHeroClientId || '') || l.truckingHeroClientId || '',
+          loadClientName: clientMap.get(l.loadClientId || '') || l.loadClientName || '',
+          pickupLocation1: locationMap.get(l.pickupLocation1 || '') || l.pickupLocation1 || '',
+          dropOffLocation1: locationMap.get(l.dropOffLocation1 || '') || l.dropOffLocation1 || '',
+          altScaleSampleLocation: locationMap.get(l.altScaleSampleLocation || '') || l.altScaleSampleLocation || '',
+          pickupLocation2: locationMap.get(l.pickupLocation2 || '') || l.pickupLocation2 || '',
+          pickupLocation3: locationMap.get(l.pickupLocation3 || '') || l.pickupLocation3 || '',
+          dropOffLocation2: locationMap.get(l.dropOffLocation2 || '') || l.dropOffLocation2 || '',
+          dropOffLocation3: locationMap.get(l.dropOffLocation3 || '') || l.dropOffLocation3 || '',
+          dropOffLocation4: locationMap.get(l.dropOffLocation4 || '') || l.dropOffLocation4 || '',
+          dropOffLocation5: locationMap.get(l.dropOffLocation5 || '') || l.dropOffLocation5 || '',
+          truckstopOrderDocumentFilename: l.truckstopOrderDocumentFilename,
+          // Preserve blob if URL hasn't changed
+          truckstopOrderDocumentBlob: local?.truckstopOrderDocumentUrl === l.truckstopOrderDocumentUrl ? local.truckstopOrderDocumentBlob : undefined
+        }
+
+        // Download blob if needed
+        if (enriched.truckstopOrderDocumentUrl && !enriched.truckstopOrderDocumentBlob && (typeof navigator !== 'undefined' ? navigator.onLine : true)) {
+          try {
+            const res = await fetch(enriched.truckstopOrderDocumentUrl)
+            if (res.ok) {
+              enriched.truckstopOrderDocumentBlob = await res.blob()
+              await log('debug', `Downloaded Truckstop order document for load ${l.referenceNumber}`)
+            }
+          } catch (err) {
+            console.error('Failed to download load document:', err)
+          }
+        }
+        
+        // Remove the internal array before storing
+        delete (enriched as any).truckstopOrderDocuments
+        
+        await db.loads.put(enriched)
+      }
+
+      // Reconciliation: remove loads not in remote anymore
+      const localLoads = await db.loads.toArray()
+      for (const localLoad of localLoads) {
+        if (!remoteIds.has(localLoad.id)) {
+          await db.loads.delete(localLoad.id)
+          await log('info', `Reconciliation: Deleted load ${localLoad.referenceNumber} as it is missing from remote.`)
+        }
+      }
+
+      await log('info', `Background sync: ${loadData.loads.length} loads synced`)
     }
 
     // 8. Truck Expenses (Lookup data) - Moved out of the block to ensure it always runs

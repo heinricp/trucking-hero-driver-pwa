@@ -117,6 +117,9 @@ export interface LoadRow {
   dropOffLocation5?: string
   gisDropOffLocation5?: string[]
   noteDriverToManager?: string
+  truckstopOrderDocumentUrl?: string
+  truckstopOrderDocumentBlob?: Blob
+  truckstopOrderDocumentFilename?: string
 }
 
 export interface LocationRow {
@@ -202,7 +205,7 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(13).stores({ // Bumped version for Load Detail fields
+    this.version(14).stores({ // Bumped version for Load Detail fields and filename support
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',

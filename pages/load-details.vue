@@ -21,6 +21,15 @@
             <p>Load details for load <span class="emphasized">{{ load.referenceNumber }}</span></p>
           </div>
 
+          <div v-if="load.truckstopOrderDocumentUrl || load.truckstopOrderDocumentBlob" class="detail-block with-map">
+            <div class="text-info">
+              <p>Truckstop order document:</p>
+            </div>
+            <button type="button" class="icon-btn" title="View Document" @click="viewDocument">
+              📄
+            </button>
+          </div>
+
           <div v-if="load.altRoutePickup" class="detail-block">
             <p>Alternative route to pickup: <span class="emphasized">{{ load.altRoutePickup }}</span></p>
           </div>
@@ -170,6 +179,23 @@ function openMap(gis: string[] | undefined) {
     targetUrl = `https://${targetUrl}`
   }
   window.open(targetUrl, '_blank')
+}
+
+function viewDocument() {
+  if (!load.value) return
+  
+  if (load.value.truckstopOrderDocumentBlob) {
+    const url = URL.createObjectURL(load.value.truckstopOrderDocumentBlob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = load.value.truckstopOrderDocumentFilename || 'truckstop-order'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    setTimeout(() => URL.revokeObjectURL(url), 100)
+  } else if (load.value.truckstopOrderDocumentUrl) {
+    window.open(load.value.truckstopOrderDocumentUrl, '_blank')
+  }
 }
 </script>
 
