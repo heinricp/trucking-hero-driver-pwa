@@ -56,6 +56,7 @@
 
           <div v-if="load.pickupLocation2" class="detail-block with-map">
             <div class="text-info">
+              <p>Pickup location 2:</p>
               <p><span class="emphasized">{{ load.pickupLocation2 }}</span></p>
             </div>
             <button v-if="load.gisPickupLocation2?.length" type="button" class="icon-btn" title="Open in Maps" @click="openMap(load.gisPickupLocation2)">
@@ -65,6 +66,7 @@
 
           <div v-if="load.pickupLocation3" class="detail-block with-map">
             <div class="text-info">
+              <p>Pickup location 3:</p>
               <p><span class="emphasized">{{ load.pickupLocation3 }}</span></p>
             </div>
             <button v-if="load.gisPickupLocation3?.length" type="button" class="icon-btn" title="Open in Maps" @click="openMap(load.gisPickupLocation3)">
@@ -89,6 +91,7 @@
 
           <div v-if="load.dropOffLocation2" class="detail-block with-map">
             <div class="text-info">
+              <p>Drop off location 2:</p>
               <p><span class="emphasized">{{ load.dropOffLocation2 }}</span></p>
             </div>
             <button v-if="load.gisDropOffLocation2?.length" type="button" class="icon-btn" title="Open in Maps" @click="openMap(load.gisDropOffLocation2)">
@@ -98,6 +101,7 @@
 
           <div v-if="load.dropOffLocation3" class="detail-block with-map">
             <div class="text-info">
+              <p>Drop off location 3:</p>
               <p><span class="emphasized">{{ load.dropOffLocation3 }}</span></p>
             </div>
             <button v-if="load.gisDropOffLocation3?.length" type="button" class="icon-btn" title="Open in Maps" @click="openMap(load.gisDropOffLocation3)">
@@ -107,6 +111,7 @@
 
           <div v-if="load.dropOffLocation4" class="detail-block with-map">
             <div class="text-info">
+              <p>Drop off location 4:</p>
               <p><span class="emphasized">{{ load.dropOffLocation4 }}</span></p>
             </div>
             <button v-if="load.gisDropOffLocation4?.length" type="button" class="icon-btn" title="Open in Maps" @click="openMap(load.gisDropOffLocation4)">
@@ -116,6 +121,7 @@
 
           <div v-if="load.dropOffLocation5" class="detail-block with-map">
             <div class="text-info">
+              <p>Drop off location 5:</p>
               <p><span class="emphasized">{{ load.dropOffLocation5 }}</span></p>
             </div>
             <button v-if="load.gisDropOffLocation5?.length" type="button" class="icon-btn" title="Open in Maps" @click="openMap(load.gisDropOffLocation5)">
