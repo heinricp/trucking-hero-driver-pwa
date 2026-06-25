@@ -650,7 +650,20 @@ function viewDocument(order: OrderRow) {
   if (order.supplierOrderDocBlob) {
     try {
       const url = URL.createObjectURL(order.supplierOrderDocBlob)
-      window.open(url, '_blank')
+      const viewableTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'text/plain']
+      const isViewable = viewableTypes.includes(order.supplierOrderDocBlob.type)
+      
+      if (isViewable) {
+        window.open(url, '_blank')
+      } else {
+        const link = document.createElement('a')
+        link.href = url
+        link.download = order.supplierOrderDocFilename || 'supplier-order-doc'
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        setTimeout(() => URL.revokeObjectURL(url), 100)
+      }
     } catch (e) {
       console.error('Failed to open local document:', e)
       if (order.supplierOrderDocUrl) openUrl(order.supplierOrderDocUrl)

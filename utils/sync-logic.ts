@@ -249,11 +249,26 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
           pumpPhoto2Blob: local?.pumpPhoto2Blob,
           slipPhotoBlob: local?.slipPhotoBlob,
           supplierOrderDocBlob: local?.supplierOrderDocBlob,
+          supplierOrderDocFilename: order.supplierOrderDocFilename,
           // Merge remote URLs if available from API
           odometerPhotoUrls: order.odometerPhotoUrls || local?.odometerPhotoUrls,
           pumpPhotoUrls: order.pumpPhotoUrls || local?.pumpPhotoUrls,
           slipPhotoUrls: order.slipPhotoUrls || local?.slipPhotoUrls
         }
+
+        // Download blob if needed
+        if (enriched.supplierOrderDocUrl && !enriched.supplierOrderDocBlob && (typeof navigator !== 'undefined' ? navigator.onLine : true)) {
+          try {
+            const res = await fetch(enriched.supplierOrderDocUrl)
+            if (res.ok) {
+              enriched.supplierOrderDocBlob = await res.blob()
+              await log('debug', `Downloaded Supplier order doc for order ${order.id}`)
+            }
+          } catch (err) {
+            console.error('Failed to download supplier order document:', err)
+          }
+        }
+
         await db.orders.put(enriched)
       }
 

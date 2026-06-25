@@ -33,6 +33,7 @@ export interface OrderRow {
   supplierOrderNr?: string
   supplierOrderDocUrl?: string
   supplierOrderDocBlob?: Blob
+  supplierOrderDocFilename?: string
   litersPumped?: number
   odometer?: number
   odometerPhotoBlob?: Blob
@@ -205,7 +206,7 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(14).stores({ // Bumped version for Load Detail fields and filename support
+    this.version(15).stores({ // Bumped version for Load Detail fields and filename support
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt',

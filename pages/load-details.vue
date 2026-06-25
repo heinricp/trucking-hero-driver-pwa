@@ -186,13 +186,20 @@ function viewDocument() {
   
   if (load.value.truckstopOrderDocumentBlob) {
     const url = URL.createObjectURL(load.value.truckstopOrderDocumentBlob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = load.value.truckstopOrderDocumentFilename || 'truckstop-order'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    setTimeout(() => URL.revokeObjectURL(url), 100)
+    const viewableTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'text/plain']
+    const isViewable = viewableTypes.includes(load.value.truckstopOrderDocumentBlob.type)
+    
+    if (isViewable) {
+      window.open(url, '_blank')
+    } else {
+      const link = document.createElement('a')
+      link.href = url
+      link.download = load.value.truckstopOrderDocumentFilename || 'truckstop-order'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      setTimeout(() => URL.revokeObjectURL(url), 100)
+    }
   } else if (load.value.truckstopOrderDocumentUrl) {
     window.open(load.value.truckstopOrderDocumentUrl, '_blank')
   }

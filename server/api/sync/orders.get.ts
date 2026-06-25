@@ -55,6 +55,7 @@ export default defineEventHandler(async (event) => {
                 updatedAt: r.fields['Date and time'] ? new Date(r.fields['Date and time']).getTime() : Date.now(),
                 supplierOrderNr: r.fields['Supplier order nr'],
                 supplierOrderDocUrl: r.fields['Supplier order doc']?.[0]?.url,
+                supplierOrderDocFilename: r.fields['Supplier order doc']?.[0]?.filename,
                 litersPumped: (r.fields['Liters pumped'] !== undefined && r.fields['Liters pumped'] !== null && r.fields['Liters pumped'] !== '') ? parseFloat(r.fields['Liters pumped']) : undefined,
                 odometer: r.fields['Odometer'] ? parseInt(r.fields['Odometer']) : undefined,
                 odometerPhotoUrls: r.fields['Odometer photo']?.map((att: any) => att.url) || [],
