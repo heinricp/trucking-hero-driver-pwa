@@ -232,7 +232,7 @@ Drivers can send short text notes to their managers regarding their current load
 - **Content:** A single large text field for entering messages.
 - **Validation:** 
     - The note cannot be empty.
-    - Maximum character limit: 1,000 characters.
+    - Maximum character limit: 500 characters.
     - Real-time character count display.
 - **Offline Support:** 
     - Saves immediately to the local `loads` table.

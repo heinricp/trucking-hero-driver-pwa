@@ -82,7 +82,7 @@ describe('AddNote.vue', () => {
     const textarea = wrapper.find('textarea')
     await textarea.setValue('Hello manager')
     
-    expect(wrapper.find('.character-count').text()).toContain('13 / 1000')
+    expect(wrapper.find('.character-count').text()).toContain('13 / 500')
     
     const submitBtn = wrapper.find('.btn-submit')
     expect(submitBtn.attributes('disabled')).toBeUndefined()
@@ -109,7 +109,7 @@ describe('AddNote.vue', () => {
     await wrapper.find('.btn-clear').trigger('click')
     
     expect(textarea.element.value).toBe('')
-    expect(wrapper.find('.character-count').text()).toContain('0 / 1000')
+    expect(wrapper.find('.character-count').text()).toContain('0 / 500')
   })
 
   it('should save to Dexie and syncQueue on submit', async () => {

@@ -153,7 +153,7 @@ To prevent the local IndexedDB from growing indefinitely and ensure data consist
 - **Smart Truck Selection:** The truck selection UI dynamically filters vehicles based on active loads. If a driver has an assigned load, they only see that specific truck. Otherwise, they see the full fleet.
 - **Photos & Multi-photo Support:** The application supports multiple attachments per photo field (e.g., multiple pump photos).
 - **Local-First Display:** When viewing orders, the app prioritizes local `Blob` images for instant offline access. If local blobs are missing, it falls back to remote URLs synced from Airtable.
-- **Driver Notes:** Allows drivers to send real-time text notes to managers regarding their active loads, with a 1,000-character limit and offline support.
+- **Driver Notes:** Allows drivers to send real-time text notes to managers regarding their active loads, with a 500-character limit and offline support.
 - **Source Indicators:** Displayed photos include a badge indicating if they are "Local" (📱) or "Central" (☁️) from Airtable.
 
 ### 4. Troubleshooting: Stale UI or Assets

@@ -21,11 +21,11 @@
             v-model="noteText"
             class="note-textarea"
             placeholder="Type your note here..."
-            maxlength="1000"
-            rows="10"
+            maxlength="500"
+            rows="6"
           ></textarea>
-          <div class="character-count" :class="{ 'at-limit': noteText.length >= 1000 }">
-            {{ noteText.length }} / 1000 characters
+          <div class="character-count" :class="{ 'at-limit': noteText.length >= 500 }">
+            {{ noteText.length }} / 500 characters
           </div>
 
           <div class="button-group">
@@ -206,7 +206,7 @@ async function submitNote() {
   font-family: inherit;
   font-size: 1rem;
   resize: vertical;
-  min-height: 200px;
+  min-height: 120px;
 }
 
 .note-textarea:focus {
