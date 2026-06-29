@@ -153,17 +153,24 @@ import { useRouter } from 'vue-router'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type LoadRow } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow } from '~/composables/useDb'
 
 const db = useDb()
 const router = useRouter()
+
+const profile = useObservable<ProfileRow>(
+  liveQuery(() => db.profile.get('me')) as any
+)
 
 const loads = useObservable<LoadRow[]>(
   liveQuery(() => db.loads.toArray()) as any,
   { initialValue: [] }
 )
 
-const load = computed(() => loads.value[0])
+const load = computed(() => {
+  if (!profile.value || loads.value.length === 0) return loads.value[0]
+  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+})
 
 function goHome() {
   router.push('/')

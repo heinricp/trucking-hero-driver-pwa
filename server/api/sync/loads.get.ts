@@ -3,29 +3,26 @@ export default defineEventHandler(async (event) => {
     const { fetchTable } = useAirtable()
 
     try {
-        // 1. Get User's Current Load reference
+        // 1. Get User's Username for load filtering
         const userResponse: any = await fetchTable('Users', {
             filterByFormula: `RECORD_ID() = '${userId}'`,
-            fields: ['Current load']
+            fields: ['Username']
         })
         
         if (!userResponse.records || userResponse.records.length === 0) {
             return { error: 'User not found' }
         }
 
-        const userFields = userResponse.records[0].fields
-        const currentLoadRaw = userFields['Current load']
-        const currentLoadRef = Array.isArray(currentLoadRaw) ? currentLoadRaw[0] : (currentLoadRaw || null)
-
-        if (!currentLoadRef) {
-            return { loads: [] } // No current load assigned
+        const username = userResponse.records[0].fields['Username']
+        if (!username) {
+            return { loads: [] }
         }
+        const escapedUsername = username.replace(/'/g, "''")
 
-        // 2. Fetch the specific Load by its Reference Number
-        // We filter by reference number and ensure it's not marked as done
-        // We also optionally verify the client if clientName is available
+        // 2. Fetch Loads where user is Driver OR Driver taking over
+        // We ensure the load is not marked as done
         let filterFormula = `AND(` +
-            `{Our reference number} = '${currentLoadRef}', ` +
+            `OR({Driver} = '${escapedUsername}', {Driver taking over} = '${escapedUsername}'), ` +
             `{Multiple loads driver update} != 'Done with loads trip'` +
         `)`
         
@@ -33,7 +30,7 @@ export default defineEventHandler(async (event) => {
             // Adding client filter for extra security as per Requirement 3.5
             const escapedClientName = clientName.replace(/'/g, "''")
             filterFormula = `AND(` +
-                `{Our reference number} = '${currentLoadRef}', ` +
+                `OR({Driver} = '${escapedUsername}', {Driver taking over} = '${escapedUsername}'), ` +
                 `{Multiple loads driver update} != 'Done with loads trip', ` +
                 `SEARCH('${escapedClientName}', {Trucking hero clients} & "")` +
             `)`
@@ -76,7 +73,10 @@ export default defineEventHandler(async (event) => {
                 'Drop off location 5',
                 'GIS Coordinate (from Drop off location 5)',
                 'Note Driver to Manager',
-                'Truckstop order document'
+                'Truckstop order document',
+                'Driver',
+                'Driver taking over',
+                'Initial driver'
             ]
         })
 
@@ -122,6 +122,9 @@ export default defineEventHandler(async (event) => {
                 truckstopOrderDocumentUrl: r.fields['Truckstop order document']?.[0]?.url,
                 truckstopOrderDocumentFilename: r.fields['Truckstop order document']?.[0]?.filename,
                 truckstopOrderDocuments: r.fields['Truckstop order document'],
+                driverId: Array.isArray(r.fields['Driver']) ? r.fields['Driver'][0] : (r.fields['Driver'] || ''),
+                driverTakingOverId: Array.isArray(r.fields['Driver taking over']) ? r.fields['Driver taking over'][0] : (r.fields['Driver taking over'] || ''),
+                initialDriverId: Array.isArray(r.fields['Initial driver']) ? r.fields['Initial driver'][0] : (r.fields['Initial driver'] || ''),
                 updatedAt: Date.now()
             }))
         }

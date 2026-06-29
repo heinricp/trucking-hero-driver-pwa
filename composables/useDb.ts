@@ -6,6 +6,8 @@ export function useDb() {
   return db
 }
 
+export { log } from '~/utils/db'
+
 export async function upsertProfile(row: ProfileRow) {
   await db.profile.put(row)
 }

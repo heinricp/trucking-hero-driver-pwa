@@ -1,4 +1,4 @@
-import { db, log, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type LocationRow, type ClientRow, type TruckExpenseRow } from './db'
+import { db, log, type LoadRow, type ProfileRow, type TruckRow, type OrderRow, type RefuelingLocationRow, type TruckingHeroClientRow, type LocationRow, type ClientRow, type TruckExpenseRow, type UserRow } from './db'
 
 export async function getAuthHeader() {
   const profile = await db.profile.get('me')
@@ -218,6 +218,14 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
       await log('debug', `Synced ${truckData.trucks.length} trucks from remote.`)
     }
 
+    // 2.1 Users
+    const userData = await fetchFn<{ users: UserRow[] }>('/api/sync/users', { headers })
+    if (userData.users) {
+      await db.users.clear()
+      await db.users.bulkPut(userData.users)
+      await log('debug', `Synced ${userData.users.length} users from remote.`)
+    }
+
     // 3. Orders
     const orderData = await fetchFn<{ orders: OrderRow[] }>('/api/sync/orders', { headers })
     if (orderData.orders) {
@@ -324,6 +332,8 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     if (loadData.loads) {
       const trucks = await db.trucks.toArray()
       const truckMap = new Map(trucks.map(t => [t.id, t.name]))
+      const users = await db.users.toArray()
+      const userMap = new Map(users.map(u => [u.id, u.name]))
       const heroClients = await db.truckingHeroClients.toArray()
       const heroClientMap = new Map(heroClients.map(c => [c.id, c.name]))
       const clients = await db.clients.toArray()
@@ -344,6 +354,9 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
         const enriched: LoadRow = {
           ...l,
           truckName: truckMap.get(l.truckId) || l.truckName || 'Unknown Truck',
+          driverName: userMap.get(l.driverId || '') || l.driverName || '',
+          driverTakingOverName: userMap.get(l.driverTakingOverId || '') || l.driverTakingOverName || '',
+          initialDriverName: userMap.get(l.initialDriverId || '') || l.initialDriverName || '',
           truckingHeroClientName: heroClientMap.get(l.truckingHeroClientId || '') || l.truckingHeroClientId || '',
           loadClientName: clientMap.get(l.loadClientId || '') || l.loadClientName || '',
           pickupLocation1: locationMap.get(l.pickupLocation1 || '') || l.pickupLocation1 || '',
@@ -357,7 +370,7 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
           dropOffLocation5: locationMap.get(l.dropOffLocation5 || '') || l.dropOffLocation5 || '',
           truckstopOrderDocumentFilename: l.truckstopOrderDocumentFilename,
           // Preserve blob if URL hasn't changed
-          truckstopOrderDocumentBlob: local?.truckstopOrderDocumentUrl === l.truckstopOrderDocumentUrl ? local.truckstopOrderDocumentBlob : undefined
+          truckstopOrderDocumentBlob: local?.truckstopOrderDocumentUrl === l.truckstopOrderDocumentUrl ? local?.truckstopOrderDocumentBlob : undefined
         }
 
         // Download blob if needed

@@ -68,6 +68,10 @@
           <span class="icon">💸</span>
           <span class="label">Add Other Expense</span>
         </button>
+        <button class="action-btn" :disabled="!canChangeDriver" @click="changeDriver">
+          <span class="icon">👤🔄</span>
+          <span class="label">Change Driver</span>
+        </button>
         <button class="action-btn outline full-width" @click="viewHistory">
           <span class="icon">📜</span>
           <span class="label">View History</span>
@@ -101,7 +105,16 @@ const loads = useObservable<LoadRow[]>(
   { initialValue: [] }
 )
 
-const currentLoad = computed(() => loads.value[0])
+const currentLoad = computed(() => {
+  if (!profile.value || loads.value.length === 0) return loads.value[0]
+  // Find the load where the user is the current active Driver
+  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+})
+
+const canChangeDriver = computed(() => {
+  if (!currentLoad.value || !profile.value) return false
+  return !!currentLoad.value.driverTakingOverId && currentLoad.value.driverTakingOverId !== profile.value.airtableId
+})
 
 const statusText = computed(() => {
   if (isSyncing.value) return 'Syncing...'
@@ -154,6 +167,10 @@ function addFuelExpense() {
 
 function addOtherExpense() {
   navigateTo('/expenses/expense-add')
+}
+
+function changeDriver() {
+  navigateTo('/driver-change/initiate-driver-change')
 }
 
 function viewHistory() {

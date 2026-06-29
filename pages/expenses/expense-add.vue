@@ -118,10 +118,13 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useDb, type TruckRow, type TruckExpenseRow, type DriverExpenseRow, type LoadRow } from '~/composables/useDb'
+import { useDb, type TruckRow, type TruckExpenseRow, type DriverExpenseRow, type LoadRow, type ProfileRow } from '~/composables/useDb'
 import { log } from '~/utils/db'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
+import pkg from 'dexie'
+const { liveQuery } = pkg
+import { useObservable } from '@vueuse/rxjs'
 
 const router = useRouter()
 const db = useDb()
@@ -130,7 +133,16 @@ const appStore = useAppStore()
 
 const trucks = ref<TruckRow[]>([])
 const truckExpenses = ref<TruckExpenseRow[]>([])
-const loads = ref<LoadRow[]>([])
+
+const profile = useObservable<ProfileRow>(
+  liveQuery(() => db.profile.get('me')) as any
+)
+
+const loads = useObservable<LoadRow[]>(
+  liveQuery(() => db.loads.toArray()) as any,
+  { initialValue: [] }
+)
+
 const paymentOptions = ['Fleet card', 'Account', 'Credit/Debit card', 'EFT', 'Cash']
 
 const formData = reactive({
@@ -150,20 +162,21 @@ const selectedExpense = computed(() =>
   truckExpenses.value.find(e => e.id === formData.expenseId)
 )
 
-const currentLoad = computed(() => loads.value[0])
+const currentLoad = computed(() => {
+  if (!profile.value || loads.value.length === 0) return loads.value[0]
+  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+})
 const isTruckLocked = computed(() => !!currentLoad.value)
 
 onMounted(async () => {
-  // Load trucks, expenses and loads from Dexie
-  const [trucksList, expensesList, loadsList] = await Promise.all([
+  // Load trucks and expenses from Dexie
+  const [trucksList, expensesList] = await Promise.all([
     db.trucks.toArray(),
-    db.truckExpenses.toArray(),
-    db.loads.toArray()
+    db.truckExpenses.toArray()
   ])
   
   trucks.value = trucksList
   truckExpenses.value = expensesList
-  loads.value = loadsList
 
   // Default truck from current load
   if (currentLoad.value?.truckId) {

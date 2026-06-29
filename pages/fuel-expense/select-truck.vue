@@ -95,10 +95,14 @@ const allTrucks = useObservable<TruckRow[]>(
 )
 
 // Computed logic for truck selection
+const currentLoad = computed(() => {
+  if (!profile.value || loads.value.length === 0) return loads.value[0]
+  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+})
+
 const assignedTruck = computed(() => {
-  const currentLoad = loads.value[0]
-  if (!currentLoad?.truckId || !allTrucks.value) return null
-  return allTrucks.value.find(t => t.id === currentLoad.truckId) || null
+  if (!currentLoad.value?.truckId || !allTrucks.value) return null
+  return allTrucks.value.find(t => t.id === currentLoad.value.truckId) || null
 })
 
 const assignedTruckMatchesSearch = computed(() => {

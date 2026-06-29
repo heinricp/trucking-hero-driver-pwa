@@ -1,8 +1,8 @@
 # Trucking Hero - PWA Specification
 
-**Version: 3.6**
+**Version: 3.7**
 
-**Date: 2026-06-16**
+**Date: 2026-06-26**
 
 ## 1. Introduction
 
@@ -244,20 +244,22 @@ Drivers can send short text notes to their managers regarding their current load
 
 ---
 
-### 5.5. Detailed Load Information
-Provides drivers with comprehensive details about their currently assigned load to facilitate efficient navigation and planning.
+### 5.7. Driver Change (Handover)
+Allows a driver to initiate a truck change process directly from the app, handing over the current vehicle to another designated driver.
 
-#### 5.5.1. Requirements
-- **Access:** Via "View Load Details" button on the Home page.
-- **Button Behavior:** The button is disabled if no active load is assigned to the driver.
-- **Content Display:**
-    - Reference Number
-    - Alternative Routes (Pickup and Drop-off)
-    - Specific Locations (Alternative scale/sample, multiple Pickup/Drop-off points)
-    - Estimated Dates and Times
-- **Conditional Visibility:** Lines are only displayed if data is available for that specific field.
-- **Map Integration:** Each specific location includes a "📍" pindrop button.
-- **Navigation:** Clicking the pindrop button opens the location coordinates or URL in the device's default mapping application (Google Maps).
-- **Offline Access:** All load details are stored in the local `loads` table and are available without an internet connection.
-
----
+#### 5.7.1. Requirements
+- **Access:** Via "Change Driver" button on the Home page.
+- **Availability:** The button is only enabled if:
+    - A `Driver taking over` is assigned to the current load.
+    - The `Driver taking over` is not the current driver.
+- **Process:**
+    1. Clicking the button navigates to a confirmation page.
+    2. The driver is presented with a dynamic message explaining the handover.
+    3. **Context-Aware Logic:** If the current driver is assigned to take over another truck for the same client, the message extends to inform them of their next assignment.
+    4. Two-step confirmation process to prevent accidental handovers.
+- **Offline Mutation:**
+    - Updates local `loads` record immediately.
+    - Sequential field copy: `Initial driver` = `Driver`, then `Driver` = `Driver taking over`.
+    - Record status set to `pending`.
+- **Sync Integration:** Adds an update task to `syncQueue` targeting the `LoadsOrders` table.
+- **Audit Trail:** Key stages (initiation, confirmation, success/failure) are logged to the local `logs` table.

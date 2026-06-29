@@ -78,11 +78,24 @@ export interface ClientRow {
   updatedAt: number
 }
 
+export interface UserRow {
+  id: string
+  name: string
+  truckingHeroClientId: string[]
+  updatedAt: number
+}
+
 export interface LoadRow {
   id: string
   referenceNumber: number
   truckId: string
   truckName: string
+  driverId?: string
+  driverName?: string
+  driverTakingOverId?: string
+  driverTakingOverName?: string
+  initialDriverId?: string
+  initialDriverName?: string
   latestNote?: string
   truckingHeroClientId?: string
   truckingHeroClientName?: string
@@ -121,6 +134,7 @@ export interface LoadRow {
   truckstopOrderDocumentUrl?: string
   truckstopOrderDocumentBlob?: Blob
   truckstopOrderDocumentFilename?: string
+  status?: 'pending' | 'synced' | 'failed'
 }
 
 export interface LocationRow {
@@ -197,6 +211,7 @@ export class HeroDb extends Dexie {
   clients!: Table<ClientRow, string>
   locations!: Table<LocationRow, string>
   trucks!: Table<TruckRow, string>
+  users!: Table<UserRow, string>
   truckExpenses!: Table<TruckExpenseRow, string>
   driverExpenses!: Table<DriverExpenseRow, string>
   refuelingLocations!: Table<RefuelingLocationRow, string>
@@ -206,13 +221,14 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(15).stores({ // Bumped version for Load Detail fields and filename support
+    this.version(17).stores({
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
-      loads: 'id, truckId, updatedAt',
+      loads: 'id, truckId, updatedAt, status',
       clients: 'id, name, updatedAt',
       locations: 'id, name, updatedAt',
       trucks: 'id, reg, name, updatedAt',
+      users: 'id, name, updatedAt',
       truckExpenses: 'id, expenseType, activeStatus, updatedAt',
       driverExpenses: 'id, updatedAt, status, truckId, expenseId',
       refuelingLocations: 'id, shortName, updatedAt',

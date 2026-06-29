@@ -227,6 +227,37 @@ graph TD
 - **Load-Dependent Blocks:** If a driver has an active load (synced to the `loads` table), they are restricted to selecting the truck associated with that load. This prevents accidental data entry against incorrect vehicles.
 - **Fallback to Full Fleet:** If no load is active, the driver can search and select from all trucks available in the `trucks` table.
 - **Reactive Filtering:** Both scenarios support real-time searching by truck name or registration number.
+- **Source Badging:** Photos are explicitly labeled as "Local" (📱) or "Central" (☁️) to inform the user of the data source.
+
+#### 2.3.8 Driver Change Sync Process
+The driver change process uses a dedicated status interceptor page to manage the two-phase synchronization required for Airtable backend automations to complete.
+
+```mermaid
+sequenceDiagram
+    participant Driver as Driver (PWA)
+    participant SyncStatus as Sync Status Page
+    participant DB as IndexedDB (Dexie)
+    participant BFF as Nuxt BFF
+    participant AT as Airtable
+    
+    Driver->>Driver: Initiate Driver Change
+    Driver->>DB: Atomic Transaction: Swap IDs & Set 'pending'
+    Driver->>SyncStatus: Route to /driver-change/driver-change-sync
+    
+    Note over SyncStatus: Phase 1: Push Changes
+    SyncStatus->>BFF: processSyncQueue()
+    BFF->>AT: Update LoadsOrders (PATCH)
+    AT-->>BFF: 200 OK
+    
+    Note over SyncStatus: Phase 2: Fetch Results
+    SyncStatus->>SyncStatus: Wait for AT automation (3s)
+    SyncStatus->>BFF: syncLoads(force)
+    BFF->>AT: Get LoadsOrders (GET)
+    AT-->>BFF: Loads data (mutated by automation)
+    BFF->>DB: Update local loads
+    
+    SyncStatus->>Driver: Redirect to Home (/)
+```
 
 ### 2.4 Authentication Flow (Magic Link)
 1. **Request:** User enters email -> BFF validates user existence -> BFF generates token/expiry -> Airtable stores token.
@@ -247,10 +278,11 @@ The application uses **Dexie.js** to manage IndexedDB. All data displayed in the
 | `profile` | `id` | - | Stores current user profile and session metadata. |
 | `orders` | `id` | `updatedAt`, `status`, `truckId` | Fuel expense orders. |
 | `driverExpenses` | `id` | `updatedAt`, `status`, `truckId`, `expenseId` | Ad-hoc expenses captured by the driver. |
-| `loads` | `id` | `truckId`, `updatedAt` | Current and historical load information. |
+| `loads` | `id` | `truckId`, `updatedAt`, `status` | Current and historical load information. |
 | `clients` | `id` | `name`, `updatedAt` | Lookup table for clients. |
 | `locations` | `id` | `name`, `updatedAt` | Lookup table for location names. |
 | `trucks` | `id` | `reg`, `name`, `updatedAt` | List of available trucks. |
+| `users` | `id` | `name`, `updatedAt` | Lookup table for drivers/users. |
 | `truckExpenses` | `id` | `expenseType`, `activeStatus`, `updatedAt` | Lookup for available ad-hoc expense types. |
 | `refuelingLocations` | `id` | `shortName`, `updatedAt` | List of authorized refueling stations. |
 | `truckingHeroClients` | `id` | `name`, `updatedAt` | Organization/Client details. |
@@ -291,6 +323,9 @@ Represents a fuel expense record.
 Stores information about assigned loads.
 - `pickupLocation1` & `dropOffLocation1`: These fields store the technical ID from Airtable, but are enriched with display names from the `locations` table during sync.
 - `noteDriverToManager`: A field for the driver to capture notes for management, synced back to Airtable.
+- `driverId`, `driverTakingOverId`, `initialDriverId`: Technical IDs for driver handover.
+- `driverName`, `driverTakingOverName`, `initialDriverName`: Enriched display names for drivers.
+- `status`: Local synchronization state (`pending`, `synced`, `failed`).
 - **Detailed Information:** Includes alternative routes, multiple pickup/drop-off locations, dates, times, and GIS coordinates for map integration.
 
 **Truck (`TruckRow`)**
