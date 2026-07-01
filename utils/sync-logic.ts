@@ -47,7 +47,11 @@ export async function checkAndRefreshToken(fetchFn: typeof fetch | any = $fetch)
 }
 
 export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
-  const queue = await db.syncQueue.where('status').equals('pending').toArray()
+  // Pick up pending items or failed items with fewer than 5 retries
+  const queue = await db.syncQueue
+    .filter(item => item.status === 'pending' || (item.status === 'failed' && item.retries < 5))
+    .toArray()
+
   if (queue.length === 0) return
 
   await log('info', `Processing ${queue.length} items from syncQueue`)
@@ -67,13 +71,15 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
         }
 
         const blob = item.payload.blob
+        const contentType = blob.type || (item.payload.fileName.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg')
+
         if (blob.size > 5 * 1024 * 1024) {
           await db.syncQueue.update(item.id!, { status: 'failed', error: 'Image exceeds 5MB limit' })
           await log('error', `Sync failed for item ${item.id}: Image exceeds 5MB limit`)
           continue
         }
 
-        await log('debug', `Starting image upload: ${item.payload.fileName}`, { context: { size: blob.size } })
+        await log('debug', `Starting image upload: ${item.payload.fileName}`, { context: { size: blob.size, contentType } })
 
         const base64Content = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader()
@@ -89,7 +95,7 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
             recordId: item.recordId,
             fieldId: item.payload.fieldId,
             filename: item.payload.fileName,
-            contentType: blob.type,
+            contentType,
             file: base64Content
           }
         })

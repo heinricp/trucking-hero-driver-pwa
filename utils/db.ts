@@ -135,6 +135,20 @@ export interface LoadRow {
   truckstopOrderDocumentBlob?: Blob
   truckstopOrderDocumentFilename?: string
   status?: 'pending' | 'synced' | 'failed'
+  // Dynamic Flow & Summary Fields
+  numberInQueuePickup?: string
+  numberInQueueDropoff?: string
+  pickupTonEmpty?: number
+  pickupTonFull?: number
+  dropOffTonFull?: number
+  dropOffTonEmpty?: number
+  loadTypeFromGoods?: string
+  loadDocBlob?: Blob
+  loadDocFilename?: string
+  offloadDocBlob?: Blob
+  offloadDocFilename?: string
+  podDocBlob?: Blob
+  podDocFilename?: string
 }
 
 export interface LocationRow {
@@ -221,7 +235,7 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(17).stores({
+    this.version(18).stores({
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt, status',

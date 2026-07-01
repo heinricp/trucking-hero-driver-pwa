@@ -20,6 +20,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const { recordId, fieldId, filename, contentType, file } = body
+    console.log(`[DEBUG_LOG] Uploading attachment: ${filename} (${contentType}) to record ${recordId}, field ${fieldId}`)
 
     console.log(`[DEBUG_LOG] Received recordId: ${recordId}, fieldId: ${fieldId}`)
     if (file) {

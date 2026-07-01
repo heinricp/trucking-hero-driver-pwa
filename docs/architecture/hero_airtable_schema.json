@@ -4725,6 +4725,11 @@
                     "id": "viwyatWSZNIUj3wOQ",
                     "name": "LoadOrders by Client",
                     "type": "grid"
+                },
+                {
+                    "id": "viwgIuQBquXollPIo",
+                    "name": "LoadOrders by Our Ref",
+                    "type": "grid"
                 }
             ]
         },
@@ -7560,6 +7565,11 @@
                 {
                     "id": "viwY7xYHk89qSExzi",
                     "name": "Grid view",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwpo8q6R59W2alKE",
+                    "name": "App Logs by User",
                     "type": "grid"
                 }
             ]

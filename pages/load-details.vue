@@ -30,12 +30,22 @@
             </button>
           </div>
 
-          <div v-if="load.altRoutePickup" class="detail-block">
-            <p>Alternative route to pickup: <span class="emphasized">{{ load.altRoutePickup }}</span></p>
+          <div v-if="load.altRoutePickup" class="detail-block with-map">
+            <div class="text-info">
+              <p>Alternative route to pickup:</p>
+            </div>
+            <button type="button" class="icon-btn" title="Open in Maps" @click="openMap(load.altRoutePickup)">
+              📍
+            </button>
           </div>
 
-          <div v-if="load.altRouteDropOff" class="detail-block">
-            <p>Alternative route to drop off: <span class="emphasized">{{ load.altRouteDropOff }}</span></p>
+          <div v-if="load.altRouteDropOff" class="detail-block with-map">
+            <div class="text-info">
+              <p>Alternative route to drop off:</p>
+            </div>
+            <button type="button" class="icon-btn" title="Open in Maps" @click="openMap(load.altRouteDropOff)">
+              📍
+            </button>
           </div>
 
           <div v-if="load.altScaleSampleLocation" class="detail-block with-map">
@@ -176,10 +186,10 @@ function goHome() {
   router.push('/')
 }
 
-function openMap(gis: string[] | undefined) {
-  if (!gis || gis.length === 0) return
-  const url = gis[0]
-  if (!url) return
+function openMap(gis: string | string[] | undefined) {
+  if (!gis) return
+  const url = Array.isArray(gis) ? gis[0] : gis
+  if (!url || typeof url !== 'string') return
   
   let targetUrl = url.trim()
   if (targetUrl && !/^https?:\/\//i.test(targetUrl)) {

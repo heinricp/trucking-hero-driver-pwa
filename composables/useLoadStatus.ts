@@ -1,0 +1,176 @@
+import { computed, type Ref } from 'vue'
+import { type LoadRow, log } from '~/utils/db'
+import { useDb } from '~/composables/useDb'
+import { useSync } from '~/composables/useSync'
+
+export const LOAD_STATES = [
+  'Trip not started',
+  'En route to Pickup 1',
+  'Waiting at Pickup 1',
+  'Busy loading at Pickup 1',
+  'En route to Pickup 2',
+  'Waiting at Pickup 2',
+  'Busy loading  at Pickup 2', // Note: double space in Airtable
+  'En route to Pickup 3',
+  'Waiting at Pickup 3',
+  'Busy loading at Pickup 3',
+  'Done with all pickups',
+  'En route to Drop off 1',
+  'Waiting at  Drop off 1', // Note: double space
+  'Busy offloading at  Drop off 1', // Note: double space
+  'En route to  Drop off 2', // Note: double space
+  'Waiting at Drop off 2',
+  'Busy offloading at Drop off 2',
+  'En route to Drop off 3',
+  'Waiting at Drop off 3',
+  'Busy offloading at Drop off 3',
+  'En route to Drop off 4',
+  'Waiting at Drop off 4',
+  'Busy offloading at Drop off 4',
+  'En route to Drop off 5',
+  'Waiting at Drop off 5',
+  'Busy offloading at Drop off 5',
+  'Done with loads trip'
+] as const
+
+export type LoadStatus = typeof LOAD_STATES[number]
+
+export function useLoadStatus(load: Ref<LoadRow | undefined>) {
+  const currentStatus = computed(() => (load.value?.multipleLoadsDriverUpdate as LoadStatus) || 'Trip not started')
+
+  const nextStatus = computed(() => {
+    if (!load.value) return null
+
+    const currentIndex = LOAD_STATES.indexOf(currentStatus.value)
+    if (currentIndex === -1 || currentIndex === LOAD_STATES.length - 1) return null
+
+    let nextIdx = currentIndex + 1
+    
+    // Skip Logic
+    while (nextIdx < LOAD_STATES.length) {
+      const status = LOAD_STATES[nextIdx]
+      
+      // Pickup skipping
+      if (status.includes('Pickup 2') && !load.value.pickupLocation2) {
+        nextIdx++
+        continue
+      }
+      if (status.includes('Pickup 3') && !load.value.pickupLocation3) {
+        nextIdx++
+        continue
+      }
+      
+      // Drop off skipping
+      if (status.includes('Drop off 2') && !load.value.dropOffLocation2) {
+        nextIdx++
+        continue
+      }
+      if (status.includes('Drop off 3') && !load.value.dropOffLocation3) {
+        nextIdx++
+        continue
+      }
+      if (status.includes('Drop off 4') && !load.value.dropOffLocation4) {
+        nextIdx++
+        continue
+      }
+      if (status.includes('Drop off 5') && !load.value.dropOffLocation5) {
+        nextIdx++
+        continue
+      }
+      
+      break
+    }
+
+    return LOAD_STATES[nextIdx] || null
+  })
+
+  const isWaiting = computed(() => currentStatus.value.startsWith('Waiting at'))
+  
+  const needsQueueUpdate = computed(() => {
+    if (!isWaiting.value || !load.value) return false
+    
+    if (currentStatus.value.includes('Pickup')) {
+      return load.value.numberInQueuePickup !== '1'
+    }
+    if (currentStatus.value.includes('Drop off')) {
+      return load.value.numberInQueueDropoff !== '1'
+    }
+    
+    return false
+  })
+
+  const isSummaryTransition = computed(() => {
+    return nextStatus.value === 'Done with all pickups' || nextStatus.value === 'Done with loads trip'
+  })
+
+  const summaryPage = computed(() => {
+    const next = nextStatus.value
+    if (next === 'Done with all pickups') return '/load-status/load-status-pickup'
+    if (next === 'Done with loads trip') return '/load-status/load-status-dropoff'
+    return null
+  })
+
+  async function updateStatus(status: LoadStatus) {
+    if (!load.value) return
+    
+    const db = useDb()
+    const { addToSyncQueue } = useSync()
+
+    // 1. Update locally
+    await db.loads.update(load.value.id, {
+      multipleLoadsDriverUpdate: status,
+      updatedAt: Date.now()
+    })
+
+    // 2. Add to sync queue
+    await addToSyncQueue('loads', load.value.id, 'update', {
+      'Multiple loads driver update': status
+    })
+
+    await log('info', `Load status updated to: ${status}`, { 
+      context: { 
+        loadId: load.value.id, 
+        referenceNumber: load.value.referenceNumber 
+      } 
+    })
+  }
+
+  async function updateQueueNumber(type: 'Pickup' | 'Drop off', value: string) {
+    if (!load.value) return
+    
+    const db = useDb()
+    const { addToSyncQueue } = useSync()
+
+    const field = type === 'Pickup' ? 'numberInQueuePickup' : 'numberInQueueDropoff'
+    const airtableField = type === 'Pickup' ? 'Number in queue (Pickup)' : 'Number in queue (Drop off)'
+
+    // 1. Update locally
+    await db.loads.update(load.value.id, {
+      [field]: value,
+      updatedAt: Date.now()
+    })
+
+    // 2. Add to sync queue
+    await addToSyncQueue('loads', load.value.id, 'update', {
+      [airtableField]: value
+    })
+
+    await log('info', `Queue number updated for ${type}: ${value}`, { 
+      context: { 
+        loadId: load.value.id, 
+        referenceNumber: load.value.referenceNumber 
+      } 
+    })
+  }
+
+  return {
+    currentStatus,
+    nextStatus,
+    isWaiting,
+    needsQueueUpdate,
+    isSummaryTransition,
+    summaryPage,
+    updateStatus,
+    updateQueueNumber
+  }
+}

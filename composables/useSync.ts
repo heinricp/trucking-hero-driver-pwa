@@ -125,6 +125,68 @@ export function useSync() {
     }
   }
 
+  const addToSyncQueue = async (table: string, recordId: string, action: 'create' | 'update' | 'delete', payload: any) => {
+    // Separate fields from blobs
+    const fields: any = {}
+    const blobs: { fieldId: string, fileName: string, blob: Blob }[] = []
+
+    for (const [key, value] of Object.entries(payload)) {
+      if (value && typeof value === 'object' && 'blob' in value && 'filename' in value) {
+        // Mapping field names to IDs for images
+        let fieldId = ''
+        if (key.trim() === 'Load Doc') fieldId = 'fldy0IMgwUSrKkA8b'
+        else if (key.trim() === 'Offload Doc') fieldId = 'fldzGQSK3OgSYM6Br'
+        else if (key.trim() === 'POD Doc') fieldId = 'fldGIuJ7j4XQvCrTP'
+        
+        if (fieldId) {
+          blobs.push({ 
+            fieldId, 
+            fileName: (value as any).filename, 
+            blob: (value as any).blob 
+          })
+        }
+      } else {
+        fields[key] = value
+      }
+    }
+
+    // 1. Add blobs to queue as separate image tasks FIRST
+    for (const b of blobs) {
+      await db.syncQueue.add({
+        table,
+        recordId,
+        action: 'update',
+        payload: {
+          _isImage: true,
+          fieldId: b.fieldId,
+          fileName: b.fileName,
+          blob: b.blob
+        },
+        status: 'pending',
+        retries: 0,
+        ts: Date.now()
+      })
+    }
+
+    // 2. Add fields update to queue SECOND
+    if (Object.keys(fields).length > 0) {
+      await db.syncQueue.add({
+        table,
+        recordId,
+        action,
+        payload: fields,
+        status: 'pending',
+        retries: 0,
+        ts: Date.now()
+      })
+    }
+
+    // 3. Trigger sync if online
+    if (process.client && navigator.onLine) {
+      processSyncQueue()
+    }
+  }
+
   const startBackgroundSync = async () => {
     if (appStore.isSyncSuspended) {
       await log('warn', 'Sync is suspended. Aborting background sync start.')
@@ -200,6 +262,7 @@ export function useSync() {
     syncLoads,
     processSyncQueue,
     startBackgroundSync,
-    checkAndTriggerSync
+    checkAndTriggerSync,
+    addToSyncQueue
   }
 }

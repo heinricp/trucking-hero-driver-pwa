@@ -57,7 +57,7 @@ import { useRouter } from 'vue-router'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type LoadRow, type ProfileRow } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, log } from '~/composables/useDb'
 import { syncLoads } from '~/utils/sync-logic'
 import { useAppStore } from '~/stores/app'
 
@@ -119,6 +119,14 @@ async function submitNote() {
     // 3. Trigger sync (non-blocking)
     syncLoads().catch(console.error)
     
+    await log('info', 'Driver added a note to the load', {
+      context: {
+        loadId,
+        referenceNumber: load.value.referenceNumber,
+        noteLength: note.length
+      }
+    })
+
     appStore.showToast('Note saved successfully', 'success')
     
     // 4. Navigate home

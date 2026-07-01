@@ -50,8 +50,19 @@
         <div v-else class="muted">No active load assigned.</div>
       </div>
 
-      <!-- Actions (F3.1) -->
+      <!-- Actions Grid (7 buttons, 4 rows) -->
       <div class="actions-grid">
+        <!-- Row 1: Next Status Update Button -->
+        <button 
+          class="action-btn primary full-width status-update-btn" 
+          :disabled="!currentLoad || !nextStatus" 
+          @click="handleStatusUpdate"
+        >
+          <span class="icon">🚀</span>
+          <span class="label">{{ nextStatus ? `Change status from ${currentStatus} to ${nextStatus}` : 'No updates available' }}</span>
+        </button>
+
+        <!-- Row 2 -->
         <button class="action-btn" :disabled="!currentLoad" @click="addNote">
           <span class="icon">📝</span>
           <span class="label">Add a Note</span>
@@ -60,7 +71,9 @@
           <span class="icon">📋</span>
           <span class="label">View Load Details</span>
         </button>
-        <button class="action-btn" @click="addFuelExpense">
+
+        <!-- Row 3 -->
+        <button class="action-btn" :disabled="!currentLoad" @click="addFuelExpense">
           <span class="icon">⛽</span>
           <span class="label">Add Fuel Expense</span>
         </button>
@@ -68,17 +81,27 @@
           <span class="icon">💸</span>
           <span class="label">Add Other Expense</span>
         </button>
+
+        <!-- Row 4 -->
         <button class="action-btn" :disabled="!canChangeDriver" @click="changeDriver">
-          <span class="icon">👤🔄</span>
+          <span class="icon">🔄</span>
           <span class="label">Change Driver</span>
         </button>
-        <button class="action-btn outline full-width" @click="viewHistory">
+        <button class="action-btn outline" @click="viewHistory">
           <span class="icon">📜</span>
           <span class="label">View History</span>
         </button>
       </div>
 
     </div>
+
+    <QueueUpdateModal 
+      :show="showQueueModal" 
+      :current-queue="currentQueueValue"
+      :type="queueType"
+      @close="showQueueModal = false"
+      @save="onQueueUpdate"
+    />
   </div>
 </template>
 
@@ -90,10 +113,12 @@ import { useObservable } from '@vueuse/rxjs'
 import { useDb, type ProfileRow, type LoadRow } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
+import { useLoadStatus } from '~/composables/useLoadStatus'
 
 const db = useDb()
 const router = useRouter()
 const { startBackgroundSync, isSyncing, syncLoads } = useSync()
+const appStore = useAppStore()
 
 // Use liveQuery for reactive data from Dexie
 const profile = useObservable<ProfileRow>(
@@ -111,10 +136,58 @@ const currentLoad = computed(() => {
   return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
 })
 
+const { 
+  nextStatus, 
+  needsQueueUpdate, 
+  isSummaryTransition, 
+  summaryPage, 
+  updateStatus, 
+  updateQueueNumber,
+  currentStatus 
+} = useLoadStatus(currentLoad)
+
+const showQueueModal = ref(false)
+const queueType = computed(() => currentStatus.value.includes('Pickup') ? 'Pickup' : 'Drop off')
+const currentQueueValue = computed(() => {
+  if (!currentLoad.value) return '10+'
+  return queueType.value === 'Pickup' ? (currentLoad.value.numberInQueuePickup || '10+') : (currentLoad.value.numberInQueueDropoff || '10+')
+})
+
 const canChangeDriver = computed(() => {
   if (!currentLoad.value || !profile.value) return false
   return !!currentLoad.value.driverTakingOverId && currentLoad.value.driverTakingOverId !== profile.value.airtableId
 })
+
+async function handleStatusUpdate() {
+  if (!currentLoad.value || !nextStatus.value) return
+
+  if (needsQueueUpdate.value) {
+    showQueueModal.value = true
+    return
+  }
+
+  if (isSummaryTransition.value && summaryPage.value) {
+    navigateTo(summaryPage.value)
+    return
+  }
+
+  try {
+    await updateStatus(nextStatus.value)
+    appStore.showToast(`Status updated to: ${nextStatus.value}`, 'success')
+  } catch (e) {
+    appStore.showToast('Failed to update status', 'error')
+  }
+}
+
+async function onQueueUpdate(value: string) {
+  try {
+    await updateQueueNumber(queueType.value, value)
+    showQueueModal.value = false
+    appStore.showToast('Queue number updated', 'success')
+  } catch (e) {
+    appStore.showToast('Failed to update queue number', 'error')
+  }
+}
 
 const statusText = computed(() => {
   if (isSyncing.value) return 'Syncing...'
@@ -349,6 +422,23 @@ function viewHistory() {
 
 .action-btn.outline:hover {
   background: var(--background-color);
+}
+
+.status-update-btn {
+  margin-bottom: 0.5rem;
+  min-height: 3.5rem;
+  background: linear-gradient(135deg, var(--primary-color) 0%, #0056b3 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 6px -1px rgba(0, 123, 255, 0.3);
+}
+
+.status-update-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 4px -1px rgba(0, 123, 255, 0.3);
+}
+
+.status-update-btn .label {
+  font-size: 1rem;
 }
 
 .action-btn .icon {
