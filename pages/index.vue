@@ -73,7 +73,7 @@
         </button>
 
         <!-- Row 3 -->
-        <button class="action-btn" :disabled="!currentLoad" @click="addFuelExpense">
+        <button class="action-btn" @click="addFuelExpense">
           <span class="icon">⛽</span>
           <span class="label">Add Fuel Expense</span>
         </button>
