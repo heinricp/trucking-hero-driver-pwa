@@ -2069,6 +2069,14 @@
                 {
                     "type": "number",
                     "options": {
+                        "precision": 1
+                    },
+                    "id": "fldFmg1X7g3pA0zyC",
+                    "name": "Max truck weight (Tons)"
+                },
+                {
+                    "type": "number",
+                    "options": {
                         "precision": 0
                     },
                     "id": "fldjvvso6QzpNm5a7",
@@ -2229,6 +2237,11 @@
                 {
                     "id": "viwOrOA31L2PoYbu6",
                     "name": "JJC TRansport",
+                    "type": "grid"
+                },
+                {
+                    "id": "viwAoTMshV5x2Ed1T",
+                    "name": "By LoadsOrder",
                     "type": "grid"
                 }
             ]

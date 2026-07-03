@@ -59,7 +59,7 @@
           @click="handleStatusUpdate"
         >
           <span class="icon">🚀</span>
-          <span class="label">{{ nextStatus ? `Change status from ${currentStatus} to ${nextStatus}` : 'No updates available' }}</span>
+          <span class="label">{{ buttonText }}</span>
         </button>
 
         <!-- Row 2 -->
@@ -102,6 +102,14 @@
       @close="showQueueModal = false"
       @save="onQueueUpdate"
     />
+
+    <ConfirmationModal
+      :show="showConfirmationModal"
+      :current-status="currentStatus"
+      :next-status="nextStatus || ''"
+      @cancel="showConfirmationModal = false"
+      @confirm="onConfirmStatusUpdate"
+    />
   </div>
 </template>
 
@@ -140,6 +148,7 @@ const {
   nextStatus, 
   needsQueueUpdate, 
   isSummaryTransition, 
+  needsConfirmation,
   summaryPage, 
   updateStatus, 
   updateQueueNumber,
@@ -147,15 +156,28 @@ const {
 } = useLoadStatus(currentLoad)
 
 const showQueueModal = ref(false)
+const showConfirmationModal = ref(false)
 const queueType = computed(() => currentStatus.value.includes('Pickup') ? 'Pickup' : 'Drop off')
 const currentQueueValue = computed(() => {
-  if (!currentLoad.value) return '10+'
-  return queueType.value === 'Pickup' ? (currentLoad.value.numberInQueuePickup || '10+') : (currentLoad.value.numberInQueueDropoff || '10+')
+  if (!currentLoad.value) return ''
+  const val = queueType.value === 'Pickup' ? currentLoad.value.numberInQueuePickup : currentLoad.value.numberInQueueDropoff
+  return val || ''
 })
 
 const canChangeDriver = computed(() => {
   if (!currentLoad.value || !profile.value) return false
   return !!currentLoad.value.driverTakingOverId && currentLoad.value.driverTakingOverId !== profile.value.airtableId
+})
+
+const buttonText = computed(() => {
+  if (!nextStatus.value) return 'No updates available'
+  
+  if (needsQueueUpdate.value) {
+    const position = currentQueueValue.value ? ` ${currentQueueValue.value}` : ''
+    return `Update Number in Queue from position${position}`
+  }
+  
+  return `Change status from "${currentStatus.value}" to "${nextStatus.value}"`
 })
 
 async function handleStatusUpdate() {
@@ -165,6 +187,22 @@ async function handleStatusUpdate() {
     showQueueModal.value = true
     return
   }
+
+  if (needsConfirmation.value) {
+    showConfirmationModal.value = true
+    return
+  }
+
+  await performStatusUpdate()
+}
+
+async function onConfirmStatusUpdate() {
+  showConfirmationModal.value = false
+  await performStatusUpdate()
+}
+
+async function performStatusUpdate() {
+  if (!nextStatus.value) return
 
   if (isSummaryTransition.value && summaryPage.value) {
     navigateTo(summaryPage.value)

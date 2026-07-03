@@ -84,6 +84,7 @@ export default defineEventHandler(async (event) => {
                 'Load Doc',
                 'Offload Doc',
                 'POD Doc',
+                'POD #',
                 'Driver',
                 'Driver taking over',
                 'Initial driver'
@@ -140,6 +141,7 @@ export default defineEventHandler(async (event) => {
                 dropOffTonEmpty: r.fields['Drop off TON Empty weight'],
                 loadTypeFromGoods: Array.isArray(r.fields['Load type (from Goods)']) ? r.fields['Load type (from Goods)'][0] : (r.fields['Load type (from Goods)'] || ''),
                 driverId: Array.isArray(r.fields['Driver']) ? r.fields['Driver'][0] : (r.fields['Driver'] || ''),
+                podNumber: r.fields['POD #'],
                 driverTakingOverId: Array.isArray(r.fields['Driver taking over']) ? r.fields['Driver taking over'][0] : (r.fields['Driver taking over'] || ''),
                 initialDriverId: Array.isArray(r.fields['Initial driver']) ? r.fields['Initial driver'][0] : (r.fields['Initial driver'] || ''),
                 updatedAt: Date.now()

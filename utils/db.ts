@@ -149,6 +149,7 @@ export interface LoadRow {
   offloadDocFilename?: string
   podDocBlob?: Blob
   podDocFilename?: string
+  podNumber?: number
 }
 
 export interface LocationRow {
@@ -166,6 +167,7 @@ export interface TruckRow {
   maxRangePerTankKm?: number
   fuelTankCapacityL?: number
   maxOdometerCurrentMonth?: number
+  maxTruckWeightTons?: number
 }
 
 export interface TruckExpenseRow {

@@ -31,6 +31,7 @@ export default defineEventHandler(async (event) => {
                 maxRangePerTankKm: r.fields['Max range per tank (Km)'],
                 fuelTankCapacityL: r.fields['Fuel tank capacity (L)'],
                 maxOdometerCurrentMonth: r.fields['Max Odometer Current month'],
+                maxTruckWeightTons: r.fields['Max truck weight (Tons)'],
                 updatedAt: Date.now()
             }))
         }

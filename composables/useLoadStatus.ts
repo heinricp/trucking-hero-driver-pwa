@@ -103,6 +103,24 @@ export function useLoadStatus(load: Ref<LoadRow | undefined>) {
     return nextStatus.value === 'Done with all pickups' || nextStatus.value === 'Done with loads trip'
   })
 
+  const needsConfirmation = computed(() => {
+    if (!nextStatus.value) return false
+    
+    const isCurrentlyWaiting = currentStatus.value.toLowerCase().includes('waiting at')
+    
+    if (isCurrentlyWaiting) {
+      const queueVal = currentStatus.value.includes('Pickup') 
+        ? load.value?.numberInQueuePickup 
+        : load.value?.numberInQueueDropoff
+      
+      // If waiting, ONLY confirm if position is 1
+      return queueVal === '1'
+    }
+    
+    // For all other statuses, confirmation is needed
+    return true
+  })
+
   const summaryPage = computed(() => {
     const next = nextStatus.value
     if (next === 'Done with all pickups') return '/load-status/load-status-pickup'
@@ -116,16 +134,28 @@ export function useLoadStatus(load: Ref<LoadRow | undefined>) {
     const db = useDb()
     const { addToSyncQueue } = useSync()
 
-    // 1. Update locally
-    await db.loads.update(load.value.id, {
+    const updates: any = {
       multipleLoadsDriverUpdate: status,
       updatedAt: Date.now()
-    })
+    }
+    const syncFields: any = {
+      'Multiple loads driver update': status
+    }
+
+    // Clear queue fields when moving to Busy status
+    if (status.startsWith('Busy loading')) {
+      updates.numberInQueuePickup = ''
+      syncFields['Number in queue (Pickup)'] = null
+    } else if (status.startsWith('Busy offloading')) {
+      updates.numberInQueueDropoff = ''
+      syncFields['Number in queue (Drop off)'] = null
+    }
+
+    // 1. Update locally
+    await db.loads.update(load.value.id, updates)
 
     // 2. Add to sync queue
-    await addToSyncQueue('loads', load.value.id, 'update', {
-      'Multiple loads driver update': status
-    })
+    await addToSyncQueue('loads', load.value.id, 'update', syncFields)
 
     await log('info', `Load status updated to: ${status}`, { 
       context: { 
@@ -169,6 +199,7 @@ export function useLoadStatus(load: Ref<LoadRow | undefined>) {
     isWaiting,
     needsQueueUpdate,
     isSummaryTransition,
+    needsConfirmation,
     summaryPage,
     updateStatus,
     updateQueueNumber

@@ -18,9 +18,9 @@
       />
 
       <div v-if="isWeighted" class="weights-section card">
-        <h4>TON Weights</h4>
+        <h4>Weights (Tons)</h4>
         <div class="form-group">
-          <label>Pickup TON Empty weight</label>
+          <label>Pickup Empty Weighs (Ton)</label>
           <input 
             v-model.number="pickupTonEmpty" 
             type="number" 
@@ -30,7 +30,7 @@
           />
         </div>
         <div class="form-group">
-          <label>Pickup TON Full weight</label>
+          <label>Pickup Full Weights (Ton)</label>
           <input 
             v-model.number="pickupTonFull" 
             type="number" 
@@ -59,7 +59,7 @@ import { ref, computed } from 'vue'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type LoadRow, type ProfileRow } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, type TruckRow } from '~/composables/useDb'
 import { log } from '~/utils/db'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
@@ -78,10 +78,21 @@ const loads = useObservable<LoadRow[]>(
   { initialValue: [] }
 )
 
+const trucks = useObservable<TruckRow[]>(
+  liveQuery(() => db.trucks.toArray()) as any,
+  { initialValue: [] }
+)
+
 const currentLoad = computed(() => {
   if (!profile.value || loads.value.length === 0) return loads.value[0]
   return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
 })
+
+const currentTruck = computed(() => {
+  return trucks.value.find(t => t.id === currentLoad.value?.truckId)
+})
+
+const maxWeight = computed(() => currentTruck.value?.maxTruckWeightTons || 0)
 
 const isWeighted = computed(() => currentLoad.value?.loadTypeFromGoods === 'Weighted goods')
 
@@ -93,7 +104,15 @@ const isSubmitting = ref(false)
 const isFormValid = computed(() => {
   if (loadDocImages.value.length === 0) return false
   if (isWeighted.value) {
-    return pickupTonEmpty.value !== null && pickupTonFull.value !== null
+    if (pickupTonEmpty.value === null || pickupTonFull.value === null) return false
+    
+    const emptyOk = pickupTonEmpty.value >= 0
+    let fullOk = pickupTonFull.value >= 0
+    if (maxWeight.value > 0) {
+      fullOk = fullOk && pickupTonFull.value <= maxWeight.value
+    }
+    
+    return emptyOk && fullOk
   }
   return true
 })
@@ -124,8 +143,8 @@ async function submit() {
     }
 
     if (isWeighted.value) {
-      updates.pickupTonEmpty = pickupTonEmpty.value
-      updates.pickupTonFull = pickupTonFull.value
+      updates.pickupTonEmpty = Number(pickupTonEmpty.value?.toFixed(2))
+      updates.pickupTonFull = Number(pickupTonFull.value?.toFixed(2))
     }
 
     await db.loads.update(currentLoad.value.id, updates)
@@ -137,8 +156,8 @@ async function submit() {
     }
 
     if (isWeighted.value) {
-      syncData['Pickup TON Empty weight'] = pickupTonEmpty.value
-      syncData['Pickup TON Full weight'] = pickupTonFull.value
+      syncData['Pickup TON Empty weight'] = Number(pickupTonEmpty.value?.toFixed(2))
+      syncData['Pickup TON Full weight'] = Number(pickupTonFull.value?.toFixed(2))
     }
 
     await addToSyncQueue('loads', currentLoad.value.id, 'update', syncData)

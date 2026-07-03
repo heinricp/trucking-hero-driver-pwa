@@ -23,10 +23,20 @@
         @update:images="onPodDocUpdate"
       />
 
+      <div class="form-group card">
+        <label>POD #</label>
+        <input 
+          v-model.number="podNumber" 
+          type="number" 
+          placeholder="Enter POD number"
+          required
+        />
+      </div>
+
       <div v-if="isWeighted" class="weights-section card">
-        <h4>TON Weights</h4>
+        <h4>Weights (Tons)</h4>
         <div class="form-group">
-          <label>Drop off TON Full weight</label>
+          <label>Drop off Full Weights (Ton)</label>
           <input 
             v-model.number="dropOffTonFull" 
             type="number" 
@@ -36,7 +46,7 @@
           />
         </div>
         <div class="form-group">
-          <label>Drop off TON Empty weight</label>
+          <label>Drop off Empty Weights (Ton)</label>
           <input 
             v-model.number="dropOffTonEmpty" 
             type="number" 
@@ -65,7 +75,7 @@ import { ref, computed } from 'vue'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type LoadRow, type ProfileRow } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, type TruckRow } from '~/composables/useDb'
 import { log } from '~/utils/db'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
@@ -84,15 +94,27 @@ const loads = useObservable<LoadRow[]>(
   { initialValue: [] }
 )
 
+const trucks = useObservable<TruckRow[]>(
+  liveQuery(() => db.trucks.toArray()) as any,
+  { initialValue: [] }
+)
+
 const currentLoad = computed(() => {
   if (!profile.value || loads.value.length === 0) return loads.value[0]
   return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
 })
 
+const currentTruck = computed(() => {
+  return trucks.value.find(t => t.id === currentLoad.value?.truckId)
+})
+
+const maxWeight = computed(() => currentTruck.value?.maxTruckWeightTons || 0)
+
 const isWeighted = computed(() => currentLoad.value?.loadTypeFromGoods === 'Weighted goods')
 
 const offloadDocImages = ref<Blob[]>([])
 const podDocImages = ref<Blob[]>([])
+const podNumber = ref<number | null>(null)
 const dropOffTonFull = ref<number | null>(null)
 const dropOffTonEmpty = ref<number | null>(null)
 const isSubmitting = ref(false)
@@ -100,8 +122,17 @@ const isSubmitting = ref(false)
 const isFormValid = computed(() => {
   if (offloadDocImages.value.length === 0) return false
   if (podDocImages.value.length === 0) return false
+  if (podNumber.value === null || podNumber.value <= 0) return false
   if (isWeighted.value) {
-    return dropOffTonFull.value !== null && dropOffTonEmpty.value !== null
+    if (dropOffTonFull.value === null || dropOffTonEmpty.value === null) return false
+    
+    const emptyOk = dropOffTonEmpty.value >= 0
+    let fullOk = dropOffTonFull.value >= 0
+    if (maxWeight.value > 0) {
+      fullOk = fullOk && dropOffTonFull.value <= maxWeight.value
+    }
+    
+    return emptyOk && fullOk
   }
   return true
 })
@@ -137,12 +168,13 @@ async function submit() {
       offloadDocFilename: offloadFilename,
       podDocBlob: podPdfBlob,
       podDocFilename: podFilename,
+      podNumber: podNumber.value,
       updatedAt: Date.now()
     }
 
     if (isWeighted.value) {
-      updates.dropOffTonFull = dropOffTonFull.value
-      updates.dropOffTonEmpty = dropOffTonEmpty.value
+      updates.dropOffTonFull = Number(dropOffTonFull.value?.toFixed(2))
+      updates.dropOffTonEmpty = Number(dropOffTonEmpty.value?.toFixed(2))
     }
 
     await db.loads.update(currentLoad.value.id, updates)
@@ -151,12 +183,13 @@ async function submit() {
     const syncData: any = {
       'Multiple loads driver update': 'Done with loads trip',
       'Offload Doc': { filename: offloadFilename, blob: offloadPdfBlob },
-      'POD Doc': { filename: podFilename, blob: podPdfBlob }
+      'POD Doc': { filename: podFilename, blob: podPdfBlob },
+      'POD #': podNumber.value
     }
 
     if (isWeighted.value) {
-      syncData['Drop off TON Full weight'] = dropOffTonFull.value
-      syncData['Drop off TON Empty weight'] = dropOffTonEmpty.value
+      syncData['Drop off TON Full weight'] = Number(dropOffTonFull.value?.toFixed(2))
+      syncData['Drop off TON Empty weight'] = Number(dropOffTonEmpty.value?.toFixed(2))
     }
 
     await addToSyncQueue('loads', currentLoad.value.id, 'update', syncData)
@@ -184,6 +217,7 @@ onMounted(() => {
   if (currentLoad.value) {
     dropOffTonFull.value = currentLoad.value.dropOffTonFull || null
     dropOffTonEmpty.value = currentLoad.value.dropOffTonEmpty || null
+    podNumber.value = currentLoad.value.podNumber || null
   }
 })
 </script>

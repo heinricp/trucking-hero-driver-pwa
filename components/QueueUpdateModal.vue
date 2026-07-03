@@ -2,7 +2,8 @@
   <div v-if="show" class="modal-overlay">
     <div class="modal-content">
       <h3>Update Queue Number</h3>
-      <p>You are currently <strong>{{ currentQueue }}</strong> in the queue. You can only proceed when you are <strong>1</strong>.</p>
+      <p v-if="currentQueue">You are currently at position <strong>{{ currentQueue }}</strong>. Please select your new position. You must be at position <strong>1</strong> to proceed to the next status.</p>
+      <p v-else>Please select your current position in the queue. You must be at position <strong>1</strong> to proceed to the next status.</p>
       
       <div class="queue-options">
         <button 
@@ -40,12 +41,12 @@ const props = defineProps<{
 const emit = defineEmits(['close', 'save'])
 
 const queueOptions = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10+']
-const selectedQueue = ref<string | null>(props.currentQueue || '10+')
+const selectedQueue = ref<string | null>(props.currentQueue || null)
 
 // Sync selectedQueue with currentQueue when modal opens
 watch(() => props.show, (isShown) => {
   if (isShown) {
-    selectedQueue.value = props.currentQueue || '10+'
+    selectedQueue.value = props.currentQueue || null
   }
 })
 

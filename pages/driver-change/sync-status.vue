@@ -1,6 +1,6 @@
 <template>
-  <div class="driver-change-sync-container">
-    <div class="driver-change-sync-card">
+  <div class="sync-status-container">
+    <div class="sync-status-card">
       <div class="header-section">
         <div class="brand">
           <BrandLogo />
@@ -8,7 +8,7 @@
       </div>
 
       <div class="content-section section">
-        <h3>DRIVER CHANGE SYNC STATUS</h3>
+        <h3>DRIVER CHANGE STATUS</h3>
         
         <div class="details-content load-card conversational-layout">
           <div class="detail-block">
@@ -129,7 +129,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.driver-change-sync-container {
+.sync-status-container {
   min-height: 100vh;
   background-color: var(--background-color);
   padding: 1rem;
@@ -138,7 +138,7 @@ onUnmounted(() => {
   align-items: flex-start;
 }
 
-.driver-change-sync-card {
+.sync-status-card {
   background: var(--card-background);
   width: 100%;
   max-width: 600px;
