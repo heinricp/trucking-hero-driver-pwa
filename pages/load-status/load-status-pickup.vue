@@ -147,6 +147,7 @@ function goBack() {
 async function submit() {
   const load = currentLoad.value
   if (!load) return
+  const isWeightedLoad = isWeighted.value // Capture locally before any updates
   isSubmitting.value = true
 
   try {
@@ -162,7 +163,7 @@ async function submit() {
       updatedAt: Date.now()
     }
 
-    if (isWeighted.value) {
+    if (isWeightedLoad) {
       updates.pickupTonEmpty = Number(pickupTonEmpty.value?.toFixed(2))
       updates.pickupTonFull = Number(pickupTonFull.value?.toFixed(2))
     }
@@ -175,7 +176,7 @@ async function submit() {
       'Load Doc': { filename, blob: pdfBlob } // sync-logic will handle this
     }
 
-    if (isWeighted.value) {
+    if (isWeightedLoad) {
       syncData['Pickup TON Empty weight'] = Number(pickupTonEmpty.value?.toFixed(2))
       syncData['Pickup TON Full weight'] = Number(pickupTonFull.value?.toFixed(2))
     }
@@ -186,7 +187,7 @@ async function submit() {
       context: { 
         loadId: load.id, 
         referenceNumber: load.referenceNumber,
-        isWeighted: isWeighted.value 
+        isWeighted: isWeightedLoad 
       } 
     })
 

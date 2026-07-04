@@ -171,6 +171,7 @@ function goBack() {
 async function submit() {
   const load = currentLoad.value
   if (!load) return
+  const isWeightedLoad = isWeighted.value // Capture locally before any updates
   isSubmitting.value = true
 
   try {
@@ -193,7 +194,7 @@ async function submit() {
       updatedAt: Date.now()
     }
 
-    if (isWeighted.value) {
+    if (isWeightedLoad) {
       updates.dropOffTonFull = Number(dropOffTonFull.value?.toFixed(2))
       updates.dropOffTonEmpty = Number(dropOffTonEmpty.value?.toFixed(2))
     }
@@ -209,7 +210,7 @@ async function submit() {
       'POD #': podNumber.value
     }
 
-    if (isWeighted.value) {
+    if (isWeightedLoad) {
       syncData['Drop off TON Full weight'] = Number(dropOffTonFull.value?.toFixed(2))
       syncData['Drop off TON Empty weight'] = Number(dropOffTonEmpty.value?.toFixed(2))
     }
@@ -220,7 +221,7 @@ async function submit() {
       context: { 
         loadId: load.id, 
         referenceNumber: load.referenceNumber,
-        isWeighted: isWeighted.value 
+        isWeighted: isWeightedLoad 
       } 
     })
 

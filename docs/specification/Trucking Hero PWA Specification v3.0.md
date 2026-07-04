@@ -263,3 +263,35 @@ Allows a driver to initiate a truck change process directly from the app, handin
     - Record status set to `pending`.
 - **Sync Integration:** Adds an update task to `syncQueue` targeting the `LoadsOrders` table.
 - **Audit Trail:** Key stages (initiation, confirmation, success/failure) are logged to the local `logs` table.
+
+---
+
+### 5.8. Load Status Updates
+Allows drivers to track the progress of their loads through various statuses (e.g., En route, Waiting, Busy, Done).
+
+#### 5.8.1. Requirements
+- **Status Transitions:** Drivers can advance their load through a predefined sequence of states.
+- **Queue Update Flow:** When transitioning to a "Waiting at..." status, if the queue position is currently empty, the driver is immediately presented with a modal to enter their position. This ensures accurate queue tracking without requiring manual button clicks on the home page.
+- **Confirmation:** Critical status changes require user confirmation via a modal.
+- **Automated Actions:** Transitioning to "Busy" statuses automatically clears the corresponding queue position fields.
+- **Summary Pages:** Certain transitions (e.g., "Done with all pickups") lead to summary confirmation pages.
+
+#### 5.8.2. Status Transition Flow
+The following diagram illustrates the logic for status updates, including the automatic queue modal trigger.
+
+```mermaid
+flowchart TD
+    Start[User clicks Status Button] --> Summary{Is Summary Transition?}
+    Summary -- Yes --> Nav[Navigate to Summary Page]
+    Summary -- No --> Conf{Needs Confirmation?}
+    Conf -- Yes --> ShowConf[Show Confirmation Modal]
+    ShowConf -->|User Confirms| Update[Update Status in Dexie/Airtable]
+    Conf -- No --> Update
+    Update --> CheckWaiting{New Status starts with 'Waiting at'?}
+    CheckWaiting -- Yes --> CheckQueue{Queue Value Empty?}
+    CheckQueue -- Yes --> ShowQueue[Show Queue Update Modal]
+    CheckQueue -- No --> End[Stay on Home Page]
+    CheckWaiting -- No --> End
+    ShowQueue -->|User Saves| SaveQueue[Update Queue in Dexie/Airtable]
+    SaveQueue --> End
+```

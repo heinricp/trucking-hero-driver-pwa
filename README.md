@@ -155,6 +155,7 @@ To prevent the local IndexedDB from growing indefinitely and ensure data consist
 - **Local-First Display:** When viewing orders, the app prioritizes local `Blob` images for instant offline access. If local blobs are missing, it falls back to remote URLs synced from Airtable.
 - **Driver Notes:** Allows drivers to send real-time text notes to managers regarding their active loads, with a 500-character limit and offline support.
 - **Driver Change (Handover):** Enables drivers to securely hand over their current vehicle to another driver via a two-step confirmation process, with automatic local assignment updates and background synchronization.
+- **Load Status Queue Update:** When arriving at a pickup or drop-off location, the application automatically prompts the driver to update their position in the queue if it's currently empty, streamlining the status transition process.
 - **Source Indicators:** Displayed photos include a badge indicating if they are "Local" (📱) or "Central" (☁️) from Airtable.
 
 ### 4. Troubleshooting: Stale UI or Assets

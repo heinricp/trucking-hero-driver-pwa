@@ -32,10 +32,14 @@ export function useSync() {
   }
 
   const processSyncQueue = async () => {
+    if (appStore.isSyncing) return
+    appStore.setIsSyncing(true)
     try {
       await sharedProcessSyncQueue($fetch)
     } catch (e: any) {
       await handleAuthError(e)
+    } finally {
+      appStore.resetSyncStatus()
     }
   }
 

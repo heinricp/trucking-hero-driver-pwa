@@ -198,7 +198,8 @@ async function onConfirmStatusUpdate() {
 }
 
 async function performStatusUpdate() {
-  if (!nextStatus.value) return
+  const statusToSet = nextStatus.value
+  if (!statusToSet) return
 
   if (isSummaryTransition.value && summaryPage.value) {
     navigateTo(summaryPage.value)
@@ -206,8 +207,20 @@ async function performStatusUpdate() {
   }
 
   try {
-    await updateStatus(nextStatus.value)
-    appStore.showToast(`Status updated to: ${nextStatus.value}`, 'success')
+    await updateStatus(statusToSet)
+    appStore.showToast(`Status updated to: ${statusToSet}`, 'success')
+
+    // Improvement: Auto-open queue modal if moving to Waiting and queue is empty
+    if (statusToSet.startsWith('Waiting at')) {
+      const isPickup = statusToSet.includes('Pickup')
+      const queueVal = isPickup 
+        ? currentLoad.value?.numberInQueuePickup 
+        : currentLoad.value?.numberInQueueDropoff
+      
+      if (!queueVal) {
+        showQueueModal.value = true
+      }
+    }
   } catch (e) {
     appStore.showToast('Failed to update status', 'error')
   }
