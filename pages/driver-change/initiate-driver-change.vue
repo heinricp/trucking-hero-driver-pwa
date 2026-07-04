@@ -63,8 +63,11 @@ const loads = useObservable<LoadRow[]>(
 )
 
 const currentLoad = computed(() => {
-  if (!profile.value || loads.value.length === 0) return loads.value[0]
-  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+  if (!profile.value || loads.value.length === 0) return null
+  return loads.value.find(l => 
+    l.driverId === profile.value.airtableId && 
+    l.currentLoad !== 'Not current'
+  ) || null
 })
 const secondLoad = computed(() => {
   if (!currentLoad.value || !profile.value || loads.value.length < 2) return null
@@ -99,17 +102,18 @@ function handleNo() {
 }
 
 async function handleYes() {
+  const loadRecord = currentLoad.value
   if (!showSecondaryConfirmation.value) {
     showSecondaryConfirmation.value = true
     return
   }
 
   // Final confirmation
-  if (!currentLoad.value || !profile.value) return
+  if (!loadRecord || !profile.value) return
 
   try {
     await db.transaction('rw', db.loads, db.syncQueue, async () => {
-      const load = await db.loads.get(currentLoad.value!.id)
+      const load = await db.loads.get(loadRecord.id)
       if (!load) throw new Error('Load not found in IndexedDB')
 
       // Sequence Step A: Read current Driver (driverId) and copy to Initial driver (initialDriverId)
@@ -141,8 +145,8 @@ async function handleYes() {
 
     log('info', 'Driver change transaction completed successfully', { 
       context: { 
-        loadId: currentLoad.value.id,
-        newDriver: currentLoad.value.driverTakingOverId 
+        loadId: loadRecord.id,
+        newDriver: loadRecord.driverTakingOverId 
       } 
     })
 

@@ -6,18 +6,23 @@ import { useLoadStatus } from '../../composables/useLoadStatus'
 import { type LoadRow } from '../../utils/db'
 
 // Mock composables
-vi.mock('~/composables/useDb', () => ({
-  useDb: () => ({
+const { mockDb, mockSync } = vi.hoisted(() => ({
+  mockDb: {
     loads: {
       update: vi.fn()
     }
-  })
+  },
+  mockSync: {
+    addToSyncQueue: vi.fn()
+  }
+}))
+
+vi.mock('~/composables/useDb', () => ({
+  useDb: () => mockDb
 }))
 
 vi.mock('~/composables/useSync', () => ({
-  useSync: () => ({
-    addToSyncQueue: vi.fn()
-  })
+  useSync: () => mockSync
 }))
 
 describe('useLoadStatus needsConfirmation', () => {
@@ -106,5 +111,28 @@ describe('useLoadStatus needsConfirmation', () => {
     
     const { needsConfirmation } = useLoadStatus(load)
     expect(needsConfirmation.value).toBe(false)
+  })
+})
+
+describe('useLoadStatus updateStatus', () => {
+  it('should set currentLoad to "Not current" when status is "Done with loads trip"', async () => {
+    const load = ref<LoadRow>({
+      id: 'load123',
+      multipleLoadsDriverUpdate: 'Busy offloading at Drop off 5'
+    } as any)
+    
+    const { updateStatus } = useLoadStatus(load)
+    
+    await updateStatus('Done with loads trip')
+    
+    expect(mockDb.loads.update).toHaveBeenCalledWith('load123', expect.objectContaining({
+      multipleLoadsDriverUpdate: 'Done with loads trip',
+      currentLoad: 'Not current'
+    }))
+    
+    expect(mockSync.addToSyncQueue).toHaveBeenCalledWith('loads', 'load123', 'update', expect.objectContaining({
+      'Multiple loads driver update': 'Done with loads trip',
+      'Current load': 'Not current'
+    }))
   })
 })

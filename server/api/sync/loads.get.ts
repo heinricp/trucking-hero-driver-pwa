@@ -40,6 +40,7 @@ export default defineEventHandler(async (event) => {
             filterByFormula: filterFormula,
             fields: [
                 'Our reference number',
+                'Current load',
                 'Truck',
                 'Trucking hero clients',
                 'Clients',
@@ -95,6 +96,7 @@ export default defineEventHandler(async (event) => {
             loads: loadsResponse.records.map((r: any) => ({
                 id: r.id,
                 referenceNumber: parseInt(r.fields['Our reference number']) || 0,
+                currentLoad: r.fields['Current load'],
                 truckId: Array.isArray(r.fields['Truck']) ? r.fields['Truck'][0] : (r.fields['Truck'] || ''), 
                 truckName: '', // Will be enriched client-side
                 truckingHeroClientId: Array.isArray(r.fields['Trucking hero clients']) ? r.fields['Trucking hero clients'][0] : (r.fields['Trucking hero clients'] || ''),

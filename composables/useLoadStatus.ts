@@ -129,7 +129,8 @@ export function useLoadStatus(load: Ref<LoadRow | undefined>) {
   })
 
   async function updateStatus(status: LoadStatus) {
-    if (!load.value) return
+    const loadRecord = load.value
+    if (!loadRecord) return
     
     const db = useDb()
     const { addToSyncQueue } = useSync()
@@ -142,6 +143,11 @@ export function useLoadStatus(load: Ref<LoadRow | undefined>) {
       'Multiple loads driver update': status
     }
 
+    if (status === 'Done with loads trip') {
+      updates.currentLoad = 'Not current'
+      syncFields['Current load'] = 'Not current'
+    }
+
     // Clear queue fields when moving to Busy status
     if (status.startsWith('Busy loading')) {
       updates.numberInQueuePickup = ''
@@ -152,21 +158,22 @@ export function useLoadStatus(load: Ref<LoadRow | undefined>) {
     }
 
     // 1. Update locally
-    await db.loads.update(load.value.id, updates)
+    await db.loads.update(loadRecord.id, updates)
 
     // 2. Add to sync queue
-    await addToSyncQueue('loads', load.value.id, 'update', syncFields)
+    await addToSyncQueue('loads', loadRecord.id, 'update', syncFields)
 
     await log('info', `Load status updated to: ${status}`, { 
       context: { 
-        loadId: load.value.id, 
-        referenceNumber: load.value.referenceNumber 
+        loadId: loadRecord.id, 
+        referenceNumber: loadRecord.referenceNumber 
       } 
     })
   }
 
   async function updateQueueNumber(type: 'Pickup' | 'Drop off', value: string) {
-    if (!load.value) return
+    const loadRecord = load.value
+    if (!loadRecord) return
     
     const db = useDb()
     const { addToSyncQueue } = useSync()
@@ -175,20 +182,20 @@ export function useLoadStatus(load: Ref<LoadRow | undefined>) {
     const airtableField = type === 'Pickup' ? 'Number in queue (Pickup)' : 'Number in queue (Drop off)'
 
     // 1. Update locally
-    await db.loads.update(load.value.id, {
+    await db.loads.update(loadRecord.id, {
       [field]: value,
       updatedAt: Date.now()
     })
 
     // 2. Add to sync queue
-    await addToSyncQueue('loads', load.value.id, 'update', {
+    await addToSyncQueue('loads', loadRecord.id, 'update', {
       [airtableField]: value
     })
 
     await log('info', `Queue number updated for ${type}: ${value}`, { 
       context: { 
-        loadId: load.value.id, 
-        referenceNumber: load.value.referenceNumber 
+        loadId: loadRecord.id, 
+        referenceNumber: loadRecord.referenceNumber 
       } 
     })
   }

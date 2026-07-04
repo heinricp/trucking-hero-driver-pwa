@@ -178,8 +178,11 @@ const loads = useObservable<LoadRow[]>(
 )
 
 const load = computed(() => {
-  if (!profile.value || loads.value.length === 0) return loads.value[0]
-  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+  if (!profile.value || loads.value.length === 0) return null
+  return loads.value.find(l => 
+    l.driverId === profile.value.airtableId && 
+    l.currentLoad !== 'Not current'
+  ) || null
 })
 
 function goHome() {

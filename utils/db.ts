@@ -150,6 +150,7 @@ export interface LoadRow {
   podDocBlob?: Blob
   podDocFilename?: string
   podNumber?: number
+  currentLoad?: string
 }
 
 export interface LocationRow {

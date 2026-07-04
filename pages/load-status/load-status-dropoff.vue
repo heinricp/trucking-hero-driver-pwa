@@ -44,6 +44,9 @@
             placeholder="0.00"
             required
           />
+          <div v-if="maxWeight > 0" class="rate-info">
+            Max allowed: {{ maxWeight }} Tons
+          </div>
         </div>
         <div class="form-group">
           <label>Drop off Empty Weights (Ton)</label>
@@ -55,6 +58,10 @@
             required
           />
         </div>
+      </div>
+
+      <div v-if="weightError" class="error-message">
+        ⚠️ {{ weightError }}
       </div>
 
       <div class="actions">
@@ -100,8 +107,11 @@ const trucks = useObservable<TruckRow[]>(
 )
 
 const currentLoad = computed(() => {
-  if (!profile.value || loads.value.length === 0) return loads.value[0]
-  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+  if (!profile.value || loads.value.length === 0) return null
+  return loads.value.find(l => 
+    l.driverId === profile.value.airtableId && 
+    l.currentLoad !== 'Not current'
+  ) || null
 })
 
 const currentTruck = computed(() => {
@@ -118,6 +128,15 @@ const podNumber = ref<number | null>(null)
 const dropOffTonFull = ref<number | null>(null)
 const dropOffTonEmpty = ref<number | null>(null)
 const isSubmitting = ref(false)
+
+const weightError = computed(() => {
+  if (isWeighted.value && maxWeight.value > 0) {
+    if (dropOffTonFull.value && dropOffTonFull.value > maxWeight.value) {
+      return `Full weight exceeds maximum allowed (${maxWeight.value} Tons).`
+    }
+  }
+  return ''
+})
 
 const isFormValid = computed(() => {
   if (offloadDocImages.value.length === 0) return false
@@ -150,20 +169,22 @@ function goBack() {
 }
 
 async function submit() {
-  if (!currentLoad.value) return
+  const load = currentLoad.value
+  if (!load) return
   isSubmitting.value = true
 
   try {
     // 1. Compile PDFs
     const offloadPdfBlob = await imagesToPdf(offloadDocImages.value)
-    const offloadFilename = `${currentLoad.value.referenceNumber}_offload_doc.pdf`
+    const offloadFilename = `${load.referenceNumber}_offload_doc.pdf`
     
     const podPdfBlob = await imagesToPdf(podDocImages.value)
-    const podFilename = `${currentLoad.value.referenceNumber}_pod_doc.pdf`
+    const podFilename = `${load.referenceNumber}_pod_doc.pdf`
 
     // 2. Update Dexie
     const updates: any = {
       multipleLoadsDriverUpdate: 'Done with loads trip',
+      currentLoad: 'Not current',
       offloadDocBlob: offloadPdfBlob,
       offloadDocFilename: offloadFilename,
       podDocBlob: podPdfBlob,
@@ -177,11 +198,12 @@ async function submit() {
       updates.dropOffTonEmpty = Number(dropOffTonEmpty.value?.toFixed(2))
     }
 
-    await db.loads.update(currentLoad.value.id, updates)
+    await db.loads.update(load.id, updates)
 
     // 3. Add to Sync Queue
     const syncData: any = {
       'Multiple loads driver update': 'Done with loads trip',
+      'Current load': 'Not current',
       'Offload Doc': { filename: offloadFilename, blob: offloadPdfBlob },
       'POD Doc': { filename: podFilename, blob: podPdfBlob },
       'POD #': podNumber.value
@@ -192,12 +214,12 @@ async function submit() {
       syncData['Drop off TON Empty weight'] = Number(dropOffTonEmpty.value?.toFixed(2))
     }
 
-    await addToSyncQueue('loads', currentLoad.value.id, 'update', syncData)
+    await addToSyncQueue('loads', load.id, 'update', syncData)
 
     await log('info', 'Drop off summary completed', { 
       context: { 
-        loadId: currentLoad.value.id, 
-        referenceNumber: currentLoad.value.referenceNumber,
+        loadId: load.id, 
+        referenceNumber: load.referenceNumber,
         isWeighted: isWeighted.value 
       } 
     })
@@ -287,6 +309,13 @@ onMounted(() => {
   color: var(--text-muted);
 }
 
+.rate-info {
+  font-size: 0.875rem;
+  color: var(--primary-color);
+  font-weight: 500;
+  margin-top: 0.25rem;
+}
+
 .form-group input {
   width: 100%;
   padding: 0.75rem;
@@ -314,5 +343,16 @@ onMounted(() => {
 
 .btn-submit:disabled {
   opacity: 0.5;
+}
+
+.error-message {
+  background-color: #fff7ed;
+  color: #c2410c;
+  padding: 1rem;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 600;
+  border: 1px solid #f97316;
+  margin-top: 1rem;
 }
 </style>

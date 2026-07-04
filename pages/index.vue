@@ -76,6 +76,10 @@
             <span class="emphasized">{{ currentLoad.pickupLocation1 || 'Not specified' }}</span> is the first of <span class="emphasized">{{ currentLoad.multiplePickupLocations || 0 }}</span> pickup locations and
             <br />
             <span class="emphasized">{{ currentLoad.dropOffLocation1 || 'Not specified' }}</span> is the first of <span class="emphasized">{{ currentLoad.multipleDropOffLocations || 0 }}</span> drop off locations.
+            <br />
+          </p>
+          <p>
+            Your truck for this load is <span class="emphasized">{{ currentLoad.truckName || 'Not specified' }}</span>.
           </p>
         </div>
 <!--        <div v-else class="muted">No active load assigned.</div>-->
@@ -127,9 +131,13 @@ const loads = useObservable<LoadRow[]>(
 )
 
 const currentLoad = computed(() => {
-  if (!profile.value || loads.value.length === 0) return loads.value[0]
-  // Find the load where the user is the current active Driver
-  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+  // If no profile or no loads at all, show nothing
+  if (!profile.value || loads.value.length === 0) return null
+  
+  return loads.value.find(l => 
+    l.driverId === profile.value.airtableId &&           // 1. Must be assigned to you
+    l.currentLoad !== 'Not current'                      // 2. Must not be marked "Not current"
+  ) || null // 3. Return null if no active load is found (removes the fallback)
 })
 
 const { 

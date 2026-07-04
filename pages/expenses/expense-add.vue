@@ -116,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDb, type TruckRow, type TruckExpenseRow, type DriverExpenseRow, type LoadRow, type ProfileRow } from '~/composables/useDb'
 import { log } from '~/utils/db'
@@ -163,10 +163,20 @@ const selectedExpense = computed(() =>
 )
 
 const currentLoad = computed(() => {
-  if (!profile.value || loads.value.length === 0) return loads.value[0]
-  return loads.value.find(l => l.driverId === profile.value.airtableId) || loads.value[0]
+  if (!profile.value || loads.value.length === 0) return null
+  return loads.value.find(l => 
+    l.driverId === profile.value.airtableId && 
+    l.currentLoad !== 'Not current'
+  ) || null
 })
 const isTruckLocked = computed(() => !!currentLoad.value)
+
+// Sync formData.truckId with currentLoad
+watch(currentLoad, (newLoad) => {
+  if (newLoad?.truckId) {
+    formData.truckId = newLoad.truckId
+  }
+}, { immediate: true })
 
 onMounted(async () => {
   // Load trucks and expenses from Dexie
@@ -177,11 +187,6 @@ onMounted(async () => {
   
   trucks.value = trucksList
   truckExpenses.value = expensesList
-
-  // Default truck from current load
-  if (currentLoad.value?.truckId) {
-    formData.truckId = currentLoad.value.truckId
-  }
 })
 
 function onExpenseChange() {
