@@ -22,34 +22,6 @@
         <h2>Hi{{ profile?.name ? `, ${profile.name}` : '' }}</h2>
       </div>
 
-      <!-- Current Load Card (F3.1) -->
-      <div class="section">
-        <h3>Current Load</h3>
-        <div v-if="currentLoad" class="load-card conversational-layout">
-          <div class="mb-4">
-            <p><span class="emphasized">{{ currentLoad.truckName }}</span></p>
-            <p><span class="emphasized">{{ currentLoad.referenceNumber }}</span> - <span class="emphasized">{{ currentLoad.loadClientName || 'Not specified' }}</span></p>
-          </div>
-          
-          <div class="mb-4">
-            <p>Your current load status is:</p>
-            <p><span class="emphasized">{{ currentLoad.multipleLoadsDriverUpdate || 'Not specified' }}</span></p>
-            <p><span class="emphasized">{{ currentLoad.latestNote || 'No notes' }}</span></p>
-          </div>
-          
-          <div class="mb-4">
-            <p><span class="emphasized">{{ currentLoad.pickupLocation1 || 'Not specified' }}</span></p>
-            <p>First of <span class="emphasized">{{ currentLoad.multiplePickupLocations || 0 }}</span> pickup locations</p>
-          </div>
-          
-          <div>
-            <p><span class="emphasized">{{ currentLoad.dropOffLocation1 || 'Not specified' }}</span></p>
-            <p>First of <span class="emphasized">{{ currentLoad.multipleDropOffLocations || 0 }}</span> drop off locations</p>
-          </div>
-        </div>
-        <div v-else class="muted">No active load assigned.</div>
-      </div>
-
       <!-- Actions Grid (7 buttons, 4 rows) -->
       <div class="actions-grid">
         <!-- Row 1: Next Status Update Button -->
@@ -91,6 +63,22 @@
           <span class="icon">📜</span>
           <span class="label">View History</span>
         </button>
+      </div>
+
+      <!-- Current Load Card (F3.1) -->
+      <div class="section">
+        <div v-if="currentLoad" class="load-card conversational-layout">
+          <p><span class="emphasized">{{ currentLoad.latestNote || 'No notes' }}</span></p>
+          
+          <p>Your are driving load <span class="emphasized">{{ currentLoad.referenceNumber }}</span> for <span class="emphasized">{{ currentLoad.loadClientName || 'Not specified' }}</span>.</p>
+
+          <p>
+            <span class="emphasized">{{ currentLoad.pickupLocation1 || 'Not specified' }}</span> is the first of <span class="emphasized">{{ currentLoad.multiplePickupLocations || 0 }}</span> pickup locations and
+            <br />
+            <span class="emphasized">{{ currentLoad.dropOffLocation1 || 'Not specified' }}</span> is the first of <span class="emphasized">{{ currentLoad.multipleDropOffLocations || 0 }}</span> drop off locations.
+          </p>
+        </div>
+<!--        <div v-else class="muted">No active load assigned.</div>-->
       </div>
 
     </div>
@@ -170,7 +158,7 @@ const canChangeDriver = computed(() => {
 })
 
 const buttonText = computed(() => {
-  if (!nextStatus.value) return 'No updates available'
+  if (!nextStatus.value) return 'You have no load allocated to you'
   
   if (needsQueueUpdate.value) {
     const position = currentQueueValue.value ? ` ${currentQueueValue.value}` : ''
