@@ -14,9 +14,12 @@ vi.mock('vue-router', () => ({
   })
 }))
 
-// Mock sync-logic
-vi.mock('../../utils/sync-logic', () => ({
-  syncLoads: vi.fn(() => Promise.resolve())
+// Mock useSync
+const mockSyncLoads = vi.fn(() => Promise.resolve())
+vi.mock('../../composables/useSync', () => ({
+  useSync: () => ({
+    syncLoads: mockSyncLoads
+  })
 }))
 
 // Mock useAppStore
@@ -37,14 +40,26 @@ describe('AddNote.vue', () => {
   beforeEach(async () => {
     await db.loads.clear()
     await db.syncQueue.clear()
+    await db.profile.clear()
+    
+    // Add default profile
+    await db.profile.add({
+      id: 'me',
+      airtableId: 'driver-1',
+      name: 'Test Driver'
+    } as any)
+
     mockPush.mockClear()
     mockShowToast.mockClear()
+    mockSyncLoads.mockClear()
   })
 
   it('should disable submit button when note is empty', async () => {
     const mockLoad = {
       id: 'load-1',
       referenceNumber: 12345,
+      driverId: 'driver-1',
+      currentLoad: 'Current',
       updatedAt: Date.now()
     }
     await db.loads.add(mockLoad as any)
@@ -65,7 +80,11 @@ describe('AddNote.vue', () => {
   })
 
   it('should update character count as user types', async () => {
-    const mockLoad = { id: 'load-1' }
+    const mockLoad = { 
+      id: 'load-1',
+      driverId: 'driver-1',
+      currentLoad: 'Current'
+    }
     await db.loads.add(mockLoad as any)
 
     const wrapper = mount(AddNote, {
@@ -89,7 +108,11 @@ describe('AddNote.vue', () => {
   })
 
   it('should clear note when clear button is clicked', async () => {
-    const mockLoad = { id: 'load-1' }
+    const mockLoad = { 
+      id: 'load-1',
+      driverId: 'driver-1',
+      currentLoad: 'Current'
+    }
     await db.loads.add(mockLoad as any)
 
     const wrapper = mount(AddNote, {
@@ -115,7 +138,9 @@ describe('AddNote.vue', () => {
   it('should save to Dexie and syncQueue on submit', async () => {
     const mockLoad = {
       id: 'load-sync-test',
-      referenceNumber: 999
+      referenceNumber: 999,
+      driverId: 'driver-1',
+      currentLoad: 'Current'
     }
     await db.loads.add(mockLoad as any)
 
@@ -133,6 +158,10 @@ describe('AddNote.vue', () => {
     const testNote = 'This is a test note for manager'
     await wrapper.find('textarea').setValue(testNote)
     await wrapper.find('.btn-submit').trigger('click')
+
+    // Wait for async operations
+    await new Promise(resolve => setTimeout(resolve, 100))
+    await nextTick()
 
     // 1. Verify Dexie update
     const updatedLoad = await db.loads.get('load-sync-test')

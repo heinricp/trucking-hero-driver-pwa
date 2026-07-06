@@ -66,4 +66,26 @@ describe('Sync Logic', () => {
     expect(loads.length).toBe(1)
     expect(loads[0].truckName).toBe('Truck 1')
   })
+
+  it('syncLoads should preserve local profile fields', async () => {
+    const lastSync = Date.now() - 10000
+    const themePreference = 'dark'
+    await db.profile.update('me', { lastSync, themePreference })
+
+    const fetchMock = vi.fn().mockImplementation((url) => {
+      if (url === '/api/sync/profile') return Promise.resolve({ 
+        profile: { id: 'me', name: 'Remote User', email: 'remote@example.com' } 
+      })
+      return Promise.resolve({ trucks: [], orders: [], refuelingLocations: [], locations: [], clients: [], loads: [] })
+    })
+
+    await syncLoads(fetchMock)
+
+    const profile = await db.profile.get('me')
+    expect(profile?.name).toBe('Remote User')
+    expect(profile?.themePreference).toBe('dark')
+    expect(profile?.authToken).toBe('test-token')
+    // lastSync should be updated to a newer value
+    expect(profile?.lastSync).toBeGreaterThan(lastSync)
+  })
 })

@@ -58,12 +58,13 @@ import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
 import { useDb, type LoadRow, type ProfileRow, log } from '~/composables/useDb'
-import { syncLoads } from '~/utils/sync-logic'
+import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
 
 const db = useDb()
 const router = useRouter()
 const appStore = useAppStore()
+const { syncLoads } = useSync()
 
 const noteText = ref('')
 const isSubmitting = ref(false)

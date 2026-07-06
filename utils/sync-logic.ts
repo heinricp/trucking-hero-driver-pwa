@@ -213,7 +213,13 @@ export async function syncLoads(fetchFn: typeof fetch | any = $fetch) {
     // 1. Profile
     const profileData = await fetchFn<{ profile: ProfileRow }>('/api/sync/profile', { headers })
     if (profileData.profile) {
-      await db.profile.put({ ...profileData.profile, authToken: (await db.profile.get('me'))?.authToken })
+      const current = await db.profile.get('me')
+      await db.profile.put({ 
+        ...profileData.profile, 
+        authToken: current?.authToken,
+        lastSync: current?.lastSync,
+        themePreference: current?.themePreference
+      })
     }
 
     // 2. Trucks
