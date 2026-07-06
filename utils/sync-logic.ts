@@ -150,6 +150,8 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
         }
       } else if (item.table === 'driverExpenses') {
         await db.driverExpenses.update(item.recordId, { status: 'synced' })
+      } else if (item.table === 'loads') {
+        await db.loadEvents.where('loadId').equals(item.recordId).modify({ status: 'synced' })
       }
     } catch (e: any) {
       if (e.statusCode === 401 || e.statusCode === 403) {
@@ -174,6 +176,8 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
          await log('warn', `Sync failed for item ${item.id}: Orphaned (404). Item marked as failed.`, { sync: true })
          if (item.table === 'All driver expenses') {
             await db.orders.update(item.recordId, { status: 'orphaned' })
+         } else if (item.table === 'loads') {
+            await db.loadEvents.where('loadId').equals(item.recordId).modify({ status: 'orphaned' })
          }
       } else if (retries >= 5) {
         await db.syncQueue.update(item.id!, { status: 'failed', error: errorMsg, retries })
@@ -182,6 +186,8 @@ export async function processSyncQueue(fetchFn: typeof fetch | any = $fetch) {
           await db.orders.update(item.recordId, { status: 'failed' })
         } else if (item.table === 'driverExpenses') {
           await db.driverExpenses.update(item.recordId, { status: 'failed' })
+        } else if (item.table === 'loads') {
+          await db.loadEvents.where('loadId').equals(item.recordId).modify({ status: 'failed' })
         }
       } else {
         await db.syncQueue.update(item.id!, { retries })

@@ -291,7 +291,7 @@ function changeDriver() {
 }
 
 function viewHistory() {
-  router.push('/history')
+  router.push('/history/history-view')
 }
 </script>
 

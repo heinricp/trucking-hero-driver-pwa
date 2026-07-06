@@ -134,7 +134,7 @@ function goHome() {
 }
 
 function goHistory() {
-  router.push('/history')
+  router.push('/history/history-view')
 }
 
 function formatDate(dateStr: string) {

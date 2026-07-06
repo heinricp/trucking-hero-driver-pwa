@@ -36,7 +36,7 @@
       <div v-if="isWeighted" class="weights-section card">
         <h4>Weights (Tons)</h4>
         <div class="form-group">
-          <label>Drop off Full Weights (Ton)</label>
+          <label>Drop off Full Weight (Ton)</label>
           <input 
             v-model.number="dropOffTonFull" 
             type="number" 
@@ -49,7 +49,7 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Drop off Empty Weights (Ton)</label>
+          <label>Drop off Empty Weight (Ton)</label>
           <input 
             v-model.number="dropOffTonEmpty" 
             type="number" 
@@ -130,11 +130,29 @@ const dropOffTonEmpty = ref<number | null>(null)
 const isSubmitting = ref(false)
 
 const weightError = computed(() => {
-  if (isWeighted.value && maxWeight.value > 0) {
-    if (dropOffTonFull.value && dropOffTonFull.value > maxWeight.value) {
-      return `Full weight exceeds maximum allowed (${maxWeight.value} Tons).`
+  if (!isWeighted.value) return ''
+
+  // if (dropOffTonEmpty.value !== null && dropOffTonEmpty.value < 0) {
+  //   return 'Drop off Empty weight must be greater than or equal to 0.'
+  // }
+  if (dropOffTonEmpty.value !== null) {
+    if (dropOffTonEmpty.value < 0) {
+      return 'Drop off Empty weight must be greater than or equal to 0.'
+    }
+    if (maxWeight.value > 0 && dropOffTonEmpty.value > maxWeight.value) {
+      return `Drop off Empty weight exceeds maximum allowed (${maxWeight.value} Tons).`
     }
   }
+
+  if (dropOffTonFull.value !== null) {
+    if (dropOffTonFull.value < 0) {
+      return 'Drop off Full weight must be greater than or equal to 0.'
+    }
+    if (maxWeight.value > 0 && dropOffTonFull.value > maxWeight.value) {
+      return `Drop off Full weight exceeds maximum allowed (${maxWeight.value} Tons).`
+    }
+  }
+
   return ''
 })
 
@@ -200,6 +218,22 @@ async function submit() {
     }
 
     await db.loads.update(load.id, updates)
+
+    // 2b. Record history event
+    const driverId = profile.value?.username || profile.value?.airtableId || 'unknown'
+    await db.loadEvents.add({
+      type: 'DROPOFF_SUMMARY',
+      loadId: load.id,
+      referenceNumber: load.referenceNumber,
+      driverId,
+      dropOffTonFull: updates.dropOffTonFull,
+      dropOffTonEmpty: updates.dropOffTonEmpty,
+      podNumber: updates.podNumber,
+      offloadDocBlob: offloadPdfBlob,
+      podDocBlob: podPdfBlob,
+      updatedAt: Date.now(),
+      status: 'pending'
+    })
 
     // 3. Add to Sync Queue
     const syncData: any = {

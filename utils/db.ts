@@ -199,6 +199,28 @@ export interface DriverExpenseRow {
   updatedAt: number
 }
 
+export interface LoadEventRow {
+  id?: number
+  type: 'STATUS_CHANGE' | 'PICKUP_SUMMARY' | 'DROPOFF_SUMMARY'
+  loadId: string
+  referenceNumber: string | number
+  driverId: string // used for filtering by user
+  prevStatus?: string
+  newStatus?: string
+  // Summary data
+  pickupTonEmpty?: number
+  pickupTonFull?: number
+  dropOffTonFull?: number
+  dropOffTonEmpty?: number
+  podNumber?: number
+  loadDocBlob?: Blob
+  offloadDocBlob?: Blob
+  podDocBlob?: Blob
+  // Metadata
+  updatedAt: number
+  status: 'pending' | 'synced' | 'failed' | 'orphaned'
+}
+
 export interface SyncQueueRow {
   id?: number
   table: string
@@ -235,10 +257,11 @@ export class HeroDb extends Dexie {
   truckingHeroClients!: Table<TruckingHeroClientRow, string>
   syncQueue!: Table<SyncQueueRow, number>
   logs!: Table<LogRow, number>
+  loadEvents!: Table<LoadEventRow, number>
 
   constructor() {
     super('trucking-hero')
-    this.version(18).stores({
+    this.version(19).stores({
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt, status',
@@ -251,7 +274,8 @@ export class HeroDb extends Dexie {
       refuelingLocations: 'id, shortName, updatedAt',
       truckingHeroClients: 'id, name, updatedAt',
       syncQueue: '++id, status, table, recordId, ts',
-      logs: '++id, ts, sync, synced'
+      logs: '++id, ts, sync, synced',
+      loadEvents: '++id, type, loadId, driverId, updatedAt, status'
     })
   }
 }

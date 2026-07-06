@@ -20,7 +20,7 @@
       <div v-if="isWeighted" class="weights-section card">
         <h4>Weights (Tons)</h4>
         <div class="form-group">
-          <label>Pickup Empty Weighs (Ton)</label>
+          <label>Pickup Empty Weight (Ton)</label>
           <input 
             v-model.number="pickupTonEmpty" 
             type="number" 
@@ -30,7 +30,7 @@
           />
         </div>
         <div class="form-group">
-          <label>Pickup Full Weights (Ton)</label>
+          <label>Pickup Full Weight (Ton)</label>
           <input 
             v-model.number="pickupTonFull" 
             type="number" 
@@ -112,11 +112,29 @@ const pickupTonFull = ref<number | null>(null)
 const isSubmitting = ref(false)
 
 const weightError = computed(() => {
-  if (isWeighted.value && maxWeight.value > 0) {
-    if (pickupTonFull.value && pickupTonFull.value > maxWeight.value) {
-      return `Full weight exceeds maximum allowed (${maxWeight.value} Tons).`
+  if (!isWeighted.value) return ''
+
+  // if (pickupTonEmpty.value !== null && pickupTonEmpty.value < 0) {
+  //   return 'Pickup Empty weight must be greater than or equal to 0.'
+  // }
+  if (pickupTonEmpty.value !== null) {
+    if (pickupTonEmpty.value < 0) {
+      return 'Pickup Empty weight must be greater than or equal to 0.'
+    }
+    if (maxWeight.value > 0 && pickupTonEmpty.value > maxWeight.value) {
+      return `Pickup Empty weight exceeds maximum allowed (${maxWeight.value} Tons).`
     }
   }
+
+  if (pickupTonFull.value !== null) {
+    if (pickupTonFull.value < 0) {
+      return 'Pickup Full weight must be greater than or equal to 0.'
+    }
+    if (maxWeight.value > 0 && pickupTonFull.value > maxWeight.value) {
+      return `Pickup Full weight exceeds maximum allowed (${maxWeight.value} Tons).`
+    }
+  }
+
   return ''
 })
 
@@ -169,6 +187,20 @@ async function submit() {
     }
 
     await db.loads.update(load.id, updates)
+
+    // 2b. Record history event
+    const driverId = profile.value?.username || profile.value?.airtableId || 'unknown'
+    await db.loadEvents.add({
+      type: 'PICKUP_SUMMARY',
+      loadId: load.id,
+      referenceNumber: load.referenceNumber,
+      driverId,
+      pickupTonEmpty: updates.pickupTonEmpty,
+      pickupTonFull: updates.pickupTonFull,
+      loadDocBlob: pdfBlob,
+      updatedAt: Date.now(),
+      status: 'pending'
+    })
 
     // 3. Add to Sync Queue
     const syncData: any = {

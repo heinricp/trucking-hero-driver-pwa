@@ -160,6 +160,21 @@ export function useLoadStatus(load: Ref<LoadRow | undefined>) {
     // 1. Update locally
     await db.loads.update(loadRecord.id, updates)
 
+    // 1b. Record history event
+    const profile = await db.profile.get('me')
+    const driverId = profile?.username || profile?.airtableId || 'unknown'
+    
+    await db.loadEvents.add({
+      type: 'STATUS_CHANGE',
+      loadId: loadRecord.id,
+      referenceNumber: loadRecord.referenceNumber,
+      driverId,
+      prevStatus: currentStatus.value,
+      newStatus: status,
+      updatedAt: Date.now(),
+      status: 'pending'
+    })
+
     // 2. Add to sync queue
     await addToSyncQueue('loads', loadRecord.id, 'update', syncFields)
 

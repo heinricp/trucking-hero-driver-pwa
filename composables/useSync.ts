@@ -70,6 +70,18 @@ export function useSync() {
         await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced/orphaned expenses`)
       }
 
+      // 1c. Clean up old load events
+      const oldEvents = await db.loadEvents
+        .where('updatedAt').below(fifteenDaysAgo)
+        .and(ev => ev.status === 'synced' || ev.status === 'orphaned')
+        .toArray()
+
+      if (oldEvents.length > 0) {
+        const idsToDelete = oldEvents.map(ev => ev.id!)
+        await db.loadEvents.bulkDelete(idsToDelete)
+        await log('info', `Housekeeping: Deleted ${idsToDelete.length} old synced/orphaned load events`)
+      }
+
       // 2. Clean up old logs (Keep only last 100, but preserve unsynced ones)
       const logCount = await db.logs.count()
       if (logCount > 100) {

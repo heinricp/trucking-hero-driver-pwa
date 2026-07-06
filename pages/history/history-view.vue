@@ -27,17 +27,19 @@
             class="history-card"
           >
             <div class="card-header">
-              <span :class="['type-tag', item.type === 'FUEL' ? 'tag-fuel' : 'tag-expense']">
-                {{ item.type }}
+              <span :class="['type-tag', getTagClass(item.type)]">
+                {{ getTagLabel(item.type) }}
               </span>
               <span class="date">{{ formatDate(item.date) }}</span>
             </div>
 
             <div class="card-body">
-              <div class="info-row">
-                <span class="label">Truck:</span>
-                <span class="value">{{ item.truckName || 'N/A' }}</span>
-              </div>
+              <template v-if="item.type === 'FUEL' || item.type === 'EXPENSE'">
+                <div class="info-row">
+                  <span class="label">Truck:</span>
+                  <span class="value">{{ item.truckName || 'N/A' }}</span>
+                </div>
+              </template>
               
               <template v-if="item.type === 'FUEL'">
                 <div class="info-row">
@@ -50,7 +52,7 @@
                 </div>
               </template>
               
-              <template v-else>
+              <template v-else-if="item.type === 'EXPENSE'">
                 <div class="info-row">
                   <span class="label">Expense:</span>
                   <span class="value">{{ item.expenseName || 'N/A' }}</span>
@@ -61,6 +63,39 @@
                 </div>
               </template>
 
+              <template v-else-if="item.type === 'STATUS_CHANGE'">
+                <div class="info-row">
+                  <span class="label">Load Ref:</span>
+                  <span class="value">#{{ item.referenceNumber }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Update:</span>
+                  <span class="value">{{ item.prevStatus }} → {{ item.newStatus }}</span>
+                </div>
+              </template>
+
+              <template v-else-if="item.type === 'PICKUP_SUMMARY'">
+                <div class="info-row">
+                  <span class="label">Load Ref:</span>
+                  <span class="value">#{{ item.referenceNumber }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Status:</span>
+                  <span class="value">Pickup Completed</span>
+                </div>
+              </template>
+
+              <template v-else-if="item.type === 'DROPOFF_SUMMARY'">
+                <div class="info-row">
+                  <span class="label">Load Ref:</span>
+                  <span class="value">#{{ item.referenceNumber }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Status:</span>
+                  <span class="value">Dropoff Completed</span>
+                </div>
+              </template>
+
               <div class="status-row">
                 <div class="status-indicator">
                   <span class="status-label">Sync:</span>
@@ -68,7 +103,7 @@
                     {{ getSyncStatusLabel(item.status) }}
                   </span>
                 </div>
-                <div class="actions">
+                <div v-if="item.type !== 'STATUS_CHANGE'" class="actions">
                   <button class="btn-view" @click="viewDetail(item)">
                     View
                   </button>
@@ -91,19 +126,21 @@ import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import pkg from 'dexie'
 const { liveQuery } = pkg
-import { useDb, type OrderRow, type DriverExpenseRow } from '~/composables/useDb'
+import { useDb, type OrderRow, type DriverExpenseRow, type LoadEventRow } from '~/composables/useDb'
 
 const router = useRouter()
 const db = useDb()
 
 const orders = ref<OrderRow[]>([])
 const driverExpenses = ref<DriverExpenseRow[]>([])
+const loadEvents = ref<LoadEventRow[]>([])
 const refuelingLocationsMap = ref<Record<string, string>>({})
 const currentUserIdentifier = ref<string | null>(null)
 const loading = ref(true)
 
 let ordersSub: any = null
 let expensesSub: any = null
+let eventsSub: any = null
 let locationsSub: any = null
 
 const combinedHistory = computed(() => {
@@ -115,8 +152,7 @@ const combinedHistory = computed(() => {
     return o.updatedAt > sevenDaysAgo
   }).map(o => ({ 
     ...o, 
-    type: 'FUEL' as const,
-    // Ensure consistent fields for sorting/display if needed
+    type: 'FUEL' as const
   }))
 
   const adhoc = driverExpenses.value.filter(e => {
@@ -128,7 +164,17 @@ const combinedHistory = computed(() => {
     type: 'EXPENSE' as const
   }))
 
-  return [...fuel, ...adhoc].sort((a, b) => b.updatedAt - a.updatedAt)
+  const events = loadEvents.value.filter(ev => {
+    if (!ev.driverId || !currentUserIdentifier.value || ev.driverId !== currentUserIdentifier.value) return false
+    if (ev.status !== 'synced') return true
+    return ev.updatedAt > sevenDaysAgo
+  }).map(ev => ({
+    ...ev,
+    type: ev.type as any,
+    date: new Date(ev.updatedAt).toISOString()
+  }))
+
+  return [...fuel, ...adhoc, ...events].sort((a, b) => b.updatedAt - a.updatedAt)
 })
 
 onMounted(async () => {
@@ -151,6 +197,14 @@ onMounted(async () => {
     }
   })
 
+  // Subscribe to load events
+  eventsSub = liveQuery(() => db.loadEvents.orderBy('updatedAt').reverse().toArray()).subscribe({
+    next: (val) => {
+      loadEvents.value = val as LoadEventRow[]
+      checkLoading()
+    }
+  })
+
   // Subscribe to refueling locations for mapping
   locationsSub = liveQuery(() => db.refuelingLocations.toArray()).subscribe({
     next: (locations) => {
@@ -164,7 +218,7 @@ onMounted(async () => {
 })
 
 function checkLoading() {
-  if (ordersSub && expensesSub) {
+  if (ordersSub && expensesSub && eventsSub) {
     loading.value = false
   }
 }
@@ -172,6 +226,7 @@ function checkLoading() {
 onUnmounted(() => {
   if (ordersSub) ordersSub.unsubscribe()
   if (expensesSub) expensesSub.unsubscribe()
+  if (eventsSub) eventsSub.unsubscribe()
   if (locationsSub) locationsSub.unsubscribe()
 })
 
@@ -182,8 +237,28 @@ function goHome() {
 function viewDetail(item: any) {
   if (item.type === 'FUEL') {
     router.push({ path: '/fuel-expense/fuel-order', query: { id: item.id } })
-  } else {
+  } else if (item.type === 'EXPENSE') {
     router.push({ path: '/expenses/expense-view', query: { id: item.id } })
+  } else {
+    router.push({ path: '/load-status/summary-view', query: { id: item.id } })
+  }
+}
+
+function getTagLabel(type: string) {
+  switch (type) {
+    case 'FUEL': return 'FUEL'
+    case 'EXPENSE': return 'EXPENSE'
+    case 'STATUS_CHANGE': return 'LOAD STATUS'
+    default: return 'LOAD SUMMARY'
+  }
+}
+
+function getTagClass(type: string) {
+  switch (type) {
+    case 'FUEL': return 'tag-fuel'
+    case 'EXPENSE': return 'tag-expense'
+    case 'STATUS_CHANGE': return 'tag-status'
+    default: return 'tag-summary'
   }
 }
 
@@ -308,6 +383,16 @@ function getSyncStatusClass(status: string) {
 .tag-expense {
   background-color: #d1fae5;
   color: #065f46;
+}
+
+.tag-status {
+  background-color: #e0f2fe;
+  color: #075985;
+}
+
+.tag-summary {
+  background-color: #f3e8ff;
+  color: #6b21a8;
 }
 
 .date {
