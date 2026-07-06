@@ -70,16 +70,13 @@
         <div v-if="currentLoad" class="load-card conversational-layout">
           <p><span class="emphasized">{{ currentLoad.latestNote || 'No notes' }}</span></p>
           
-          <p>Your are driving load <span class="emphasized">{{ currentLoad.referenceNumber }}</span> for <span class="emphasized">{{ currentLoad.loadClientName || 'Not specified' }}</span>.</p>
+          <p>Your are driving truck <span class="emphasized">{{ currentLoad.truckName || 'Not specified' }}</span> with load <span class="emphasized">{{ currentLoad.referenceNumber }}</span> for <span class="emphasized">{{ currentLoad.loadClientName || 'Not specified' }}</span>.</p>
 
           <p>
             <span class="emphasized">{{ currentLoad.pickupLocation1 || 'Not specified' }}</span> is the first of <span class="emphasized">{{ currentLoad.multiplePickupLocations || 0 }}</span> pickup locations and
             <br />
             <span class="emphasized">{{ currentLoad.dropOffLocation1 || 'Not specified' }}</span> is the first of <span class="emphasized">{{ currentLoad.multipleDropOffLocations || 0 }}</span> drop off locations.
             <br />
-          </p>
-          <p>
-            Your truck for this load is <span class="emphasized">{{ currentLoad.truckName || 'Not specified' }}</span>.
           </p>
         </div>
 <!--        <div v-else class="muted">No active load assigned.</div>-->
