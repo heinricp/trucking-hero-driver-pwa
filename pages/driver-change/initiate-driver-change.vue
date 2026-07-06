@@ -20,7 +20,7 @@
           <div class="detail-block">
             <p v-if="!showSecondaryConfirmation">
               Do you want to remove yourself as the driver of truck <span class="emphasized">{{ currentLoad.truckName }}</span>, 
-              hand the truck over to <span class="emphasized">{{ currentLoad.driverTakingOverName || currentLoad.driverTakingOverId }}</span>{{ secondTruckExtension }}?
+              hand the truck over to <span class="emphasized">{{ driverTakingOverDisplayName }}</span>{{ secondTruckExtension }}?
             </p>
             <p v-else>
               Are you sure you want to remove yourself as the Driver of the truck?
@@ -46,7 +46,7 @@ import { computed, ref, onMounted } from 'vue'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type LoadRow, type ProfileRow, log } from '~/composables/useDb'
+import { useDb, type LoadRow, type ProfileRow, type UserRow, log } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
 
 const db = useDb()
@@ -59,6 +59,11 @@ const profile = useObservable<ProfileRow>(
 
 const loads = useObservable<LoadRow[]>(
   liveQuery(() => db.loads.toArray()) as any,
+  { initialValue: [] }
+)
+
+const users = useObservable<UserRow[]>(
+  liveQuery(() => db.users.toArray()) as any,
   { initialValue: [] }
 )
 
@@ -76,6 +81,14 @@ const secondLoad = computed(() => {
     l.driverTakingOverId === profile.value?.airtableId && 
     l.truckingHeroClientId === currentLoad.value?.truckingHeroClientId
   )
+})
+
+const driverTakingOverDisplayName = computed(() => {
+  if (!currentLoad.value) return ''
+  if (currentLoad.value.driverTakingOverName) return currentLoad.value.driverTakingOverName
+  
+  const user = users.value.find(u => u.id === currentLoad.value?.driverTakingOverId)
+  return user ? user.name : (currentLoad.value.driverTakingOverId || '')
 })
 
 const secondTruckExtension = computed(() => {
