@@ -21,6 +21,14 @@ vi.mock('~/components/BrandLogo.vue', () => ({
 describe('LoadDetails.vue', () => {
   beforeEach(async () => {
     await db.loads.clear()
+    await db.profile.clear()
+    await db.profile.add({
+      id: 'me',
+      airtableId: 'driver-1',
+      name: 'Test Driver',
+      email: 'test@test.com',
+      truckingHeroClientId: 'client-1'
+    })
   })
 
   it('should render load details correctly', async () => {
@@ -28,6 +36,8 @@ describe('LoadDetails.vue', () => {
     const mockLoad = {
       id: 'load-1',
       referenceNumber: 12345,
+      driverId: 'driver-1',
+      currentLoad: 'Current',
       truckId: 'truck-1',
       truckName: 'Test Truck',
       pickupLocation1: 'Pickup Loc 1',
@@ -72,6 +82,8 @@ describe('LoadDetails.vue', () => {
     const mockLoad = {
       id: 'load-2',
       referenceNumber: 67890,
+      driverId: 'driver-1',
+      currentLoad: 'Current',
       truckId: 'truck-1',
       truckName: 'Test Truck',
       updatedAt: Date.now()
@@ -103,6 +115,8 @@ describe('LoadDetails.vue', () => {
     const mockLoad = {
       id: 'load-3',
       referenceNumber: 11111,
+      driverId: 'driver-1',
+      currentLoad: 'Current',
       pickupLocation1: 'Map Test Loc',
       gisPickupLocation1: [gisUrl],
       updatedAt: Date.now()

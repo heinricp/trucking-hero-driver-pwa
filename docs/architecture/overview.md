@@ -109,6 +109,11 @@ sequenceDiagram
 
 1. The app performs an initial sync on launch to populate Dexie.
 2. UI components use `liveQuery` from Dexie to reactively update when local data changes.
+### 3.3. Airtable Rate Limiting & Backend Resilience
+To ensure application stability in a distributed environment, the backend implements the following resilience mechanisms:
+- **Observability:** Airtable API requests are instrumented to log rate-limit headers (`X-Airtable-Rate-Limit`) and detect 429 (Too Many Requests) errors immediately in Google Cloud Logging.
+- **Exponential Backoff:** If a 429 response is received, the backend implements an exponential backoff strategy for retries to gracefully recover without overwhelming the Airtable API.
+- **Centralized Throttling (Future):** Centralized rate-limiting using `rate-limiter-flexible` and Redis is planned to enforce the global 5 RPS limit across all horizontally scaled Cloud Run BFF instances.
 3. Background sync runs every 10 minutes (while app is in foreground) to fetch updates via `useSync`.
 4. **Data Merging:** When syncing orders, remote data is merged with local records. Crucially, local photo blobs are preserved during this process to ensure they remain available offline.
 5. **Opportunistic Sync:** A sync is automatically triggered when the user navigates between pages or when the app becomes visible, provided the last successful sync occurred more than 10 minutes ago.

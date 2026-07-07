@@ -123,12 +123,12 @@ A robust background sync process handles data exchange with the server.
     - Via a `periodicsync` event in the Service Worker (on supported browsers like Chrome for Android), allowing for background updates even when the app is closed.
 - **Logging:** All significant sync events (start, success, failure, retries) are logged to the `logs` table in IndexedDB for easier debugging.
 
-### 4.3. Error & Conflict Handling
-- **Retry Logic:** A failed item in the `syncQueue` is retried up to 5 times. After 5 failures, it is marked as `failed`.
-- **"Zombie" Records:** If a sync operation fails because the corresponding record was deleted in Airtable (resulting in a `404 Not Found`), the local record's status is updated to `orphaned`.
-- **Deletion & Reconciliation:** To ensure the device strictly mirrors the authorized work in Airtable, the synchronization process handles two types of removals:
-    - **Soft Deletions:** Records marked as `Deleted` (checkbox) in Airtable are included in the sync response and explicitly deleted from the local database.
-    - **Hard Deletions/Reassignments:** Any local "Open" order (status: `pending`) that is no longer present in the remote sync response is automatically removed. This handles cases where a record was hard-deleted or moved to a different client.
+### 4.4. Airtable API Resilience
+To ensure stability when interacting with the Airtable backend, the application implements:
+
+- **429 Rate Limiting Detection:** Backend API calls log detailed Airtable rate-limit headers to Google Cloud Logging upon receiving 429 status codes.
+- **Exponential Backoff:** If a 429 response is encountered, the backend automatically implements an exponential backoff retry strategy, preventing service interruption for the PWA client.
+- **Centralized Throttling Strategy:** Future enhancements include centralized rate-limiting using `rate-limiter-flexible` and Redis to ensure global adherence to Airtable's 5 RPS limit across all Cloud Run instances.
     - **Housekeeping:** To prevent the IndexedDB from exceeding browser storage limits, a housekeeping routine is executed during each sync cycle:
     - **Order Records:** `synced` and `orphaned` records are automatically deleted from the local database after 15 days. This ensures that stored photo blobs do not cause indefinite storage growth.
     - **Logs:** The `logs` table is automatically capped at the **100 most recent entries**. Housekeeping prioritizes keeping any logs marked for sync (`sync: 1`) that have not yet been uploaded (`synced: 0`).

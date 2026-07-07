@@ -38,6 +38,13 @@ describe('Index.vue', () => {
   beforeEach(async () => {
     await db.loads.clear()
     await db.profile.clear()
+    await db.profile.add({
+      id: 'me',
+      airtableId: 'driver-1',
+      name: 'Test Driver',
+      email: 'test@test.com',
+      truckingHeroClientId: 'client-1'
+    })
     mockNavigateTo.mockClear()
   })
 
@@ -45,7 +52,9 @@ describe('Index.vue', () => {
     const wrapper = mount(Index, {
       global: {
         stubs: {
-          BrandLogo: { template: '<div>Logo</div>' }
+          BrandLogo: { template: '<div>Logo</div>' },
+          QueueUpdateModal: true,
+          ConfirmationModal: true
         }
       }
     })
@@ -74,7 +83,9 @@ describe('Index.vue', () => {
     const wrapper = mount(Index, {
       global: {
         stubs: {
-          BrandLogo: { template: '<div>Logo</div>' }
+          BrandLogo: { template: '<div>Logo</div>' },
+          QueueUpdateModal: true,
+          ConfirmationModal: true
         }
       }
     })
@@ -97,7 +108,9 @@ describe('Index.vue', () => {
     const wrapper = mount(Index, {
       global: {
         stubs: {
-          BrandLogo: { template: '<div>Logo</div>' }
+          BrandLogo: { template: '<div>Logo</div>' },
+          QueueUpdateModal: true,
+          ConfirmationModal: true
         }
       }
     })

@@ -10,6 +10,12 @@ const { mockDb, mockSync } = vi.hoisted(() => ({
   mockDb: {
     loads: {
       update: vi.fn()
+    },
+    profile: {
+      get: vi.fn().mockResolvedValue({ id: 'me', airtableId: 'driver-1' })
+    },
+    loadEvents: {
+      add: vi.fn()
     }
   },
   mockSync: {

@@ -14,6 +14,44 @@ export const useAirtable = () => {
         'Content-Type': 'application/json'
     })
 
+    const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+    const logAirtableResponse = async (response: Response, context: string) => {
+        const rateLimitHeaders: Record<string, string | null> = {
+            'X-Airtable-Rate-Limit-Limit': response.headers.get('X-Airtable-Rate-Limit-Limit'),
+            'X-Airtable-Rate-Limit-Reset': response.headers.get('X-Airtable-Rate-Limit-Reset'),
+        };
+
+        if (response.status === 429) {
+            const body = await response.clone().text();
+            console.error(`[RATE LIMIT] Airtable 429 for ${context}:`, {
+                headers: rateLimitHeaders,
+                body: body
+            });
+        } else {
+            console.log(`[AIRTABLE API] Response for ${context} (${response.status}):`, rateLimitHeaders);
+        }
+    }
+
+    const retryFetch = async (url: string, options: any, context: string, retries = 5): Promise<Response> => {
+        let attempt = 0;
+        while (attempt < retries) {
+            const response = await fetch(url, options);
+            await logAirtableResponse(response, context);
+
+            if (response.status === 429 && attempt < retries - 1) {
+                const resetTime = parseInt(response.headers.get('X-Airtable-Rate-Limit-Reset') || `${Date.now() + 5000}`, 10);
+                const delay = Math.max(resetTime - Date.now(), 1000);
+                console.warn(`[RETRY] Airtable 429, retrying in ${delay}ms... (Attempt ${attempt + 1})`);
+                await wait(delay);
+                attempt++;
+                continue;
+            }
+            return response;
+        }
+        return await fetch(url, options); // Should not reach here due to loop logic
+    }
+
     const fetchTable = async (tableName: string, options: any = {}) => {
         let allRecords: any[] = []
         let offset: string | undefined = undefined
@@ -39,13 +77,13 @@ export const useAirtable = () => {
                 const query = params.toString()
                 const url = `https://api.airtable.com/v0/${baseId}/${tableName}?${query}`
 
-                const response = await fetch(url, {
+                const response = await retryFetch(url, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${pat}`,
                         'Content-Type': 'application/json'
                     }
-                })
+                }, `GET ${tableName}`)
 
                 if (!response.ok) {
                     const text = await response.text()
@@ -69,11 +107,11 @@ export const useAirtable = () => {
         const url = `https://api.airtable.com/v0/${baseId}/${tableName}/${recordId}`
 
         try {
-            const response = await fetch(url, {
+            const response = await retryFetch(url, {
                 method: 'PATCH',
                 headers: getHeaders(),
                 body: JSON.stringify({ fields })
-            })
+            }, `PATCH ${tableName}/${recordId}`)
 
             if (!response.ok) {
                 const errorText = await response.text()
@@ -95,11 +133,11 @@ export const useAirtable = () => {
         const url = `https://api.airtable.com/v0/${baseId}/${tableName}`
 
         try {
-            const response = await fetch(url, {
+            const response = await retryFetch(url, {
                 method: 'POST',
                 headers: getHeaders(),
                 body: JSON.stringify({ records })
-            })
+            }, `POST ${tableName}`)
 
             if (!response.ok) {
                 const errorText = await response.text()
