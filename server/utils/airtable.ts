@@ -16,6 +16,42 @@ export const useAirtable = () => {
 
     const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
+    const levelMap: Record<string, string> = {
+        'log': 'Info',
+        'warn': 'Warning',
+        'error': 'Error'
+    };
+
+    const logToDatabase = async (level: string, message: string, context?: any) => {
+        const url = `https://api.airtable.com/v0/${baseId}/App Logs`
+        try {
+            await fetch(url, {
+                method: 'POST',
+                headers: getHeaders(),
+                body: JSON.stringify({
+                    records: [{
+                        fields: {
+                            'Timestamp': new Date().toISOString(),
+                            'Level': level,
+                            'Message': message,
+                            'Context/Data': typeof context === 'string' ? context : (context ? JSON.stringify(context, null, 2) : '')
+                        }
+                    }]
+                })
+            })
+        } catch (e) {
+            console.error('Failed to log to database:', e)
+        }
+    }
+
+    const log = (level: 'log' | 'warn' | 'error', message: string, context?: any) => {
+        if (level === 'error') console.error(message, context)
+        else if (level === 'warn') console.warn(message, context)
+        else console.log(message, context)
+        
+        logToDatabase(levelMap[level], message, context).catch(e => console.error('Failed to log to database:', e))
+    }
+
     const logAirtableResponse = async (response: Response, context: string) => {
         const rateLimitHeaders: Record<string, string | null> = {
             'X-Airtable-Rate-Limit-Limit': response.headers.get('X-Airtable-Rate-Limit-Limit'),
@@ -24,12 +60,12 @@ export const useAirtable = () => {
 
         if (response.status === 429) {
             const body = await response.clone().text();
-            console.error(`[RATE LIMIT] Airtable 429 for ${context}:`, {
+            log('error', `[RATE LIMIT] Airtable 429 for ${context}:`, {
                 headers: rateLimitHeaders,
                 body: body
             });
         } else {
-            console.log(`[AIRTABLE API] Response for ${context} (${response.status}):`, rateLimitHeaders);
+            log('log', `[AIRTABLE API] Response for ${context} (${response.status}):`, rateLimitHeaders);
         }
     }
 
@@ -42,7 +78,7 @@ export const useAirtable = () => {
             if (response.status === 429 && attempt < retries - 1) {
                 const resetTime = parseInt(response.headers.get('X-Airtable-Rate-Limit-Reset') || `${Date.now() + 5000}`, 10);
                 const delay = Math.max(resetTime - Date.now(), 1000);
-                console.warn(`[RETRY] Airtable 429, retrying in ${delay}ms... (Attempt ${attempt + 1})`);
+                log('warn', `[RETRY] Airtable 429, retrying in ${delay}ms... (Attempt ${attempt + 1})`);
                 await wait(delay);
                 attempt++;
                 continue;
@@ -87,7 +123,7 @@ export const useAirtable = () => {
 
                 if (!response.ok) {
                     const text = await response.text()
-                    console.error(`DEBUG: Airtable Error [${response.status}] for ${tableName}:`, text)
+                    log('error', `DEBUG: Airtable Error [${response.status}] for ${tableName}:`, text)
                     throw new Error(`Airtable API Error: ${response.status} ${response.statusText}`)
                 }
 
@@ -98,7 +134,7 @@ export const useAirtable = () => {
 
             return { records: allRecords }
         } catch (error) {
-            console.error(`Airtable fetch error for ${tableName}:`, error)
+            log('error', `Airtable fetch error for ${tableName}:`, error)
             throw error
         }
     }
@@ -115,7 +151,7 @@ export const useAirtable = () => {
 
             if (!response.ok) {
                 const errorText = await response.text()
-                console.error(`DEBUG: Airtable Update Error [${response.status}]:`, errorText)
+                log('error', `DEBUG: Airtable Update Error [${response.status}]:`, errorText)
                 throw createError({
                     statusCode: response.status,
                     statusMessage: `Airtable Update Error: ${errorText}`
@@ -124,7 +160,7 @@ export const useAirtable = () => {
 
             return await response.json()
         } catch (error) {
-            console.error('Airtable update error:', error)
+            log('error', 'Airtable update error:', error)
             throw error
         }
     }
@@ -141,7 +177,7 @@ export const useAirtable = () => {
 
             if (!response.ok) {
                 const errorText = await response.text()
-                console.error(`DEBUG: Airtable Create Error [${response.status}]:`, errorText)
+                log('error', `DEBUG: Airtable Create Error [${response.status}]:`, errorText)
                 throw createError({
                     statusCode: response.status,
                     statusMessage: `Airtable Create Error: ${errorText}`
@@ -150,7 +186,7 @@ export const useAirtable = () => {
 
             return await response.json()
         } catch (error) {
-            console.error('Airtable create error:', error)
+            log('error', 'Airtable create error:', error)
             throw error
         }
     }
