@@ -241,6 +241,7 @@ export interface LogRow {
   sync?: number // 1 for true, 0 for false
   synced?: number // 1 for true, 0 for false
   context?: string
+  userId?: string
 }
 
 export class HeroDb extends Dexie {
@@ -261,7 +262,7 @@ export class HeroDb extends Dexie {
 
   constructor() {
     super('trucking-hero')
-    this.version(19).stores({
+    this.version(20).stores({
       profile: 'id',
       orders: 'id, updatedAt, status, truckId',
       loads: 'id, truckId, updatedAt, status',
@@ -311,7 +312,8 @@ export async function log(level: LogRow['level'], message: string, options: { sy
       ts: Date.now(), 
       sync: shouldSync ? 1 : 0, 
       synced: 0,
-      context: options.context ? JSON.stringify(options.context) : undefined
+      context: options.context ? JSON.stringify(options.context) : undefined,
+      userId: profile?.id
     })
   } catch (e) {
     console.error('Logging to IndexedDB failed:', e)

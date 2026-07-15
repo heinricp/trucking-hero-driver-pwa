@@ -22,34 +22,10 @@ export const useAirtable = () => {
         'error': 'Error'
     };
 
-    const logToDatabase = async (level: string, message: string, context?: any) => {
-        const url = `https://api.airtable.com/v0/${baseId}/App Logs`
-        try {
-            await fetch(url, {
-                method: 'POST',
-                headers: getHeaders(),
-                body: JSON.stringify({
-                    records: [{
-                        fields: {
-                            'Timestamp': new Date().toISOString(),
-                            'Level': level,
-                            'Message': message,
-                            'Context/Data': typeof context === 'string' ? context : (context ? JSON.stringify(context, null, 2) : '')
-                        }
-                    }]
-                })
-            })
-        } catch (e) {
-            console.error('Failed to log to database:', e)
-        }
-    }
-
     const log = (level: 'log' | 'warn' | 'error', message: string, context?: any) => {
         if (level === 'error') console.error(message, context)
         else if (level === 'warn') console.warn(message, context)
         else console.log(message, context)
-        
-        logToDatabase(levelMap[level], message, context).catch(e => console.error('Failed to log to database:', e))
     }
 
     const logAirtableResponse = async (response: Response, context: string) => {
