@@ -27,11 +27,11 @@
         <!-- Row 1: Next Status Update Button -->
         <button 
           class="action-btn primary full-width status-update-btn" 
-          :disabled="!currentLoad || !nextStatus" 
+          :disabled="!currentLoad || !nextStatus || isUpdating" 
           @click="handleStatusUpdate"
         >
-          <span class="icon">🚀</span>
-          <span class="label">{{ buttonText }}</span>
+          <span class="icon" :class="{ 'truck-spinning': isUpdating }">{{ isUpdating ? '🚚' : '🚀' }}</span>
+          <span class="label">{{ isUpdating ? 'Updating...' : buttonText }}</span>
         </button>
 
         <!-- Row 2 -->
@@ -103,11 +103,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
+import { onMounted, ref, computed, watch } from 'vue'
 import pkg from 'dexie'
 const { liveQuery } = pkg
 import { useObservable } from '@vueuse/rxjs'
-import { useDb, type ProfileRow, type LoadRow } from '~/composables/useDb'
+import { useDb, logToDb, type ProfileRow, type LoadRow } from '~/composables/useDb'
 import { useSync } from '~/composables/useSync'
 import { useAppStore } from '~/stores/app'
 import { useLoadStatus } from '~/composables/useLoadStatus'
@@ -137,6 +137,14 @@ const currentLoad = computed(() => {
   ) || null // 3. Return null if no active load is found (removes the fallback)
 })
 
+watch(loads, (newLoads) => {
+  logToDb('debug', `Loads updated: ${newLoads.length} loads`).catch(e => console.error(e))
+})
+watch(currentLoad, (newLoad) => {
+  logToDb('debug', `Current load updated: ${newLoad?.referenceNumber || 'null'}`).catch(e => console.error(e))
+})
+
+
 const { 
   nextStatus, 
   needsQueueUpdate, 
@@ -150,6 +158,7 @@ const {
 
 const showQueueModal = ref(false)
 const showConfirmationModal = ref(false)
+const isUpdating = ref(false)
 const queueType = computed(() => currentStatus.value.includes('Pickup') ? 'Pickup' : 'Drop off')
 const currentQueueValue = computed(() => {
   if (!currentLoad.value) return ''
@@ -204,6 +213,8 @@ async function performStatusUpdate() {
   }
 
   try {
+    isUpdating.value = true
+
     await updateStatus(statusToSet)
     appStore.showToast(`Status updated to: ${statusToSet}`, 'success')
 
@@ -220,6 +231,8 @@ async function performStatusUpdate() {
     }
   } catch (e) {
     appStore.showToast('Failed to update status', 'error')
+  } finally {
+    isUpdating.value = false
   }
 }
 
@@ -479,6 +492,14 @@ function viewHistory() {
 .status-update-btn:active {
   transform: translateY(1px);
   box-shadow: 0 2px 4px -1px rgba(0, 123, 255, 0.3);
+}
+
+.truck-spinning {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  100% { transform: rotate(360deg); }
 }
 
 .status-update-btn .label {
