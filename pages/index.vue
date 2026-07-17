@@ -31,7 +31,19 @@
           @click="handleStatusUpdate"
         >
           <span class="icon" :class="{ 'truck-spinning': isUpdating }">{{ isUpdating ? '🚚' : '🚀' }}</span>
-          <span class="label">{{ isUpdating ? 'Updating...' : buttonText }}</span>
+          <span class="label">
+            <template v-if="isUpdating">Updating...</template>
+            <template v-else-if="!nextStatus">You have no load allocated to you</template>
+            <template v-else-if="needsQueueUpdate">
+              Update Number in Queue from position<template v-if="currentQueueValue"> {{ currentQueueValue }}</template>
+            </template>
+            <template v-else>
+              Change status from
+              "<span class="status-emphasis">{{ currentStatus }}</span>"
+              to
+              "<span class="status-emphasis">{{ nextStatus }}</span>"
+            </template>
+          </span>
         </button>
 
         <!-- Row 2 -->
@@ -69,7 +81,7 @@
       <div class="section">
         <div v-if="currentLoad" class="load-card conversational-layout">
           <p><span class="emphasized">{{ currentLoad.latestNote || 'No notes' }}</span></p>
-          
+
           <p>Your are driving truck <span class="emphasized">{{ currentLoad.truckName || 'Not specified' }}</span> with load <span class="emphasized">{{ currentLoad.referenceNumber }}</span> for <span class="emphasized">{{ currentLoad.loadClientName || 'Not specified' }}</span>.</p>
 
           <p>
@@ -79,7 +91,7 @@
             <br />
           </p>
         </div>
-<!--        <div v-else class="muted">No active load assigned.</div>-->
+        <!--        <div v-else class="muted">No active load assigned.</div>-->
       </div>
 
     </div>
@@ -130,10 +142,10 @@ const loads = useObservable<LoadRow[]>(
 const currentLoad = computed(() => {
   // If no profile or no loads at all, show nothing
   if (!profile.value || loads.value.length === 0) return null
-  
-  return loads.value.find(l => 
-    l.driverId === profile.value.airtableId &&           // 1. Must be assigned to you
-    l.currentLoad !== 'Not current'                      // 2. Must not be marked "Not current"
+
+  return loads.value.find(l =>
+      l.driverId === profile.value.airtableId &&           // 1. Must be assigned to you
+      l.currentLoad !== 'Not current'                      // 2. Must not be marked "Not current"
   ) || null // 3. Return null if no active load is found (removes the fallback)
 })
 
@@ -145,15 +157,15 @@ watch(currentLoad, (newLoad) => {
 })
 
 
-const { 
-  nextStatus, 
-  needsQueueUpdate, 
-  isSummaryTransition, 
+const {
+  nextStatus,
+  needsQueueUpdate,
+  isSummaryTransition,
   needsConfirmation,
-  summaryPage, 
-  updateStatus, 
+  summaryPage,
+  updateStatus,
   updateQueueNumber,
-  currentStatus 
+  currentStatus
 } = useLoadStatus(currentLoad)
 
 const showQueueModal = ref(false)
@@ -169,17 +181,6 @@ const currentQueueValue = computed(() => {
 const canChangeDriver = computed(() => {
   if (!currentLoad.value || !profile.value) return false
   return !!currentLoad.value.driverTakingOverId && currentLoad.value.driverTakingOverId !== profile.value.airtableId
-})
-
-const buttonText = computed(() => {
-  if (!nextStatus.value) return 'You have no load allocated to you'
-  
-  if (needsQueueUpdate.value) {
-    const position = currentQueueValue.value ? ` ${currentQueueValue.value}` : ''
-    return `Update Number in Queue from position${position}`
-  }
-  
-  return `Change status from "${currentStatus.value}" to "${nextStatus.value}"`
 })
 
 async function handleStatusUpdate() {
@@ -221,10 +222,10 @@ async function performStatusUpdate() {
     // Improvement: Auto-open queue modal if moving to Waiting and queue is empty
     if (statusToSet.startsWith('Waiting at')) {
       const isPickup = statusToSet.includes('Pickup')
-      const queueVal = isPickup 
-        ? currentLoad.value?.numberInQueuePickup 
-        : currentLoad.value?.numberInQueueDropoff
-      
+      const queueVal = isPickup
+          ? currentLoad.value?.numberInQueuePickup
+          : currentLoad.value?.numberInQueueDropoff
+
       if (!queueVal) {
         showQueueModal.value = true
       }
@@ -248,24 +249,24 @@ async function onQueueUpdate(value: string) {
 
 const statusText = computed(() => {
   if (isSyncing.value) return 'Syncing...'
-  
+
   if (profile.value?.lastSync) {
     const date = new Date(profile.value.lastSync)
     const isToday = new Date().toDateString() === date.toDateString()
-    
+
     const hh = String(date.getHours()).padStart(2, '0')
     const mm = String(date.getMinutes()).padStart(2, '0')
-    
+
     if (isToday) {
       return `Synced: ${hh}:${mm}`
     }
-    
+
     const y = date.getFullYear()
     const m = String(date.getMonth() + 1).padStart(2, '0')
     const d = String(date.getDate()).padStart(2, '0')
     return `Last Sync: ${y}-${m}-${d} ${hh}:${mm}`
   }
-  
+
   return 'Ready (offline cache)'
 })
 
@@ -506,9 +507,16 @@ function viewHistory() {
   font-size: 1rem;
 }
 
+.status-update-btn .status-emphasis {
+  font-weight: 800;
+  font-size: 1rem;
+  font-style: italic;
+  text-decoration: underline;
+}
+
 .action-btn .icon {
   font-size: 1.25rem;
-  margin-bottom: 0; 
+  margin-bottom: 0;
 }
 
 .action-btn .label {
