@@ -35,7 +35,7 @@
             <template v-if="isUpdating">Updating...</template>
             <template v-else-if="!nextStatus">You have no load allocated to you</template>
             <template v-else-if="needsQueueUpdate">
-              Update Number in Queue from position<template v-if="currentQueueValue"> {{ currentQueueValue }}</template>
+              Update Number in Queue from position <template v-if="currentQueueValue"> {{ currentQueueValue }}</template>
             </template>
             <template v-else>
               Change status from
