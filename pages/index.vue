@@ -40,8 +40,8 @@
             <template v-else>
               Change status from
               "<span class="status-emphasis">{{ currentStatus }}</span>"
-              to
-              "<span class="status-emphasis">{{ nextStatus }}</span>"
+              to "{{ nextStatus }}"
+              <!-- "<span class="status-emphasis">{{ nextStatus }}</span>" -->
             </template>
           </span>
         </button>
