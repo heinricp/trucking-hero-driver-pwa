@@ -1,0 +1,20 @@
+migration-context/database.types.ts
+  h_9a7b1c810dad32 1-2696
+migration-context/dml_public_tables_2026-12-06.sql
+  h_9a7b1c810dad32 1-4547
+migration-context/public_schema.sql
+  h_9a7b1c810dad32 1-5544
+package-lock.json
+  h_9a7b1c810dad32 6049-6051,6363-6365
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ff839b4d81a74c0597231d51a945fabd025d646c",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
