@@ -1,0 +1,24 @@
+.junie/AGENTS.md
+  h_9a7b1c810dad32 1-135
+.gitignore
+  h_9a7b1c810dad32 29
+.junie/plans/CLEAN_CORE_SPEC.md
+  h_9a7b1c810dad32 1-1052
+.junie/plans/clean-core-ui-transplant-spec.md
+  h_9a7b1c810dad32 1-570
+.junie/plans/stage-1-supabase-migration-audit.md
+  h_9a7b1c810dad32 1-297
+migration-context/database.types.ts
+  h_9a7b1c810dad32 2455-2458
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b05e2ff493fcb7407041880c3aede2053c22e83a",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
