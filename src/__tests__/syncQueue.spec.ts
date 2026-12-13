@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { db } from '../db'
 import { syncService } from '../services/syncService'
+import { storageService } from '../services/storageService'
 import { supabase } from '../lib/supabase'
 import type { SyncQueueItem } from '../types/sync'
 import type { LoadOrderRow } from '../types/domain'
@@ -198,5 +199,331 @@ describe('Domain Sync Queue (FIFO, Retry & Orphan Logic)', () => {
 
     const localRecord = await db.load_orders.get(loadId)
     expect(localRecord?.sync_state).toBe('orphaned')
+  })
+
+  it('correctly constructs save_expense_transaction payload with expense_type_id for FUEL_ORDER_COMPLETE', async () => {
+    const expenseId = 'exp-fuel-1'
+    const detailId = 'detail-fuel-1'
+    const fuelTypeId = 'type-fuel-1'
+
+    await db.expense_types.put({
+      id: fuelTypeId,
+      name: 'Diesel Fuel',
+      system_code: 'FUEL',
+      vat_rate_type: 'standard',
+      max_expense_amount: null,
+      is_driver_expense: true,
+      scope_name: 'Single Truck',
+      status: 'active',
+    })
+
+    await db.expenses.put({
+      id: expenseId,
+      detail_id: detailId,
+      expense_number: 501,
+      expense_type_id: fuelTypeId,
+      is_fuel_order: true,
+      truck_id: 'truck-1',
+      driver_id: 'driver-1',
+      expense_date: '2026-12-13',
+      status: 'Open Order',
+      payment_method: 'Account',
+      amount_incl_vat: 2500,
+      vat_rate_perc: 15,
+      supplier_order_number: 'SUP-501',
+      supplier_order_doc_url: null,
+      slip_doc_url: null,
+      location_id: 'loc-1',
+      litres_pumped: null,
+      price_per_litre: null,
+      odometer_km: null,
+      odometer_photo_url: null,
+      pump_photo_1_url: null,
+      pump_photo_2_url: null,
+      sync_state: 'pending',
+      updated_on: new Date().toISOString(),
+    })
+
+    // Blob records for storageService mock
+    await db.document_blobs.bulkPut([
+      {
+        key: 'odo-key',
+        entity_id: expenseId,
+        bucket: 'expense-documents',
+        storage_path: 'tenant/odometer.jpg',
+        blob: new Blob(['odo'], { type: 'image/jpeg' }),
+        mime_type: 'image/jpeg',
+        sync_state: 'synced',
+        created_at: new Date().toISOString(),
+      },
+      {
+        key: 'pump1-key',
+        entity_id: expenseId,
+        bucket: 'expense-documents',
+        storage_path: 'tenant/pump1.jpg',
+        blob: new Blob(['p1'], { type: 'image/jpeg' }),
+        mime_type: 'image/jpeg',
+        sync_state: 'synced',
+        created_at: new Date().toISOString(),
+      },
+      {
+        key: 'slip-key',
+        entity_id: expenseId,
+        bucket: 'expense-documents',
+        storage_path: 'tenant/slip.jpg',
+        blob: new Blob(['slip'], { type: 'image/jpeg' }),
+        mime_type: 'image/jpeg',
+        sync_state: 'synced',
+        created_at: new Date().toISOString(),
+      },
+    ])
+
+    const item: SyncQueueItem = {
+      op_type: 'FUEL_ORDER_COMPLETE',
+      entity_id: expenseId,
+      status: 'pending',
+      retry_count: 0,
+      last_error: null,
+      payload: {
+        op: 'FUEL_ORDER_COMPLETE',
+        expenseId,
+        detailId,
+        expenseTypeId: '', // simulate missing expenseTypeId in payload to verify fallback
+        truckId: 'truck-1',
+        driverId: 'driver-1',
+        locationId: 'loc-1',
+        expenseDate: '2026-12-13',
+        paymentMethod: 'Account',
+        litresPumped: 120.5,
+        odometerKm: 250000,
+        amountInclVat: 2500,
+        vatRatePerc: 15,
+        supplierOrderNumber: 'SUP-501',
+        supplierOrderDocUrl: null,
+        blobKeys: {
+          odometer: 'odo-key',
+          pump1: 'pump1-key',
+          slip: 'slip-key',
+        },
+      },
+      created_at: new Date().toISOString(),
+    }
+    await db.sync_queue.add(item)
+
+    vi.spyOn(storageService, 'ensureUploaded').mockImplementation(async (key) => `tenant/${key}.jpg`)
+
+    let capturedPayload: Record<string, unknown> | null = null
+    vi.spyOn(supabase, 'rpc').mockImplementation((fn, args) => {
+      if (fn === 'save_expense_transaction') {
+        capturedPayload = (args as { p_payload: Record<string, unknown> }).p_payload
+        return Promise.resolve({ data: { id: expenseId }, error: null }) as never
+      }
+      return Promise.resolve({ data: null, error: null }) as never
+    })
+
+    await syncService.processSyncQueue()
+
+    expect(await db.sync_queue.count()).toBe(0)
+    expect(capturedPayload).toBeDefined()
+    const payload = capturedPayload as Record<string, unknown>
+    expect(payload.expense_type_id).toBe(fuelTypeId)
+    expect(payload.id).toBe(expenseId)
+    expect(payload.target_status).toBe('Incomplete')
+    expect(Array.isArray(payload.details)).toBe(true)
+    const details = payload.details as Array<{ truck_id: string }>
+    expect(details[0].truck_id).toBe('truck-1')
+    expect(payload.fuel).toBeDefined()
+    const fuel = payload.fuel as { litres_pumped: number }
+    expect(fuel.litres_pumped).toBe(120.5)
+
+    const updatedExpense = await db.expenses.get(expenseId)
+    expect(updatedExpense?.sync_state).toBe('synced')
+  })
+
+  it('correctly constructs save_expense_transaction payload for DRIVER_EXPENSE_CREATE', async () => {
+    const expenseId = 'exp-driver-2'
+    const detailId = 'detail-driver-2'
+    const expenseTypeId = 'type-toll-1'
+
+    await db.document_blobs.put({
+      key: 'toll-slip-key',
+      entity_id: expenseId,
+      bucket: 'expense-documents',
+      storage_path: 'tenant/toll_slip.jpg',
+      blob: new Blob(['toll'], { type: 'image/jpeg' }),
+      mime_type: 'image/jpeg',
+      sync_state: 'synced',
+      created_at: new Date().toISOString(),
+    })
+
+    const item: SyncQueueItem = {
+      op_type: 'DRIVER_EXPENSE_CREATE',
+      entity_id: expenseId,
+      status: 'pending',
+      retry_count: 0,
+      last_error: null,
+      payload: {
+        op: 'DRIVER_EXPENSE_CREATE',
+        expenseId,
+        detailId,
+        expenseTypeId,
+        truckId: 'truck-1',
+        driverId: 'driver-1',
+        expenseDate: '2026-12-13',
+        paymentMethod: 'Bank Card',
+        amountInclVat: 150.0,
+        vatRatePerc: 15,
+        blobKeys: {
+          slip: 'toll-slip-key',
+        },
+      },
+      created_at: new Date().toISOString(),
+    }
+    await db.sync_queue.add(item)
+
+    vi.spyOn(storageService, 'ensureUploaded').mockImplementation(async (key) => `tenant/${key}.jpg`)
+
+    let capturedPayload: Record<string, unknown> | null = null
+    vi.spyOn(supabase, 'rpc').mockImplementation((fn, args) => {
+      if (fn === 'save_expense_transaction') {
+        capturedPayload = (args as { p_payload: Record<string, unknown> }).p_payload
+        return Promise.resolve({ data: { id: expenseId }, error: null }) as never
+      }
+      return Promise.resolve({ data: null, error: null }) as never
+    })
+
+    await syncService.processSyncQueue()
+
+    expect(await db.sync_queue.count()).toBe(0)
+    expect(capturedPayload).toBeDefined()
+    const payload = capturedPayload as Record<string, unknown>
+    expect(payload.expense_type_id).toBe(expenseTypeId)
+    expect(payload.id).toBe(expenseId)
+    expect(payload.target_status).toBe('Incomplete')
+    expect(payload.payment_method).toBe('Bank Card')
+    expect(Array.isArray(payload.details)).toBe(true)
+    const details = payload.details as Array<{ amount_incl_vat: number }>
+    expect(details[0].amount_incl_vat).toBe(150.0)
+  })
+
+  it('pullAllTables only syncs expenses with is_driver_expense = true and cleans up stale non-driver expenses', async () => {
+    // Setup driver profile
+    await db.user_profile.put({
+      key: 'current',
+      user_id: 'driver-1',
+      username: 'johndoe',
+      first_name: 'John',
+      last_name: 'Doe',
+      email: 'john@example.com',
+      mobile_number: '+27123456789',
+      trucking_hero_client_id: 'client-1',
+      client_name: 'Hero Logistics',
+      country_id: 'ZA',
+      country_name: 'South Africa',
+      currency_symbol: 'R',
+      fuel_order_usage: 'Always',
+      roles: ['driver'],
+      last_synced_at: new Date().toISOString(),
+    })
+
+    // Pre-populate an invalid/non-driver expense in Dexie that shouldn't be kept
+    await db.expenses.put({
+      id: 'stale-non-driver-exp',
+      detail_id: 'stale-non-driver-exp',
+      expense_number: 999,
+      expense_type_id: 'non-driver-type-id',
+      is_fuel_order: false,
+      truck_id: 'truck-1',
+      driver_id: 'driver-1',
+      expense_date: '2026-12-10',
+      status: 'Complete',
+      payment_method: 'Bank Card',
+      amount_incl_vat: 500,
+      vat_rate_perc: 15,
+      supplier_order_number: null,
+      supplier_order_doc_url: null,
+      slip_doc_url: null,
+      location_id: null,
+      litres_pumped: null,
+      price_per_litre: null,
+      odometer_km: null,
+      odometer_photo_url: null,
+      pump_photo_1_url: null,
+      pump_photo_2_url: null,
+      sync_state: 'synced',
+      updated_on: '2026-12-10T12:00:00Z',
+    })
+
+    const driverExpenseTypeId = 'driver-type-toll'
+
+    // Mock supabase calls for pullAllTables
+    vi.spyOn(supabase, 'from').mockImplementation((table: string) => {
+      const createBuilder = (resolvedData: unknown = []) => {
+        const builder: Record<string, unknown> = {}
+        const methods = ['select', 'eq', 'gte', 'or', 'in', 'neq', 'order', 'limit']
+        for (const m of methods) {
+          builder[m] = vi.fn<() => unknown>().mockReturnValue(builder)
+        }
+        builder.then = (resolve: (val: { data: unknown; error: null }) => void) =>
+          resolve({ data: resolvedData, error: null })
+        return builder
+      }
+
+      if (table === 'expense_type') {
+        return createBuilder([
+          {
+            id: driverExpenseTypeId,
+            name: 'Toll Fee',
+            system_code: null,
+            vat_rate_type: 'standard',
+            max_expense_amount: null,
+            is_driver_expense: true,
+            expense_scope_id: 'Single Truck',
+            status: 'active',
+            expense_type_truck: [],
+          },
+        ]) as never
+      }
+
+      if (table === 'expense_header') {
+        return createBuilder([
+          {
+            id: 'valid-driver-exp-1',
+            expense_number: 101,
+            expense_type_id: driverExpenseTypeId,
+            driver_id: 'driver-1',
+            expense_date: '2026-12-12',
+            status: 'Incomplete',
+            payment_method: 'Bank Card',
+            amount_incl_vat: 120,
+            vat_rate_perc: 15,
+            supplier_order_number: null,
+            supplier_order_doc_url: null,
+            slip_doc_url: null,
+            updated_on: '2026-12-12T10:00:00Z',
+            expense_type: { is_driver_expense: true },
+            expense_detail: [
+              {
+                id: 'detail-1',
+                expense_type_id: driverExpenseTypeId,
+                truck_id: 'truck-101',
+                amount_incl_vat: 120,
+              },
+            ],
+            expense_fuel_detail: [],
+          },
+        ]) as never
+      }
+
+      return createBuilder([]) as never
+    })
+
+    await syncService.pullAllTables()
+
+    const allExpenses = await db.expenses.toArray()
+    const validExp = allExpenses.find((e) => e.id === 'valid-driver-exp-1')
+    expect(validExp).toBeDefined()
+    expect(validExp?.truck_id).toBe('truck-101')
+    expect(allExpenses.some((e) => e.id === 'stale-non-driver-exp')).toBe(false)
   })
 })

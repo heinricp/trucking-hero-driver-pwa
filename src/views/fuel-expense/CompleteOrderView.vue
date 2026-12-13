@@ -403,10 +403,16 @@ async function submitOrder() {
 
     const amount = isCommercialLocation.value ? Number(formData.amountRand) : 0
 
+    let expenseTypeId = order.value.expense_type_id
+    if (!expenseTypeId) {
+      const fuelType = await db.expense_types.where('system_code').equals('FUEL').first()
+      expenseTypeId = fuelType?.id || ''
+    }
+
     await enqueueFuelOrderComplete({
       expenseId: order.value.id,
       detailId: order.value.detail_id,
-      expenseTypeId: order.value.expense_type_id,
+      expenseTypeId,
       truckId: order.value.truck_id,
       driverId: profile?.user_id || order.value.driver_id || '',
       locationId: order.value.location_id || '',

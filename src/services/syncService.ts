@@ -243,9 +243,11 @@ export class SyncService {
     }
 
     // --- Wave 2: Operational Records ---
-    // 1. Load Orders assigned to current driver
+    // 1. Load Orders assigned to current driver (all active trips + completed trips updated in last 30 days)
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-    const { data: loadOrdersData } = await supabase
+    const doneStatusId = tripStatusesRes.data?.find((s) => s.name === 'Done with trip')?.id
+
+    let loadOrdersQuery = supabase
       .from('load_order')
       .select(
         `
@@ -253,13 +255,21 @@ export class SyncService {
         load_order_status:load_order_status_id(name),
         trip_status:trip_status_id(name),
         load_order_stop(*, trip_stop_type:stop_type_id(code)),
-        load_order_driver!inner(*),
+        load_order_driver(*),
+        driver_filter:load_order_driver!inner(driver_id),
         load_order_message(*)
       `,
       )
       .eq('is_deleted', false)
-      .eq('load_order_driver.driver_id', profile.user_id)
-      .gte('updated_on', thirtyDaysAgo)
+      .eq('driver_filter.driver_id', profile.user_id)
+
+    if (doneStatusId) {
+      loadOrdersQuery = loadOrdersQuery.or(
+        `trip_status_id.neq.${doneStatusId},updated_on.gte.${thirtyDaysAgo}`,
+      )
+    }
+
+    const { data: loadOrdersData } = await loadOrdersQuery
 
     if (loadOrdersData) {
       // Find IDs of loads that have pending sync mutations to avoid overwriting unpushed changes
@@ -278,6 +288,7 @@ export class SyncService {
         if (!pendingEntityIds.has(lo.id)) {
           const statusObj = lo.load_order_status as { name: string } | null
           const tripObj = lo.trip_status as { name: string } | null
+          const isDone = tripObj?.name === 'Done with trip'
 
           loadRows.push({
             id: lo.id,
@@ -291,7 +302,7 @@ export class SyncService {
             trip_status_id: lo.trip_status_id,
             trip_status_name: (tripObj?.name as TripStatusName) || 'Trip not started',
             current_stop_sequence: lo.current_stop_sequence,
-            is_current_load: true, // Default to true if active
+            is_current_load: !isDone,
             load_confirmation_number: lo.load_confirmation_number,
             truck_stop_order_doc_url: lo.truck_stop_order_doc_url,
             load_doc_url: lo.load_doc_url,
@@ -368,18 +379,20 @@ export class SyncService {
       await db.load_order_messages.bulkPut(messageRows)
     }
 
-    // 2. Expenses (Open fuel orders + recent 15-day expenses)
+    // 2. Expenses (Open fuel orders + recent 15-day expenses with is_driver_expense = true)
     const fifteenDaysAgo = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
     const { data: expensesData } = await supabase
       .from('expense_header')
       .select(
         `
         *,
+        expense_type:expense_type_id!inner(is_driver_expense),
         expense_detail(*),
         expense_fuel_detail(*)
       `,
       )
       .eq('is_deleted', false)
+      .eq('expense_type.is_driver_expense', true)
       .or(`status.eq.Open Order,expense_date.gte.${fifteenDaysAgo}`)
 
     if (expensesData) {
@@ -389,7 +402,14 @@ export class SyncService {
         .toArray()
       const pendingEntityIds = new Set(pendingQueue.map((q) => q.entity_id))
 
+      const driverExpenseTypeIds = new Set(
+        expenseTypesRes.data?.map((et) => et.id) || (await db.expense_types.toCollection().primaryKeys()),
+      )
+
       const expenseRows: LocalExpenseRow[] = []
+      const fuelExpenseType = expenseTypesRes.data?.find((et) => et.system_code === 'FUEL')
+      const defaultFuelTypeId = fuelExpenseType?.id || ''
+
       for (const eh of expensesData) {
         if (!pendingEntityIds.has(eh.id)) {
           const detail = Array.isArray(eh.expense_detail) && eh.expense_detail.length > 0 ? eh.expense_detail[0] : null
@@ -399,14 +419,23 @@ export class SyncService {
               : null
 
           const isFuel = Boolean(fuelDetail) || eh.status === 'Open Order'
+          const expenseTypeId = eh.expense_type_id || detail?.expense_type_id || (isFuel ? defaultFuelTypeId : '')
+
+          const isDriverExpense =
+            (eh.expense_type as { is_driver_expense?: boolean } | null)?.is_driver_expense === true ||
+            (expenseTypeId && driverExpenseTypeIds.has(expenseTypeId))
+
+          if (!isDriverExpense) {
+            continue
+          }
 
           expenseRows.push({
             id: eh.id,
             detail_id: detail?.id || eh.id,
             expense_number: eh.expense_number,
-            expense_type_id: eh.expense_type_id || detail?.expense_type_id || '',
+            expense_type_id: expenseTypeId,
             is_fuel_order: isFuel,
-            truck_id: '',
+            truck_id: detail?.truck_id || '',
             driver_id: eh.driver_id,
             expense_date: eh.expense_date,
             status: eh.status,
@@ -439,6 +468,15 @@ export class SyncService {
       }
 
       await db.expenses.bulkPut(expenseRows)
+
+      // Clean up any stale or non-driver expenses from local DB that are not in pending queue
+      const allLocalSynced = await db.expenses.where('sync_state').equals('synced').toArray()
+      const invalidExpenseIds = allLocalSynced
+        .filter((e) => !e.expense_type_id || !driverExpenseTypeIds.has(e.expense_type_id))
+        .map((e) => e.id)
+      if (invalidExpenseIds.length > 0) {
+        await db.expenses.bulkDelete(invalidExpenseIds)
+      }
     }
   }
 
@@ -591,27 +629,37 @@ export class SyncService {
           : null
         const slipPath = await storageService.ensureUploaded(payload.blobKeys.slip)
 
+        let expenseTypeId = payload.expenseTypeId
+        if (!expenseTypeId) {
+          const localExpense = await db.expenses.get(payload.expenseId)
+          expenseTypeId = localExpense?.expense_type_id || ''
+        }
+        if (!expenseTypeId) {
+          const fuelType = await db.expense_types.where('system_code').equals('FUEL').first()
+          expenseTypeId = fuelType?.id || ''
+        }
+
         const transactionPayload = {
-          header: {
-            id: payload.expenseId,
-            truck_id: payload.truckId,
-            driver_id: payload.driverId,
-            expense_date: payload.expenseDate,
-            payment_method: payload.paymentMethod,
-            status: 'Incomplete',
-            supplier_order_number: payload.supplierOrderNumber,
-            supplier_order_doc_url: payload.supplierOrderDocUrl,
-          },
+          id: payload.expenseId,
+          expense_type_id: expenseTypeId,
+          expense_date: payload.expenseDate,
+          amount_incl_vat: payload.amountInclVat,
+          vat_rate_perc: payload.vatRatePerc,
+          payment_method: payload.paymentMethod,
+          slip_doc_url: slipPath,
+          driver_id: payload.driverId,
+          supplier_order_number: payload.supplierOrderNumber,
+          supplier_order_doc_url: payload.supplierOrderDocUrl,
+          target_status: 'Incomplete',
           details: [
             {
               id: payload.detailId,
-              expense_type_id: payload.expenseTypeId,
+              truck_id: payload.truckId,
               amount_incl_vat: payload.amountInclVat,
               vat_rate_perc: payload.vatRatePerc,
-              slip_doc_url: slipPath,
             },
           ],
-          fuel_detail: {
+          fuel: {
             location_id: payload.locationId,
             litres_pumped: payload.litresPumped,
             odometer_km: payload.odometerKm,
@@ -634,22 +682,28 @@ export class SyncService {
       case 'DRIVER_EXPENSE_CREATE': {
         const slipPath = await storageService.ensureUploaded(payload.blobKeys.slip)
 
+        let expenseTypeId = payload.expenseTypeId
+        if (!expenseTypeId) {
+          const localExpense = await db.expenses.get(payload.expenseId)
+          expenseTypeId = localExpense?.expense_type_id || ''
+        }
+
         const transactionPayload = {
-          header: {
-            id: payload.expenseId,
-            truck_id: payload.truckId,
-            driver_id: payload.driverId,
-            expense_date: payload.expenseDate,
-            payment_method: payload.paymentMethod,
-            status: 'Incomplete',
-          },
+          id: payload.expenseId,
+          expense_type_id: expenseTypeId,
+          expense_date: payload.expenseDate,
+          amount_incl_vat: payload.amountInclVat,
+          vat_rate_perc: payload.vatRatePerc,
+          payment_method: payload.paymentMethod,
+          slip_doc_url: slipPath,
+          driver_id: payload.driverId,
+          target_status: 'Incomplete',
           details: [
             {
               id: payload.detailId,
-              expense_type_id: payload.expenseTypeId,
+              truck_id: payload.truckId,
               amount_incl_vat: payload.amountInclVat,
               vat_rate_perc: payload.vatRatePerc,
-              slip_doc_url: slipPath,
             },
           ],
         }
