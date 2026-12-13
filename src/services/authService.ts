@@ -107,6 +107,10 @@ export class AuthService {
     await db.user_profile.delete('current')
     await db.logEvent('info', 'auth', 'User logged out')
   }
+
+  async signOut(): Promise<void> {
+    return this.logout()
+  }
 }
 
 export const authService = new AuthService()

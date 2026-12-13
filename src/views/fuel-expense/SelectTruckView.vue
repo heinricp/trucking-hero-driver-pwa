@@ -1,7 +1,279 @@
 <template>
-  <div class="view-container">
-    <h1>Select Truck</h1>
+  <div class="page-container">
+    <div class="page-card">
+      <div class="header-section">
+        <div class="brand">
+          <BrandLogo />
+        </div>
+        <div class="header-right">
+          <button type="button" class="btn-home" @click="goHome">
+            <span>🏠</span>
+            Home
+          </button>
+        </div>
+      </div>
+
+      <div class="content-section">
+        <h1>Add Fuel Expense</h1>
+        <h2>Step 1: Select your truck</h2>
+
+        <div class="search-container">
+          <span class="search-icon">🔍</span>
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Search"
+            class="search-input"
+          />
+        </div>
+
+        <!-- Assigned Truck Section -->
+        <div v-if="assignedTruck" class="truck-section">
+          <h3 class="section-label">Your Current Load’s Truck</h3>
+          <div v-if="assignedTruckMatchesSearch">
+            <button
+              type="button"
+              class="truck-card assigned"
+              @click="selectTruck(assignedTruck)"
+            >
+              <div class="truck-name">{{ assignedTruck.registration_number || assignedTruck.name }}</div>
+              <div class="truck-reg">{{ assignedTruck.name }}</div>
+            </button>
+          </div>
+          <div v-else class="empty-state">No trucks found.</div>
+        </div>
+
+        <!-- All Trucks Section -->
+        <div v-else class="truck-section">
+          <h3 class="section-label">All Trucks</h3>
+          <div class="truck-list">
+            <button
+              v-for="truck in filteredTrucks"
+              :key="truck.id"
+              type="button"
+              class="truck-card"
+              @click="selectTruck(truck)"
+            >
+              <div class="truck-name">{{ truck.registration_number || truck.name }}</div>
+              <div class="truck-reg">{{ truck.name }}</div>
+            </button>
+          </div>
+          <div v-if="filteredTrucks.length === 0" class="empty-state">No trucks found.</div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { db } from '@/db'
+import { useTripProgression } from '@/composables/useTripProgression'
+import BrandLogo from '@/components/BrandLogo.vue'
+import type { TruckRow } from '@/types/domain'
+
+const router = useRouter()
+const { currentLoad } = useTripProgression()
+const searchQuery = ref('')
+const allTrucks = ref<TruckRow[]>([])
+
+onMounted(async () => {
+  allTrucks.value = await db.trucks.where('status').equals('active').toArray()
+})
+
+const assignedTruck = computed(() => {
+  if (!currentLoad.value?.truck_id || allTrucks.value.length === 0) return null
+  return allTrucks.value.find((t) => t.id === currentLoad.value?.truck_id) || null
+})
+
+const assignedTruckMatchesSearch = computed(() => {
+  if (!assignedTruck.value) return false
+  if (!searchQuery.value) return true
+  const q = searchQuery.value.toLowerCase()
+  return (
+    assignedTruck.value.name.toLowerCase().includes(q) ||
+    assignedTruck.value.registration_number.toLowerCase().includes(q)
+  )
+})
+
+const filteredTrucks = computed(() => {
+  const q = searchQuery.value.toLowerCase()
+  return allTrucks.value.filter(
+    (t) =>
+      t.name.toLowerCase().includes(q) ||
+      t.registration_number.toLowerCase().includes(q),
+  )
+})
+
+function goHome() {
+  router.push('/')
+}
+
+function selectTruck(truck: TruckRow) {
+  router.push({
+    path: '/fuel-expense/truck-orders',
+    query: { truckId: truck.id },
+  })
+}
+</script>
+
+<style scoped>
+.page-container {
+  min-height: 100vh;
+  background-color: var(--background-color);
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.page-card {
+  background: var(--card-background);
+  width: 100%;
+  max-width: 600px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.header-section {
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+}
+
+.header-right {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-home {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.btn-home:hover {
+  opacity: 0.8;
+}
+
+.btn-home span {
+  font-size: 1.125rem;
+}
+
+.content-section {
+  padding: 1.25rem;
+}
+
+.content-section h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin-bottom: 0.5rem;
+}
+
+.content-section h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: var(--text-muted);
+}
+
+.search-container {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.75rem 0.75rem 0.75rem 2.25rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--background-color);
+  color: var(--text-color);
+  font-size: 0.875rem;
+}
+
+.truck-section {
+  margin-bottom: 1.5rem;
+}
+
+.section-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.truck-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.truck-card {
+  width: 100%;
+  text-align: left;
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.truck-card:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+}
+
+.truck-card.assigned {
+  border-color: var(--primary-color);
+  background: rgba(0, 123, 255, 0.05);
+}
+
+.truck-name {
+  font-weight: 600;
+  color: var(--text-color);
+  margin-bottom: 0.25rem;
+}
+
+.truck-reg {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-muted);
+}
+</style>

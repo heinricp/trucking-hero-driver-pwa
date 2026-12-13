@@ -1,18 +1,7 @@
 <template>
   <div class="app-root min-h-screen bg-[var(--background-color)] text-[var(--text-color)]">
     <router-view />
-    <div
-      v-if="appStore.toast"
-      class="toast-container fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg shadow-lg text-white font-medium transition-all"
-      :class="{
-        'bg-green-600': appStore.toast.type === 'success',
-        'bg-red-600': appStore.toast.type === 'error',
-        'bg-blue-600': appStore.toast.type === 'info',
-        'bg-amber-600': appStore.toast.type === 'warn',
-      }"
-    >
-      {{ appStore.toast.message }}
-    </div>
+    <Toast />
   </div>
 </template>
 
@@ -21,6 +10,7 @@ import { onMounted, onUnmounted } from 'vue'
 import { useAppStore } from './stores/app'
 import { initDatabase, db } from './db'
 import { syncService } from './services/syncService'
+import Toast from './components/Toast.vue'
 
 const appStore = useAppStore()
 let periodicSyncTimer: ReturnType<typeof setInterval> | null = null
