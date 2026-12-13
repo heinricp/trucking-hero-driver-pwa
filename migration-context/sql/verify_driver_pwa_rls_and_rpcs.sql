@@ -7,9 +7,9 @@
 -- Usage:     Run via Supabase SQL Editor or `psql -v ON_ERROR_STOP=1 -f ...`
 --            after applying 20261208100000_driver_pwa_rls_and_rpcs.sql.
 -- ============================================================================
+-- SHOW client_min_messages;
 
 BEGIN;
-
 DO $$
 DECLARE
     v_country_id UUID;
@@ -59,9 +59,9 @@ BEGIN
     SELECT id INTO v_pickup_stop_type_id FROM public.trip_stop_type WHERE code = 'PICKUP' LIMIT 1;
 
     INSERT INTO public.trucking_hero_client (
-        id, name, suffix, country_id, client_type, status, fuel_order_usage
+        id, name, suffix, client_type, status, fuel_order_usage
     ) VALUES (
-        v_client_id, 'PWA RLS Verify Contractor', 'PWARLS', v_country_id, 'Contractor', 'active', 'Required'
+        v_client_id, 'PWA RLS Verify Contractor', 'PWRL', 'Contractor', 'active', 'Required'
     );
 
     SELECT id INTO v_fuel_type_id
@@ -84,18 +84,21 @@ BEGIN
         (v_driver_a_id, 'driver', v_driver_a_id, v_driver_a_id),
         (v_driver_b_id, 'driver', v_driver_b_id, v_driver_b_id);
 
-    INSERT INTO public.truck (id, trucking_hero_client_id, name, registration_number, fuel_tank_capacity_litre, max_range_per_tank_km, status)
+    INSERT INTO public.truck (id, trucking_hero_client_id, name, registration_number, fuel_tank_capacity_litre,
+                              max_range_per_tank_km, status, vin_number, license_expiry_on, service_interval_km,
+                              last_serviced_on, last_service_odometer_km, max_weight_ton )
     VALUES
-        (v_truck_1_id, v_client_id, 'Truck 101', 'PWA101GP', 600, 1800, 'active'),
-        (v_truck_2_id, v_client_id, 'Truck 102', 'PWA102GP', 600, 1800, 'active');
+        (v_truck_1_id, v_client_id, 'Truck 101', 'PWA101GP', 600, 1800, 'active', '123', current_date, 10000, current_date, 100, 35),
+        (v_truck_2_id, v_client_id, 'Truck 102', 'PWA102GP', 600, 1800, 'active', '567', current_date, 15000, current_date, 200, 36);
 
-    INSERT INTO public.location (id, trucking_hero_client_id, location_type_id, name, status)
+    INSERT INTO public.location (id, trucking_hero_client_id, location_type_id, name, status,
+                                 coordinates, city, location_country_id )
     VALUES
-        (v_fuel_loc_id, v_client_id, v_fuel_commercial_loc_type_id, 'N4 Petroport', 'active'),
-        (v_pickup_loc_id, v_client_id, v_pickup_loc_type_id, 'Optimum Colliery', 'active');
+        (v_fuel_loc_id, v_client_id, v_fuel_commercial_loc_type_id, 'N4 Petroport', 'active', POINT (18.562022012936065 -33.65450782327081), 'Cape Town', '6c5b7548-884c-4924-9105-f053f87831da'),
+        (v_pickup_loc_id, v_client_id, v_pickup_loc_type_id, 'Optimum Colliery', 'active', POINT (18.562022012936065 -33.65450782327081), 'Cape Town', '6c5b7548-884c-4924-9105-f053f87831da');
 
-    INSERT INTO public.master_client (id, name, country_id, status)
-    VALUES (v_master_client_id, 'Verify Master Client', v_country_id, 'active');
+    INSERT INTO public.master_client (id, name, status)
+    VALUES (v_master_client_id, 'Verify Master Client', 'active');
 
     INSERT INTO public.commodity (id, trucking_hero_client_id, name, is_weighted_commodity, status)
     VALUES (v_commodity_id, v_client_id, 'Coal Peas', true, 'active');
