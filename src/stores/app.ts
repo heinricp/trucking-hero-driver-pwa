@@ -1,0 +1,73 @@
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+
+export interface ToastMessage {
+  id: number
+  message: string
+  type: 'success' | 'error' | 'info' | 'warn'
+}
+
+export const useAppStore = defineStore('app', () => {
+  // Ephemeral in-memory flags (NEVER persisted to localStorage per Guideline 6.2)
+  const isSyncing = ref(false)
+  const backgroundSyncStarted = ref(false)
+  const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true)
+  const lastSyncAt = ref<string | null>(null)
+  const toast = ref<ToastMessage | null>(null)
+  const deferredInstallPrompt = ref<unknown>(null)
+
+  let toastTimer: ReturnType<typeof setTimeout> | null = null
+
+  function resetSyncStatus() {
+    isSyncing.value = false
+    backgroundSyncStarted.value = false
+  }
+
+  function setOnline(status: boolean) {
+    isOnline.value = status
+  }
+
+  function showToast(message: string, type: ToastMessage['type'] = 'info', duration = 3000) {
+    if (toastTimer) {
+      clearTimeout(toastTimer)
+      toastTimer = null
+    }
+
+    toast.value = {
+      id: Date.now(),
+      message,
+      type,
+    }
+
+    toastTimer = setTimeout(() => {
+      toast.value = null
+      toastTimer = null
+    }, duration)
+  }
+
+  function clearToast() {
+    if (toastTimer) {
+      clearTimeout(toastTimer)
+      toastTimer = null
+    }
+    toast.value = null
+  }
+
+  function setDeferredInstallPrompt(prompt: unknown) {
+    deferredInstallPrompt.value = prompt
+  }
+
+  return {
+    isSyncing,
+    backgroundSyncStarted,
+    isOnline,
+    lastSyncAt,
+    toast,
+    deferredInstallPrompt,
+    resetSyncStatus,
+    setOnline,
+    showToast,
+    clearToast,
+    setDeferredInstallPrompt,
+  }
+})

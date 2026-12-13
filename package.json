@@ -1,41 +1,71 @@
 {
-  "name": "trucking-hero-pwa",
-  "version": "1.0.0",
-  "type": "module",
+  "name": "trucking-hero-driver-pwa",
+  "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "nuxt build",
-    "dev": "nuxt dev",
-    "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "dev": "vite",
+    "build": "run-p type-check \"build-only {@}\" --",
+    "preview": "vite preview",
+    "test:unit": "vitest run",
+    "build-only": "vite build",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "run-s \"lint:*\"",
+    "lint:oxlint": "oxlint . --fix",
+    "lint:eslint": "eslint . --fix --cache",
+    "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
-    "@nuxtjs/tailwindcss": "^6.14.0",
-    "@pinia/nuxt": "^0.11.3",
-    "@vite-pwa/nuxt": "^1.1.0",
+    "@supabase/supabase-js": "^2.49.1",
     "@vueuse/core": "^14.1.0",
-    "@vueuse/nuxt": "^14.1.0",
     "@vueuse/rxjs": "^14.1.0",
+    "date-fns": "^4.4.0",
     "dexie": "^4.2.1",
-    "dotenv": "^17.2.3",
-    "jose": "^6.1.3",
     "jspdf": "^4.2.1",
     "lucide-vue-next": "^0.561.0",
-    "nuxt": "^4.2.2",
-    "pinia": "^3.0.4",
-    "pinia-plugin-persistedstate": "^4.7.1",
+    "pinia": "^4.0.2",
     "rxjs": "^7.8.2",
-    "vue": "^3.5.25",
-    "vue-router": "^4.6.3"
+    "vue": "^3.5.40",
+    "vue-router": "^5.2.0"
   },
   "devDependencies": {
-    "@nuxt/test-utils": "^4.0.3",
-    "@types/node": "^25.0.1",
-    "@vue/test-utils": "^2.4.6",
+    "@rolldown/binding-win32-x64-msvc": "^1.5.0",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@tsconfig/node24": "^24.0.4",
+    "@types/jsdom": "^28.0.3",
+    "@types/node": "^24.13.3",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "@vitest/eslint-plugin": "^1.6.23",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.4.11",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.7.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-oxlint": "^1.73.0",
+    "eslint-plugin-vue": "~10.9.2",
     "fake-indexeddb": "^6.2.5",
-    "happy-dom": "^20.9.0",
+    "jiti": "^2.7.0",
+    "jsdom": "^29.1.1",
+    "npm-run-all2": "^9.0.2",
+    "oxlint": "^1.73.0",
+    "prettier": "3.9.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~6.0.0",
+    "vite": "^8.2.1",
     "vite-plugin-mkcert": "^1.17.6",
-    "vitest": "^4.1.7"
+    "vite-plugin-pwa": "^1.2.0",
+    "vitest": "^4.1.10",
+    "vue-eslint-parser": "^10.4.1",
+    "vue-tsc": "^3.3.7",
+    "workbox-precaching": "^7.3.0",
+    "workbox-routing": "^7.3.0"
+  },
+  "overrides": {
+    "vite-plugin-pwa": {
+      "vite": "$vite"
+    }
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
   }
 }
