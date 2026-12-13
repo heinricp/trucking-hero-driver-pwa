@@ -1,0 +1,14 @@
+migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql
+  h_9a7b1c810dad32 10,62,64,87-89,91-92,94-95,97-98,100-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "44858f5f2937ad21cf78c77f813edcb2abb7c1db",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
