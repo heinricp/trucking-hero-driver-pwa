@@ -1,0 +1,86 @@
+.eslintcache
+  h_9a7b1c810dad32 1
+src/App.vue
+  h_9a7b1c810dad32 4,13
+src/components/BrandLogo.vue
+  h_9a7b1c810dad32 1-19
+src/components/ConfirmationModal.vue
+  h_9a7b1c810dad32 1-94
+src/components/DocumentCapture.vue
+  h_9a7b1c810dad32 1-209
+src/components/QueueUpdateModal.vue
+  h_9a7b1c810dad32 1-202
+src/components/Toast.vue
+  h_9a7b1c810dad32 1-87
+src/composables/useBootstrap.ts
+  h_9a7b1c810dad32 1-45
+src/composables/useDarkMode.ts
+  h_9a7b1c810dad32 1-31
+src/composables/useSync.ts
+  h_9a7b1c810dad32 1-301
+src/composables/useTripProgression.ts
+  h_9a7b1c810dad32 1-663
+src/services/authService.ts
+  h_9a7b1c810dad32 110-113
+src/utils/coordinates.ts
+  h_9a7b1c810dad32 1-213
+src/utils/image.ts
+  h_9a7b1c810dad32 1-42
+src/utils/paymentMethod.ts
+  h_9a7b1c810dad32 1-37
+src/utils/pdf.ts
+  h_9a7b1c810dad32 1-53
+src/views/AddNoteView.vue
+  h_9a7b1c810dad32 2-48,52-236
+src/views/HomeView.vue
+  h_9a7b1c810dad32 2-140,144-529
+src/views/LoadDetailsView.vue
+  h_9a7b1c810dad32 2-83,87-261
+src/views/LoginView.vue
+  h_9a7b1c810dad32 2-36,40-184
+src/views/SessionExpiredView.vue
+  h_9a7b1c810dad32 2-9,13-76
+src/views/SettingsView.vue
+  h_9a7b1c810dad32 2-125,129-416
+src/views/auth/VerifyAuthView.vue
+  h_9a7b1c810dad32 2-19,23-149
+src/views/driver-change/DriverChangeSyncView.vue
+  h_9a7b1c810dad32 2-27,31-235
+src/views/driver-change/InitiateDriverChangeView.vue
+  h_9a7b1c810dad32 2-37,41-228
+src/views/expenses/ExpenseAddView.vue
+  h_9a7b1c810dad32 2-110,114-495
+src/views/expenses/ExpenseView.vue
+  h_9a7b1c810dad32 2-88,92-335
+src/views/fuel-expense/CompleteOrderView.vue
+  h_9a7b1c810dad32 2-188,192-643
+src/views/fuel-expense/FuelOrderHistView.vue
+  h_9a7b1c810dad32 2-76,80-300
+src/views/fuel-expense/FuelOrderView.vue
+  h_9a7b1c810dad32 2-116,120-419
+src/views/fuel-expense/SelectTruckView.vue
+  h_9a7b1c810dad32 2-64,68-279
+src/views/fuel-expense/TruckOrdersView.vue
+  h_9a7b1c810dad32 2-85,89-350
+src/views/history/HistoryView.vue
+  h_9a7b1c810dad32 2-103,107-445
+src/views/load-status/LoadStatusDropoffView.vue
+  h_9a7b1c810dad32 2-67,71-275
+src/views/load-status/LoadStatusPickupView.vue
+  h_9a7b1c810dad32 2-50,54-243
+src/views/load-status/SummaryView.vue
+  h_9a7b1c810dad32 2-72,76-295
+vitest.config.ts
+  h_9a7b1c810dad32 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "550e7d17e8014e880d1bc3eabd835fe7b486ddaa",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
