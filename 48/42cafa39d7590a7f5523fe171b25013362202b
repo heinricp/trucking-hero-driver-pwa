@@ -1,0 +1,22 @@
+.eslintcache
+  h_9a7b1c810dad32 1
+.junie/plans/expense-truck-id-sync-fix.md
+  h_9a7b1c810dad32 1-28
+src/__tests__/syncQueue.spec.ts
+  h_9a7b1c810dad32 5,203-528
+src/services/syncService.ts
+  h_9a7b1c810dad32 246,248-250,258-259,264-272,291,305,382,389,395,405-408,410-412,422-430,436,438,471-479,632-641,643-653,657,662,685-690,692-700,704
+src/views/fuel-expense/CompleteOrderView.vue
+  h_9a7b1c810dad32 406-411,415
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4842cafa39d7590a7f5523fe171b25013362202b",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
