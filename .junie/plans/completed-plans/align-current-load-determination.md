@@ -11,9 +11,9 @@ The goal of this plan is to align how `trucking-hero-driver-pwa` determines and 
 
 ### Scope
 - **In Scope (`trucking-hero-driver-pwa` only):**
-  - Update `src/services/syncService.ts` to fetch or compute `is_current_load` using `truck_current_load_view` / ranking logic instead of setting `!isDone` for all loads.
-  - Update `src/composables/useTripProgression.ts` to deterministically sort and rank candidate loads (by `is_current_load`, active status, and `load_order_number` ascending) instead of taking the first arbitrary record from Dexie.
-  - Update `src/views/load-status/SummaryView.vue` to follow the same deterministic load selection.
+  - Update `../../../src/services/syncService.ts` to fetch or compute `is_current_load` using `truck_current_load_view` / ranking logic instead of setting `!isDone` for all loads.
+  - Update `../../../src/composables/useTripProgression.ts` to deterministically sort and rank candidate loads (by `is_current_load`, active status, and `load_order_number` ascending) instead of taking the first arbitrary record from Dexie.
+  - Update `../../../src/views/load-status/SummaryView.vue` to follow the same deterministic load selection.
   - Add unit tests verifying load selection and offline progression.
 - **Out of Scope:**
   - **Zero changes outside `trucking-hero-driver-pwa`**: No changes to `trucking-hero-cntrl`, Supabase database views, or backend schemas.
@@ -33,9 +33,9 @@ The goal of this plan is to align how `trucking-hero-driver-pwa` determines and 
 # Technical Design
 
 ### Current Implementation & Root Cause
-1. **Sync Service Hardcoded Flag (`src/services/syncService.ts`):**
+1. **Sync Service Hardcoded Flag (`../../../src/services/syncService.ts`):**
    When pulling `load_order` records from Supabase, `syncService.ts` sets `is_current_load: !isDone`. This marks **every** active and future load as `is_current_load: true` in Dexie.
-2. **Unordered Dexie Lookup (`src/composables/useTripProgression.ts`):**
+2. **Unordered Dexie Lookup (`../../../src/composables/useTripProgression.ts`):**
    `useTripProgression.ts` executes `db.load_orders.where('id').anyOf(assignedLoadIds).toArray()` and runs `.find((l) => l.is_current_load && l.trip_status_name !== 'Done with trip')`. Because Dexie returns records in primary-key UUID order and both loads are marked `is_current_load = true`, Load Order 7 is picked because its UUID happens to be ordered first.
 3. **Control App (`trucking-hero-cntrl`):**
    `trucking-hero-cntrl` queries `truck_current_load_view`, which ranks active loads per truck ordered by `(trip_status = 'Trip not started') ASC, load_order_number ASC`. Only rank #1 has `is_current_load = true`.
@@ -50,7 +50,7 @@ The goal of this plan is to align how `trucking-hero-driver-pwa` determines and 
 
 ### Proposed Changes
 
-#### 1. Data Synchronization (`src/services/syncService.ts`)
+#### 1. Data Synchronization (`../../../src/services/syncService.ts`)
 - In Wave 2 of `pullFromSupabase()`, query `truck_current_load_view` for the tenant:
   ```typescript
   const { data: currentLoadRows } = await supabase
@@ -62,7 +62,7 @@ The goal of this plan is to align how `trucking-hero-driver-pwa` determines and 
   ```
 - Set `is_current_load: currentLoadIds.has(lo.id)` when constructing `loadRows`.
 
-#### 2. Trip Progression Composable (`src/composables/useTripProgression.ts`)
+#### 2. Trip Progression Composable (`../../../src/composables/useTripProgression.ts`)
 - In `loadData()`, sort `candidateLoads` before picking `activeLoad`:
   ```typescript
   const activeCandidates = candidateLoads.filter((l) => l.trip_status_name !== 'Done with trip')
@@ -83,7 +83,7 @@ The goal of this plan is to align how `trucking-hero-driver-pwa` determines and 
   activeLoad = activeCandidates[0] || null
   ```
 
-#### 3. Summary View (`src/views/load-status/SummaryView.vue`)
+#### 3. Summary View (`../../../src/views/load-status/SummaryView.vue`)
 - Update `load` resolution to use the same ranking helper or `useTripProgression().currentLoad`.
 
 ### Architecture Diagram
@@ -121,12 +121,12 @@ Verify current load determination and offline progression through automated Vite
    - Expected Output: Dexie stores Load 4 with `is_current_load: true` and Load 7 with `is_current_load: false`.
 
 ### Test Changes
-- Add `src/__tests__/tripProgression.spec.ts` covering load selection ranking, multi-load assignment, and offline step progression.
+- Add `../../../src/__tests__/tripProgression.spec.ts` covering load selection ranking, multi-load assignment, and offline step progression.
 
 # Delivery Steps
 
 ### ✓ Step 1: Align syncService with truck_current_load_view
-Update the data synchronization logic in `src/services/syncService.ts` to set `is_current_load` correctly in Dexie IndexedDB.
+Update the data synchronization logic in `../../../src/services/syncService.ts` to set `is_current_load` correctly in Dexie IndexedDB.
 
 - Query `truck_current_load_view` from Supabase during the load orders sync wave to retrieve active current load IDs for the client tenant.
 - Map `is_current_load: true` only for loads present in `truck_current_load_view` (and `is_current_load: false` for all other active/future loads), replacing the hardcoded `is_current_load: !isDone`.
@@ -135,7 +135,7 @@ Update the data synchronization logic in `src/services/syncService.ts` to set `i
 ### ✓ Step 2: Implement deterministic current load selection in useTripProgression and views
 Ensure that reading from Dexie in `useTripProgression.ts` and `SummaryView.vue` deterministically selects the active load matching `trucking-hero-cntrl` rules.
 
-- Update `loadData()` in `src/composables/useTripProgression.ts` to filter assigned candidate loads where `trip_status_name !== 'Done with trip'` and sort them by:
+- Update `loadData()` in `../../../src/composables/useTripProgression.ts` to filter assigned candidate loads where `trip_status_name !== 'Done with trip'` and sort them by:
   1. `is_current_load` descending (`true` first).
   2. Trip status in-progress (`trip_status_name !== 'Trip not started'`) before unstarted.
   3. `load_order_number` ascending.
@@ -146,7 +146,7 @@ Ensure that reading from Dexie in `useTripProgression.ts` and `SummaryView.vue` 
 ### ✓ Step 3: Add unit tests for load determination and offline progression
 Create automated Vitest unit tests verifying current load selection, sync mapping, and offline continuity.
 
-- Create `src/__tests__/tripProgression.spec.ts` to test:
+- Create `../../../src/__tests__/tripProgression.spec.ts` to test:
   - Multiple assigned loads (e.g. Load 4 and Load 7) where Load 4 is selected as the current load.
   - Prioritizing an in-progress load (e.g. status "Driving") over an unstarted load with a lower number.
   - Offline trip completion of Load 4 promoting Load 7 to `is_current_load: true`.

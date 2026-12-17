@@ -3,13 +3,13 @@
 **Status:** Draft for Review (Pre-Implementation)  
 **Target Repository:** `trucking-hero-driver-pwa`  
 **Read-Only References:** `trucking-hero-cntrl` (Backend Schema, RLS, RPCs & Toolchain), `trucking-hero-pwa` (Proven UI Templates, CSS, Camera/PDF Utilities & Offline UX)  
-**Stage 1 Audit Baseline:** [`.junie/plans/stage-1-supabase-migration-audit.md`](./stage-1-supabase-migration-audit.md)
+**Stage 1 Audit Baseline:** [`completed-plans/stage-1-supabase-migration-audit.md`](completed-plans/stage-1-supabase-migration-audit.md)
 
 ---
 
 ## Executive Summary & Locked-In Architectural Decisions
 
-Building directly on the Stage 1 audit ([`stage-1-supabase-migration-audit.md`](./stage-1-supabase-migration-audit.md)—which already cataloged all legacy Airtable BFF endpoints, field IDs, and schema normalization gaps), this specification defines the **Clean Core + UI Transplant** architecture for `trucking-hero-driver-pwa`:
+Building directly on the Stage 1 audit ([`completed-plans/stage-1-supabase-migration-audit.md`](completed-plans/stage-1-supabase-migration-audit.md)—which already cataloged all legacy Airtable BFF endpoints, field IDs, and schema normalization gaps), this specification defines the **Clean Core + UI Transplant** architecture for `trucking-hero-driver-pwa`:
 
 - **Clean Core Underneath:** Replace the legacy Nuxt 4 / Nitro Airtable BFF, `HeroDb` (`version(20)`), `rec...`/`fld...` identifiers, `profile.airtableId` aliases, and hardcoded 27-string `LOAD_STATES` array with a native `Vite 8 + Vue 3.5 + TypeScript 6 + Pinia 4 + Tailwind 4 + Dexie 4 + @supabase/supabase-js` PWA aligned with `trucking-hero-cntrl`.
 - **UI Transplant on Top (~95%–98% Visual Continuity):** Transplant the proven CSS custom properties, 5 shared components (`BrandLogo`, `DocumentCapture`, `QueueUpdateModal`, `ConfirmationModal`, `Toast`), client-side image/PDF utilities (`image.ts`, `pdf.ts`), and screen layouts from `trucking-hero-pwa` so drivers require near-zero retraining while gaining native support for unlimited `PICKUP`/`DROPOFF` stops and `SCALE` waypoints.

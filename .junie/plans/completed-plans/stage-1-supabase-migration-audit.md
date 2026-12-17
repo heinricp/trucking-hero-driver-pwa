@@ -13,7 +13,7 @@ The specification establishes a complete, code-verified blueprint so Stages 2 an
 
 #### In Scope
 - Exhaustive inventory of every server utility, BFF endpoint, Pinia store, composable, Dexie table, Service Worker hook, and Vue page in `trucking-hero-driver-pwa` that reads from or writes to Airtable.
-- Table-by-table and field-by-field mapping from `docs/architecture/hero_airtable_schema.json` to `migration-context/public_schema.sql` and `migration-context/database.types.ts`.
+- Table-by-table and field-by-field mapping from `../../../docs/architecture/hero_airtable_schema.json` to `migration-context/public_schema.sql` and `migration-context/database.types.ts`.
 - Explicit identification of missing tables/columns, enum/type mismatches, linked record (`rec...`) to UUID FK conversions, Airtable Content API attachments moving to Supabase Storage (`load-order-documents` and `expense-documents`), and RLS/RPC policy gaps for mobile `driver` users.
 - Impact analysis on Dexie IndexedDB (`HeroDb`), `syncQueue`, Service Worker background sync, client-generated UUIDs, and Supabase Email OTP JWT lifecycle.
 - Architecture and contract design for a **Client SDK UI-Frozen Adapter** (`@supabase/supabase-js` on the client, retiring `/api/sync/*` BFF routes), paired with **Scoped Driver RLS + Dedicated Handover RPC** and **Supabase Email OTP**.
@@ -129,7 +129,7 @@ All current external traffic proxies through Nitro server routes using `NUXT_AIR
 | `Slip photo` (`fldUOTLe6dqv9ovHf`) | `expense-documents` | `{tenantId}/slips/{ts}_{file}` | `expense_header.slip_doc_url` |
 
 #### 2.4 RLS Policy & RPC Gaps in `trucking-hero-cntrl` for `driver` Role
-Audit of `migration-context/public_schema.sql` (lines 4325–5025) and Storage migrations reveals **5 blocking permission gaps** for mobile drivers:
+Audit of `../../../migration-context/public_schema.sql` (lines 4325–5025) and Storage migrations reveals **5 blocking permission gaps** for mobile drivers:
 1. **`public.load_order` (`load_order_update`):** Currently restricts `UPDATE` to `['controller', 'fin_admin', 'sys_admin']`. Drivers cannot update `trip_status_id`, `current_stop_sequence`, weights, `load_doc_url`, `offload_doc_url`, `proof_of_delivery_number`, or `proof_of_delivery_doc_url`. **Fix:** Add scoped `UPDATE` policy for `driver` where `EXISTS (SELECT 1 FROM public.load_order_driver lod WHERE lod.load_order_id = load_order.id AND lod.driver_id = (SELECT auth.uid()) AND lod.is_takeover_driver = false)`.
 2. **`public.load_order_driver` (Driver Handover):** `INSERT`/`UPDATE`/`DELETE` restricted to `['controller', 'sys_admin']`. Furthermore, direct RLS `UPDATE` by the outgoing driver would fail `WITH CHECK` once `driver_id` changes away from `auth.uid()`. **Fix:** Create a dedicated `public.handover_load_order_driver(p_load_order_id uuid)` `SECURITY DEFINER` RPC (`SET search_path = public, pg_temp`, `REVOKE ALL FROM PUBLIC`, `GRANT EXECUTE TO authenticated`) that verifies `auth.uid()` is the active primary driver and atomically promotes the `is_takeover_driver = true` row to primary (`is_takeover_driver = false`).
 3. **`public.expense_header`, `public.expense_detail`, `public.expense_fuel_detail`:** `INSERT` and `UPDATE` exclude `'driver'`, causing `SECURITY INVOKER` RPC `save_expense_transaction` to fail for drivers. **Fix:** Add scoped `driver` `INSERT`/`UPDATE` policies (contractor tenant check + `driver` role + `status IN ('Open Order', 'Incomplete')` / `driver_id = (SELECT auth.uid())`).
@@ -155,8 +155,8 @@ Audit of `migration-context/public_schema.sql` (lines 4325–5025) and Storage m
 
 ### Key Decisions
 1. **Client SDK Adapter (Retiring `/api/sync/*` & `/api/auth/*` BFF Routes):**
-   - Replace Nuxt BFF Airtable proxy routes with `@supabase/supabase-js` (`Database` types from `migration-context/database.types.ts`) encapsulated inside a client-side adapter layer (`utils/supabase/`).
-   - Update Project Guideline 3.2 / `docs/architecture/overview.md` during Stage 3 cutover to reflect that publishable anon keys + RLS + Edge Functions replace server-held `NUXT_AIRTABLE_PAT`.
+   - Replace Nuxt BFF Airtable proxy routes with `@supabase/supabase-js` (`Database` types from `../../../migration-context/database.types.ts`) encapsulated inside a client-side adapter layer (`utils/supabase/`).
+   - Update Project Guideline 3.2 / `../../../docs/architecture/overview.md` during Stage 3 cutover to reflect that publishable anon keys + RLS + Edge Functions replace server-held `NUXT_AIRTABLE_PAT`.
 2. **IndexedDB-Backed Supabase Auth `SupportedStorage`:**
    - Standard `@supabase/supabase-js` defaults to `window.localStorage`, which crashes or returns `null` inside `ServiceWorkerGlobalScope` (`service-worker/sw.ts`).
    - Configure `createClient<Database>(url, anonKey, { auth: { storage: dexieAuthStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } })` backed by a Dexie table so UI and Service Worker share `access_token` and `refresh_token` seamlessly.
@@ -279,7 +279,7 @@ export interface DriverDataAdapter {
 `.junie/plans/MIGRATION_PLAN.md` is created with complete, code-verified **Section 1 (Airtable API Inventory)** and **Section 2 (Schema Mapping & Gaps)** without modifying any application files or `trucking-hero-cntrl`.
 
 - Create `.junie/plans/MIGRATION_PLAN.md` and write **Section 1: Airtable API Inventory** covering `nuxt.config.ts`, `server/utils/{airtable,auth,jwt}.ts`, all 3 `/api/auth/*` routes, all 11 `/api/sync/*` routes, `stores/app.ts`, `utils/{db,sync-logic}.ts`, `composables/{useDb,useSync,useBootstrap,useLoadStatus}.ts`, `service-worker/sw.ts`, `middleware/auth.global.ts`, and all write/read Vue pages with exact request payloads, filter formulas, and response shapes.
-- Write **Section 2: Schema Mapping & Gaps** mapping all 10 Airtable tables (`tbl...` / `fld...` from `docs/architecture/hero_airtable_schema.json`) to normalized PostgreSQL tables, views, and RPCs in `migration-context/public_schema.sql` and `migration-context/database.types.ts`.
+- Write **Section 2: Schema Mapping & Gaps** mapping all 10 Airtable tables (`tbl...` / `fld...` from `../../../docs/architecture/hero_airtable_schema.json`) to normalized PostgreSQL tables, views, and RPCs in `migration-context/public_schema.sql` and `migration-context/database.types.ts`.
 - Explicitly document missing tables/columns (`App Logs`, `Initial driver`, `Users` sync-log flags, static `Current load`), enum/type mismatches (27-state `LOAD_STATES` vs 7-state `trip_status` + `current_stop_sequence`, `payment_method_enum`, `expense_status_enum`, PostGIS `geography(Point,4326)` EWKB coordinates, `proof_of_delivery_number` varchar), `rec...` linked-array to UUID FK conversions, Airtable attachments to `load-order-documents` / `expense-documents` Storage buckets, and exact RLS/RPC gaps for the `driver` role.
 
 ###   Step 2: Document Offline Storage, Sync Queue, and Auth Impact in MIGRATION_PLAN.md

@@ -5,7 +5,7 @@ sessionId: session-261207-124353-2lit
 # Requirements
 
 ### Overview & Goals
-Generate **only** the Clean Core architecture specification (`.junie/plans/CLEAN_CORE_SPEC.md`) and standalone supporting Supabase PostgreSQL migration & verification SQL scripts (`migration-context/sql/`) inside `trucking-hero-driver-pwa`, building directly on top of the Stage 1 audit (`.junie/plans/stage-1-supabase-migration-audit.md`).
+Generate **only** the Clean Core architecture specification (`CLEAN_CORE_SPEC.md`) and standalone supporting Supabase PostgreSQL migration & verification SQL scripts (`migration-context/sql/`) inside `trucking-hero-driver-pwa`, building directly on top of the Stage 1 audit (`stage-1-supabase-migration-audit.md`).
 
 **No application code, dependencies, tests, or reference repositories (`trucking-hero-cntrl`, `trucking-hero-pwa`) will be modified**—executing this plan produces only the specification markdown and SQL script artifacts for review and approval prior to implementation.
 
@@ -14,26 +14,26 @@ Instead of wrapping legacy Airtable record shapes (`rec...`, `fld...`, `airtable
 ### Scope
 
 #### In Scope
-- Authoring `.junie/plans/CLEAN_CORE_SPEC.md` with all 6 required sections:
+- Authoring `CLEAN_CORE_SPEC.md` with all 6 required sections:
   1. *Target Stack & Folder Structure*
   2. *Normalized Dexie v1 Schema & Domain Sync Queue*
   3. *Dynamic `useTripProgression` State Machine*
   4. *UI Transplant Map*
   5. *Phase 2 Backend SQL Specification*
   6. *Execution Plan*
-- Generating standalone, ready-to-review SQL scripts inside `migration-context/sql/` (within `trucking-hero-driver-pwa`, keeping `trucking-hero-cntrl` untouched):
-  - `migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql` — Complete idempotent Supabase migration script (scoped `driver` RLS policies, `expense-documents` Storage policies, `handover_load_order_driver` RPC, and client-UUID idempotent `save_expense_transaction` RPC).
-  - `migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql` — Rollback-wrapped (`BEGIN ... ROLLBACK;`) verification SQL script to smoke-test driver RLS, handover audit messaging, and expense retry idempotency safely.
+- Generating standalone, ready-to-review SQL scripts inside `../../../migration-context/sql` (within `trucking-hero-driver-pwa`, keeping `trucking-hero-cntrl` untouched):
+  - `../../../migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql` — Complete idempotent Supabase migration script (scoped `driver` RLS policies, `expense-documents` Storage policies, `handover_load_order_driver` RPC, and client-UUID idempotent `save_expense_transaction` RPC).
+  - `../../../migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql` — Rollback-wrapped (`BEGIN ... ROLLBACK;`) verification SQL script to smoke-test driver RLS, handover audit messaging, and expense retry idempotency safely.
 - Incorporating all 6 locked-in architectural decisions (Client SDK + IndexedDB `SupportedStorage` + decoupled Email OTP, Option A `SCALE` Waypoint Banner, Option A Local-Only App Logs + "Share Diagnostics", Option A Client-Generated UUID Idempotency in `save_expense_transaction`, Option A `handover_load_order_driver` RPC with system `load_order_message`, and Option A Scoped `expense_type` + `expense_type_truck` Sync).
 
 #### Out of Scope
-- Implementing or modifying any PWA application code, `package.json`, configuration files, or Vitest suites (deferred until explicit user approval of `CLEAN_CORE_SPEC.md` and the SQL scripts).
+- Implementing or modifying any PWA application code, `../../../package.json`, configuration files, or Vitest suites (deferred until explicit user approval of `CLEAN_CORE_SPEC.md` and the SQL scripts).
 - Creating, modifying, or deleting any files in `trucking-hero-cntrl` or `trucking-hero-pwa` (both strictly read-only references).
 - Executing migrations against a live Supabase database before user approval.
-- Repeating the Airtable BFF endpoint inventory already completed in `.junie/plans/stage-1-supabase-migration-audit.md`.
+- Repeating the Airtable BFF endpoint inventory already completed in `stage-1-supabase-migration-audit.md`.
 
 ### Locked-In Functional & Architectural Requirements
-1. **Auth & Sync:** Direct `@supabase/supabase-js` client using a custom Dexie-backed `SupportedStorage` adapter shared between the UI thread and Service Worker (`src/workers/sw.ts`); login via `check-and-send-magic-link` Edge Function behind a decoupled `AuthDeliveryProvider` interface so WhatsApp link delivery can be plugged in later without touching UI or session code; offline token expiry never blocks local reads/writes.
+1. **Auth & Sync:** Direct `@supabase/supabase-js` client using a custom Dexie-backed `SupportedStorage` adapter shared between the UI thread and Service Worker (`../../../src/workers/sw.ts`); login via `check-and-send-magic-link` Edge Function behind a decoupled `AuthDeliveryProvider` interface so WhatsApp link delivery can be plugged in later without touching UI or session code; offline token expiry never blocks local reads/writes.
 2. **Dynamic Stops & `SCALE` Waypoints:** Unlimited `PICKUP` stops followed by unlimited `DROPOFF` stops driven by `(trip_status, current_stop_sequence, load_order_stops[])`. `SCALE` stops require zero changes to `trucking-hero-cntrl`: they render in true route sequence in `LoadDetailsView.vue` (with Google Maps & alt-route buttons) and surface as a highlighted waypoint reminder banner on the Home load card.
 3. **Local-Only Diagnostics:** Retire `syncAppLogs`; retain structured IndexedDB `app_logs` (with automatic ring-buffer pruning) and add a **"Share Diagnostics"** action in `SettingsView.vue` using Web Share API (`navigator.share` with JSON file) and a fallback file download.
 4. **Idempotent Client-UUID Expenses:** Update `public.save_expense_transaction` so client-generated `expense_header.id` (and `expense_detail.id`) UUIDs execute `INSERT ... ON CONFLICT (id) DO UPDATE` safely instead of raising `'Expense record not found.'` on initial insert, eliminating post-sync ID rewriting.
@@ -43,7 +43,7 @@ Instead of wrapping legacy Airtable record shapes (`rec...`, `fld...`, `airtable
 # Technical Design
 
 ### Current Reference Baseline
-- **`trucking-hero-cntrl` (Read-Only Toolchain & Backend Reference):** Uses `vite ^8.2.1`, `vue ^3.5.40`, `vue-router ^5.2.0`, `pinia ^4.0.2`, `tailwindcss ^4.3.3` (`@tailwindcss/postcss`), `@supabase/supabase-js ^2.110.8`, `vitest ^4.1.10`, `oxlint` + `eslint`, `src/` module layout (`@` alias), `src/utils/coordinates.ts` (EWKB/WKT/GeoJSON parser), `src/stores/auth.ts` (`check-and-send-magic-link`), and `src/stores/expense.ts` (`save_expense_transaction` + private Storage path conventions).
+- **`trucking-hero-cntrl` (Read-Only Toolchain & Backend Reference):** Uses `vite ^8.2.1`, `vue ^3.5.40`, `vue-router ^5.2.0`, `pinia ^4.0.2`, `tailwindcss ^4.3.3` (`@tailwindcss/postcss`), `@supabase/supabase-js ^2.110.8`, `vitest ^4.1.10`, `oxlint` + `eslint`, `../../../src` module layout (`@` alias), `src/utils/coordinates.ts` (EWKB/WKT/GeoJSON parser), `src/stores/auth.ts` (`check-and-send-magic-link`), and `src/stores/expense.ts` (`save_expense_transaction` + private Storage path conventions).
 - **`trucking-hero-pwa` (Read-Only UI/UX & Offline Reference):** Contains the 20 proven Nuxt pages, 5 shared components (`BrandLogo`, `DocumentCapture`, `QueueUpdateModal`, `ConfirmationModal`, `Toast`), `assets/css/main.css` theme variables, `utils/image.ts`, `utils/pdf.ts`, non-blocking timer/Service Worker rules (Guidelines Section 6), and 14 Vitest suites.
 
 ### Key Architecture Diagram (to be included in `CLEAN_CORE_SPEC.md`)
@@ -89,11 +89,11 @@ graph TD
 
 ---
 
-### Detailed Blueprint for Each Section of `.junie/plans/CLEAN_CORE_SPEC.md`
+### Detailed Blueprint for Each Section of `CLEAN_CORE_SPEC.md`
 
 #### Section 1: Target Stack & Folder Structure
 - **Toolchain Alignment:** Drop `nuxt`, `nitro`, `jose`, `dotenv`, `@nuxtjs/tailwindcss`, `@vite-pwa/nuxt`, and `server/**`. Adopt `trucking-hero-cntrl`'s exact core versions plus offline PWA packages (`vite-plugin-pwa` with `strategies: 'injectManifest'`, `dexie ^4.2.1`, `@vueuse/core`, `@vueuse/rxjs`, `rxjs`, `jspdf ^4.2.1`, `lucide-vue-next`, `fake-indexeddb`).
-- **Tailwind v3 -> v4 Parity:** Replace `@tailwind base/components/utilities` and `tailwind.config.ts` with Tailwind v4 CSS directives in `src/assets/main.css`:
+- **Tailwind v3 -> v4 Parity:** Replace `@tailwind base/components/utilities` and `tailwind.config.ts` with Tailwind v4 CSS directives in `../../../src/assets/main.css`:
   ```css
   @import "tailwindcss";
   @custom-variant dark (&:where(.dark, .dark *));
@@ -106,14 +106,14 @@ graph TD
   }
   ```
   followed verbatim by the `:root` and `.dark` CSS custom properties from `trucking-hero-pwa/assets/css/main.css`.
-- **Target `src/` Directory Layout:**
-  - `src/lib/supabase.ts` — Typed `createClient<Database>` configured with `dexieAuthStorage` (`autoRefreshToken: true`, `persistSession: true`, `detectSessionInUrl: true`).
-  - `src/db/index.ts` & `src/db/types.ts` — `TruckingHeroDriverDb` (Dexie v1) + local diagnostic logger & legacy `HeroDb` cleanup.
+- **Target `../../../src` Directory Layout:**
+  - `../../../src/lib/supabase.ts` — Typed `createClient<Database>` configured with `dexieAuthStorage` (`autoRefreshToken: true`, `persistSession: true`, `detectSessionInUrl: true`).
+  - `../../../src/db/index.ts` & `src/db/types.ts` — `TruckingHeroDriverDb` (Dexie v1) + local diagnostic logger & legacy `HeroDb` cleanup.
   - `src/services/{authDelivery.ts, syncService.ts, storageService.ts, diagnosticsService.ts}` — Decoupled login trigger (`EmailOtpAuthProvider` implementing `AuthDeliveryProvider`), pull/push sync orchestrators safe for both Window and `ServiceWorkerGlobalScope`, private bucket blob caching, and JSON diagnostics export.
   - `src/composables/{useTripProgression.ts, useSync.ts, useBootstrap.ts, useDarkMode.ts}`.
-  - `src/stores/app.ts` — Ephemeral UI/sync progress, toast state, PWA `beforeinstallprompt` (never persisting `backgroundSyncStarted` per Guideline 6.2).
-  - `src/router/index.ts` — Explicit Vue Router 5 routes mirroring existing paths (`/`, `/login`, `/auth/verify`, `/session-expired`, `/settings`, `/load-details`, `/add-note`, `/load-status/load-status-pickup`, `/load-status/load-status-dropoff`, `/load-status/summary-view`, `/driver-change/initiate-driver-change`, `/driver-change/driver-change-sync`, `/fuel-expense/*`, `/expenses/*`, `/history/history-view`) + offline-safe auth navigation guard.
-  - `src/components/`, `src/views/`, `src/utils/{coordinates.ts, image.ts, pdf.ts, paymentMethod.ts}`, `src/workers/sw.ts`, `src/__tests__/`.
+  - `../../../src/stores/app.ts` — Ephemeral UI/sync progress, toast state, PWA `beforeinstallprompt` (never persisting `backgroundSyncStarted` per Guideline 6.2).
+  - `../../../src/router/index.ts` — Explicit Vue Router 5 routes mirroring existing paths (`/`, `/login`, `/auth/verify`, `/session-expired`, `/settings`, `/load-details`, `/add-note`, `/load-status/load-status-pickup`, `/load-status/load-status-dropoff`, `/load-status/summary-view`, `/driver-change/initiate-driver-change`, `/driver-change/driver-change-sync`, `/fuel-expense/*`, `/expenses/*`, `/history/history-view`) + offline-safe auth navigation guard.
+  - `../../../src/components`, `src/views/`, `src/utils/{coordinates.ts, image.ts, pdf.ts, paymentMethod.ts}`, `src/workers/sw.ts`, `src/__tests__/`.
 
 #### Section 2: Normalized Dexie v1 Schema & Domain Sync Queue
 - **Clean Cutover DB (`TruckingHeroDriverDb`, `version(1)`):** Deletes legacy `HeroDb` and `TruckingHeroDB` on boot. Re-authenticating as the same `user_id` after token expiry preserves all domain tables and pending `sync_queue` items; logging in as a *different* `user_id` clears domain tables while preserving `auth_sessions`.
@@ -161,12 +161,12 @@ graph TD
     4. `LoginView.vue` & `VerifyAuthView.vue` (`pages/login.vue`, `pages/auth/verify.vue`) + `ExpenseAddView.vue` (`pages/expenses/expense-add.vue`): Email magic-link copy + decoupled `authDelivery.sendLoginLink(email)` in Login; Supabase PKCE/hash session exchange in Verify; scoped `expense_type_truck` filtering and `PaymentMethodEnum` mapping in Expense Add.
 
 #### Section 5: Phase 2 Backend SQL Specification & Standalone SQL Scripts
-To keep `trucking-hero-cntrl` strictly read-only while giving you ready-to-apply SQL artifacts, this plan generates two standalone SQL files inside `migration-context/sql/` (and documents them in Section 5 of `.junie/plans/CLEAN_CORE_SPEC.md`):
+To keep `trucking-hero-cntrl` strictly read-only while giving you ready-to-apply SQL artifacts, this plan generates two standalone SQL files inside `../../../migration-context/sql` (and documents them in Section 5 of `CLEAN_CORE_SPEC.md`):
 
-- `migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql` — Ready to copy into `trucking-hero-cntrl/supabase/migrations/` upon approval.
-- `migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql` — Transaction-wrapped (`BEGIN ... ROLLBACK;`) verification script testing driver JWT claims against all new RLS policies and RPCs.
+- `../../../migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql` — Ready to copy into `trucking-hero-cntrl/supabase/migrations/` upon approval.
+- `../../../migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql` — Transaction-wrapped (`BEGIN ... ROLLBACK;`) verification script testing driver JWT claims against all new RLS policies and RPCs.
 
-##### Exact Migration SQL Design (`migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql`)
+##### Exact Migration SQL Design (`../../../migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql`)
 ```sql
 -- ============================================================================
 -- Migration: Driver Companion PWA Scoped RLS Policies & Transactional RPCs
@@ -532,16 +532,16 @@ GRANT EXECUTE ON FUNCTION public.handover_load_order_driver(UUID) TO authenticat
 ```
 
 #### Section 6: Execution Plan (Documented Inside `CLEAN_CORE_SPEC.md` for Subsequent Approval)
-- **Milestone 1 — Phase 2 Backend Prep (Supabase Migration & SQL Tests):** Apply `migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql` in `trucking-hero-cntrl` and run `verify_driver_pwa_rls_and_rpcs.sql`.
+- **Milestone 1 — Phase 2 Backend Prep (Supabase Migration & SQL Tests):** Apply `../../../migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql` in `trucking-hero-cntrl` and run `verify_driver_pwa_rls_and_rpcs.sql`.
 - **Milestone 2 — Clean Core Scaffold (`Vite 8` + `Dexie v1` + Auth + Sync):** Replace Nuxt/BFF scaffold in `trucking-hero-driver-pwa` with Vite 8 + Vue 3.5 + Tailwind 4 + `TruckingHeroDriverDb` + IndexedDB `SupportedStorage` + `syncService.ts` + `sw.ts` (preserving Guideline 6.1/6.2 non-blocking timer & SW boot rules).
 - **Milestone 3 — UI Transplant & Dynamic Trip Progression:** Transplant the 5 components, CSS, PDF/image utilities, and 18 views; wire `useTripProgression` (`SCALE` banners + dynamic stops), `SettingsView` "Share Diagnostics", `LoginView` decoupled Email OTP, and `ExpenseAddView` scoped truck filtering.
-- **Milestone 4 — Automated Tests, Docs Refresh & Pilot Cutover:** Port and expand the 14 Vitest specs (`fake-indexeddb`) to cover 5+ dynamic stops, `SCALE` banners, offline token expiry, idempotent expense retries, and handover RPCs; update `README.md`, `docs/architecture/overview.md`, and `docs/specification/` per Guideline 1.
+- **Milestone 4 — Automated Tests, Docs Refresh & Pilot Cutover:** Port and expand the 14 Vitest specs (`fake-indexeddb`) to cover 5+ dynamic stops, `SCALE` banners, offline token expiry, idempotent expense retries, and handover RPCs; update `../../../README.md`, `docs/architecture/overview.md`, and `docs/specification/` per Guideline 1.
 
 ### File Structure (Produced When This Plan Executes)
 - **Added (Specification & SQL Scripts Only):**
-  - `.junie/plans/CLEAN_CORE_SPEC.md`
-  - `migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql`
-  - `migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql`
+  - `CLEAN_CORE_SPEC.md`
+  - `../../../migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql`
+  - `../../../migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql`
 - **Untouched:**
   - 100% of application source, config, and test files in `trucking-hero-driver-pwa`.
   - 100% of files in `trucking-hero-cntrl` and `trucking-hero-pwa`.
@@ -549,22 +549,22 @@ GRANT EXECUTE ON FUNCTION public.handover_load_order_driver(UUID) TO authenticat
 # Delivery Steps
 
 ### ✓ Step 1: Author Target Stack, Folder Structure, and Normalized Dexie v1 Schema in CLEAN_CORE_SPEC.md
-`.junie/plans/CLEAN_CORE_SPEC.md` is created with complete **Section 1 (Target Stack & Folder Structure)** and **Section 2 (Normalized Dexie v1 Schema & Domain Sync Queue)** without modifying any application files, `trucking-hero-cntrl`, or `trucking-hero-pwa`.
+`CLEAN_CORE_SPEC.md` is created with complete **Section 1 (Target Stack & Folder Structure)** and **Section 2 (Normalized Dexie v1 Schema & Domain Sync Queue)** without modifying any application files, `trucking-hero-cntrl`, or `trucking-hero-pwa`.
 
-- Create `.junie/plans/CLEAN_CORE_SPEC.md` referencing `.junie/plans/stage-1-supabase-migration-audit.md` as the Stage 1 baseline without repeating the legacy Airtable endpoint inventory.
-- Author **Section 1: Target Stack & Folder Structure**, aligning exact dependencies with `trucking-hero-cntrl` (`vite ^8.2.1`, `vue ^3.5.40`, `vue-router ^5.2.0`, `pinia ^4.0.2`, `tailwindcss ^4.3.3` + `@tailwindcss/postcss`, `@supabase/supabase-js ^2.110.8`, `typescript ~6.0.0`, `vitest ^4.1.10`, `oxlint` + `eslint`), adding PWA/offline packages (`vite-plugin-pwa`, `dexie ^4.2.1`, `@vueuse/core`, `@vueuse/rxjs`, `rxjs`, `jspdf ^4.2.1`, `lucide-vue-next`), and mapping the `src/` directory layout (`lib`, `db`, `services`, `stores`, `composables`, `views`, `components`, `utils`, `workers`, `__tests__`).
+- Create `CLEAN_CORE_SPEC.md` referencing `stage-1-supabase-migration-audit.md` as the Stage 1 baseline without repeating the legacy Airtable endpoint inventory.
+- Author **Section 1: Target Stack & Folder Structure**, aligning exact dependencies with `trucking-hero-cntrl` (`vite ^8.2.1`, `vue ^3.5.40`, `vue-router ^5.2.0`, `pinia ^4.0.2`, `tailwindcss ^4.3.3` + `@tailwindcss/postcss`, `@supabase/supabase-js ^2.110.8`, `typescript ~6.0.0`, `vitest ^4.1.10`, `oxlint` + `eslint`), adding PWA/offline packages (`vite-plugin-pwa`, `dexie ^4.2.1`, `@vueuse/core`, `@vueuse/rxjs`, `rxjs`, `jspdf ^4.2.1`, `lucide-vue-next`), and mapping the `../../../src` directory layout (`lib`, `db`, `services`, `stores`, `composables`, `views`, `components`, `utils`, `workers`, `__tests__`).
 - Author **Section 2: Normalized Dexie v1 Schema & Domain Sync Queue**, defining `TruckingHeroDriverDb` (`version(1)`), automatic first-boot cleanup of legacy `HeroDb`/`TruckingHeroDB`, normalized table schemas and indexes (including `auth_sessions` `SupportedStorage`, `load_orders`, `load_order_stops`, `load_order_drivers`, `load_order_messages`, `expenses`, `expense_types`, `expense_type_trucks`, `document_blobs`, `sync_queue`, and local-only `app_logs`), Storage blob pre-fetching/signed-URL fallback, and the idempotent `DomainSyncOperation` queue contract.
 
 ### ✓ Step 2: Author Dynamic Trip State Machine and UI Transplant Map in CLEAN_CORE_SPEC.md
-`.junie/plans/CLEAN_CORE_SPEC.md` includes **Section 3 (Dynamic `useTripProgression` State Machine)** and **Section 4 (UI Transplant Map)** covering dynamic stops, `SCALE` waypoint banners, and every file transplanted from `trucking-hero-pwa`.
+`CLEAN_CORE_SPEC.md` includes **Section 3 (Dynamic `useTripProgression` State Machine)** and **Section 4 (UI Transplant Map)** covering dynamic stops, `SCALE` waypoint banners, and every file transplanted from `trucking-hero-pwa`.
 
 - Author **Section 3: Dynamic `useTripProgression` State Machine**, specifying how `(trip_status.name, current_stop_sequence, load_order_stops[])` drives unlimited `PICKUP` and `DROPOFF` stops, `QueueUpdateModal` gating (`queue_order_number === 1`), `commodity.is_weighted_commodity` Tare/Gross weight checks, `proof_of_delivery_number` (`varchar(50)`), and Option A `SCALE` stop handling (passive waypoint banner on Home + true route sequence rendering in `LoadDetailsView.vue` with zero changes to `current_stop_sequence` or `trip_status`).
 - Author **Section 4: UI Transplant Map**, providing a complete file-by-file table distinguishing verbatim copies from `trucking-hero-pwa` (`BrandLogo.vue`, `DocumentCapture.vue`, `QueueUpdateModal.vue`, `ConfirmationModal.vue`, `Toast.vue`, `utils/image.ts`, `utils/pdf.ts`, scoped CSS, and 14 near-identical views) versus targeted adaptations in `assets/main.css` (Tailwind v4 `@import "tailwindcss"`, `@custom-variant dark`, `@theme`), `HomeView.vue`, `LoadDetailsView.vue`, `SettingsView.vue` ("Share Diagnostics" export), `LoginView.vue` / `VerifyAuthView.vue` (Supabase Email OTP + decoupled `AuthDeliveryProvider`), and `ExpenseAddView.vue` (`expense_type_truck` filtering + `system_code !== 'FUEL'`).
 
 ### ✓ Step 3: Generate Standalone Supabase Migration & Verification SQL Scripts and Finalize CLEAN_CORE_SPEC.md
-`migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql`, `migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql`, and **Sections 5 & 6** of `.junie/plans/CLEAN_CORE_SPEC.md` are created, with zero application code or reference-repo modifications.
+`../../../migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql`, `migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql`, and **Sections 5 & 6** of `CLEAN_CORE_SPEC.md` are created, with zero application code or reference-repo modifications.
 
-- Create `migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql` containing the complete, idempotent PostgreSQL migration script for `trucking-hero-cntrl`: scoped `driver` `UPDATE` policy on `public.load_order`, scoped `driver` `INSERT`/`UPDATE` policies on `public.expense_header`, `public.expense_detail`, and `public.expense_fuel_detail`, updated `expense-documents` policies on `storage.objects`, `SECURITY DEFINER` `public.handover_load_order_driver(p_load_order_id uuid)` RPC (with row locking, retry idempotency, and system `load_order_message`), and full `CREATE OR REPLACE FUNCTION public.save_expense_transaction(p_payload jsonb)` supporting client-generated UUID upserts on `expense_header` and `expense_detail`.
-- Create `migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql` wrapped in `BEGIN ... ROLLBACK;` to test `driver` JWT claims (`request.jwt.claims`) against assigned vs. unassigned loads, open fuel order completion, repeated client-UUID expense retries, and atomic driver handover.
-- Author **Section 5 (Phase 2 Backend SQL Specification)** and **Section 6 (Execution Plan)** in `.junie/plans/CLEAN_CORE_SPEC.md`, cross-referencing the standalone SQL scripts and breaking future implementation into 4 reviewable milestones.
-- Verify via `git status` in `trucking-hero-driver-pwa`, `trucking-hero-cntrl`, and `trucking-hero-pwa` that **only** `.junie/plans/CLEAN_CORE_SPEC.md` and `migration-context/sql/*.sql` were created and zero application code or reference repositories were modified.
+- Create `../../../migration-context/sql/20261208100000_driver_pwa_rls_and_rpcs.sql` containing the complete, idempotent PostgreSQL migration script for `trucking-hero-cntrl`: scoped `driver` `UPDATE` policy on `public.load_order`, scoped `driver` `INSERT`/`UPDATE` policies on `public.expense_header`, `public.expense_detail`, and `public.expense_fuel_detail`, updated `expense-documents` policies on `storage.objects`, `SECURITY DEFINER` `public.handover_load_order_driver(p_load_order_id uuid)` RPC (with row locking, retry idempotency, and system `load_order_message`), and full `CREATE OR REPLACE FUNCTION public.save_expense_transaction(p_payload jsonb)` supporting client-generated UUID upserts on `expense_header` and `expense_detail`.
+- Create `../../../migration-context/sql/verify_driver_pwa_rls_and_rpcs.sql` wrapped in `BEGIN ... ROLLBACK;` to test `driver` JWT claims (`request.jwt.claims`) against assigned vs. unassigned loads, open fuel order completion, repeated client-UUID expense retries, and atomic driver handover.
+- Author **Section 5 (Phase 2 Backend SQL Specification)** and **Section 6 (Execution Plan)** in `CLEAN_CORE_SPEC.md`, cross-referencing the standalone SQL scripts and breaking future implementation into 4 reviewable milestones.
+- Verify via `git status` in `trucking-hero-driver-pwa`, `trucking-hero-cntrl`, and `trucking-hero-pwa` that **only** `CLEAN_CORE_SPEC.md` and `migration-context/sql/*.sql` were created and zero application code or reference repositories were modified.
