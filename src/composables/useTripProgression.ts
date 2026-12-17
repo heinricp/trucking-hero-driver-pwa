@@ -85,10 +85,22 @@ export function useTripProgression(): TripProgressionState {
 
     if (assignedLoadIds.length > 0) {
       const candidateLoads = await db.load_orders.where('id').anyOf(assignedLoadIds).toArray()
-      activeLoad =
-        candidateLoads.find((l) => l.is_current_load && l.trip_status_name !== 'Done with trip') ||
-        candidateLoads.find((l) => l.trip_status_name !== 'Done with trip') ||
-        null
+      const activeCandidates = candidateLoads.filter((l) => l.trip_status_name !== 'Done with trip')
+      activeCandidates.sort((a, b) => {
+        // 1. is_current_load flag descending (true first)
+        if (a.is_current_load !== b.is_current_load) {
+          return a.is_current_load ? -1 : 1
+        }
+        // 2. In-progress before unstarted
+        const aUnstarted = a.trip_status_name === 'Trip not started' ? 1 : 0
+        const bUnstarted = b.trip_status_name === 'Trip not started' ? 1 : 0
+        if (aUnstarted !== bUnstarted) {
+          return aUnstarted - bUnstarted
+        }
+        // 3. Ascending load order number
+        return a.load_order_number - b.load_order_number
+      })
+      activeLoad = activeCandidates[0] || null
     }
 
     currentLoad.value = activeLoad
@@ -610,9 +622,20 @@ export function useTripProgression(): TripProgressionState {
         .equals(load.truck_id)
         .toArray()
 
-      const nextCandidate = remainingLoads
-        .filter((l) => l.id !== load.id && l.load_order_status_name === 'Accepted' && l.trip_status_name !== 'Done with trip')
-        .sort((a, b) => a.load_order_number - b.load_order_number)[0]
+      const nextCandidates = remainingLoads.filter(
+        (l) => l.id !== load.id && l.load_order_status_name === 'Accepted' && l.trip_status_name !== 'Done with trip',
+      )
+
+      nextCandidates.sort((a, b) => {
+        const aUnstarted = a.trip_status_name === 'Trip not started' ? 1 : 0
+        const bUnstarted = b.trip_status_name === 'Trip not started' ? 1 : 0
+        if (aUnstarted !== bUnstarted) {
+          return aUnstarted - bUnstarted
+        }
+        return a.load_order_number - b.load_order_number
+      })
+
+      const nextCandidate = nextCandidates[0] || null
 
       if (nextCandidate) {
         await db.load_orders.update(nextCandidate.id, { is_current_load: true })

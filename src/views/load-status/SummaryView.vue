@@ -136,7 +136,19 @@ onMounted(async () => {
       const assignedIds = driverLinks.map((d) => d.load_order_id)
       if (assignedIds.length > 0) {
         const loads = await db.load_orders.where('id').anyOf(assignedIds).toArray()
-        load.value = loads.find((l) => l.is_current_load) || loads[0] || null
+        const activeCandidates = loads.filter((l) => l.trip_status_name !== 'Done with trip')
+        activeCandidates.sort((a, b) => {
+          if (a.is_current_load !== b.is_current_load) {
+            return a.is_current_load ? -1 : 1
+          }
+          const aUnstarted = a.trip_status_name === 'Trip not started' ? 1 : 0
+          const bUnstarted = b.trip_status_name === 'Trip not started' ? 1 : 0
+          if (aUnstarted !== bUnstarted) {
+            return aUnstarted - bUnstarted
+          }
+          return a.load_order_number - b.load_order_number
+        })
+        load.value = activeCandidates[0] || loads[0] || null
       }
     }
   }

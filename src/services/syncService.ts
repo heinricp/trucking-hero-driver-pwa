@@ -272,6 +272,61 @@ export class SyncService {
     const { data: loadOrdersData } = await loadOrdersQuery
 
     if (loadOrdersData) {
+      // Query truck_current_load_view to determine the actual current load per truck
+      let currentLoadIds = new Set<string>()
+      try {
+        const { data: currentLoadRows, error: viewError } = await supabase
+          .from('truck_current_load_view')
+          .select('load_order_id')
+          .eq('trucking_hero_client_id', profile.trucking_hero_client_id)
+          .eq('is_current_load', true)
+
+        if (!viewError && currentLoadRows && currentLoadRows.length > 0) {
+          currentLoadIds = new Set(
+            currentLoadRows
+              .map((r) => r.load_order_id)
+              .filter((id): id is string => Boolean(id)),
+          )
+        }
+      } catch (err) {
+        console.warn('Failed to fetch truck_current_load_view, using local ranking fallback', err)
+      }
+
+      // If view query returned no records, compute local fallback ranking by truck
+      if (currentLoadIds.size === 0 && loadOrdersData.length > 0) {
+        const activeLoads = loadOrdersData.filter((lo) => {
+          const tripObj = lo.trip_status as { name: string } | null
+          return tripObj?.name !== 'Done with trip'
+        })
+
+        // Group active loads by truck_id
+        const byTruck = new Map<string, typeof activeLoads>()
+        for (const lo of activeLoads) {
+          const truckKey = lo.truck_id || 'no_truck'
+          if (!byTruck.has(truckKey)) {
+            byTruck.set(truckKey, [])
+          }
+          byTruck.get(truckKey)!.push(lo)
+        }
+
+        for (const [, loads] of byTruck) {
+          loads.sort((a, b) => {
+            const aTrip = (a.trip_status as { name: string } | null)?.name || 'Trip not started'
+            const bTrip = (b.trip_status as { name: string } | null)?.name || 'Trip not started'
+            const aUnstarted = aTrip === 'Trip not started' ? 1 : 0
+            const bUnstarted = bTrip === 'Trip not started' ? 1 : 0
+            if (aUnstarted !== bUnstarted) {
+              return aUnstarted - bUnstarted
+            }
+            return (a.load_order_number || 0) - (b.load_order_number || 0)
+          })
+
+          if (loads[0]?.id) {
+            currentLoadIds.add(loads[0].id)
+          }
+        }
+      }
+
       // Find IDs of loads that have pending sync mutations to avoid overwriting unpushed changes
       const pendingQueue = await db.sync_queue
         .where('status')
@@ -302,7 +357,7 @@ export class SyncService {
             trip_status_id: lo.trip_status_id,
             trip_status_name: (tripObj?.name as TripStatusName) || 'Trip not started',
             current_stop_sequence: lo.current_stop_sequence,
-            is_current_load: !isDone,
+            is_current_load: !isDone && currentLoadIds.has(lo.id),
             load_confirmation_number: lo.load_confirmation_number,
             truck_stop_order_doc_url: lo.truck_stop_order_doc_url,
             load_doc_url: lo.load_doc_url,
