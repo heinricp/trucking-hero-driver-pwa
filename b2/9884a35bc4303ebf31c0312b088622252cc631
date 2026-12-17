@@ -1,0 +1,24 @@
+.junie/plans/completed-plans/clean-core-ui-transplant-spec.md
+  h_9a7b1c810dad32 1-570
+.junie/plans/completed-plans/CLEAN_CORE_SPEC.md
+  h_9a7b1c810dad32 1-1052
+.junie/plans/completed-plans/CLEAN_CORE_SPEC.md~
+  h_9a7b1c810dad32 1-1052
+.junie/plans/completed-plans/align-current-load-determination.md
+  h_9a7b1c810dad32 14-16,36,38,53,65,86,124,129,138,149
+.junie/plans/completed-plans/expense-truck-id-sync-fix.md
+  h_9a7b1c810dad32 4,11,25-26,28
+.junie/plans/completed-plans/stage-1-supabase-migration-audit.md
+  h_9a7b1c810dad32 16,132,158-159,282
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b29884a35bc4303ebf31c0312b088622252cc631",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
