@@ -1,0 +1,32 @@
+.junie/AGENTS.md
+  h_9a7b1c810dad32 3,6-9
+.eslintcache
+  h_9a7b1c810dad32 1
+.junie/plans/driver-note-acknowledgement-homeview.md
+  h_9a7b1c810dad32 1-204
+src/App.vue
+  h_9a7b1c810dad32 44-46,55-57,77-79,89-91
+src/__tests__/homeSyncStatus.spec.ts
+  h_9a7b1c810dad32 1-113
+src/composables/useBootstrap.ts
+  h_9a7b1c810dad32 25
+src/composables/useSync.ts
+  h_9a7b1c810dad32 20
+src/stores/app.ts
+  h_9a7b1c810dad32 26-35,78-79
+src/views/HomeView.vue
+  h_9a7b1c810dad32 189
+src/views/auth/VerifyAuthView.vue
+  h_9a7b1c810dad32 73-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e009fced245df22ee527b85abc47eaa85497bb34",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
