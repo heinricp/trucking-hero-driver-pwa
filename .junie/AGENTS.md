@@ -1,12 +1,12 @@
 # Project Guidelines: Trucking Hero PWA
 
-These guidelines define the architectural patterns, coding standards, and best practices for the "Trucking Hero" Nuxt project.
+These guidelines define the architectural patterns, coding standards, and best practices for the "Trucking Hero Driver PWA" project.
 
 ## Important
-- Treat trucking-hero-cntrl as strictly read-only reference. 
-- Treat trucking-hero-pwa as strictly read-only reference. Use to transplant the UI templates, CSS, DocumentCapture.vue, utils/image.ts, utils/pdf.ts, and Vitest specs directly.
-- Never create, modify, or delete any files inside trucking-hero-cntrl. 
-- All edits must happen only inside trucking-hero-driver-pwa.
+- Treat `trucking-hero-cntrl` as strictly read-only reference. 
+- Treat `trucking-hero-pwa` as strictly read-only reference. `trucking-hero-pwa` is the old PWA version as was used to transplant the UI templates, CSS, DocumentCapture.vue, utils/image.ts, utils/pdf.ts, and Vitest specs directly.
+- Never create, modify, or delete any files inside `trucking-hero-cntrl` or `trucking-hero-pwa`. 
+- All edits must happen only inside `trucking-hero-driver-pwa`.
 
 ## 1. Documentation
 

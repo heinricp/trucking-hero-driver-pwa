@@ -186,6 +186,7 @@ const isUpdating = ref(false)
 const statusText = computed(() => {
   if (!appStore.isOnline) return 'Offline'
   if (appStore.isSyncing) return 'Syncing...'
+  if (appStore.lastSyncAt) return `Synced: ${appStore.lastSyncAt}`
   return 'Online'
 })
 

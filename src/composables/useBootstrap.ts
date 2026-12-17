@@ -22,7 +22,7 @@ export function useBootstrap() {
 
       const syncResult = await syncService.runFullSync('startup')
       if (syncResult.success) {
-        appStore.lastSyncAt = new Date().toLocaleTimeString()
+        appStore.setLastSyncAt()
       }
 
       isReady.value = true

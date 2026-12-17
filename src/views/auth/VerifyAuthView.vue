@@ -70,7 +70,9 @@ onMounted(async () => {
 
     // Reset app store state and trigger initial sync
     appStore.resetSyncStatus()
-    void syncService.runFullSync('startup')
+    void syncService.runFullSync('startup').then((res) => {
+      if (res.success) appStore.setLastSyncAt()
+    })
 
     // Navigate to Home
     setTimeout(() => {

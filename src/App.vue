@@ -41,7 +41,9 @@ onMounted(async () => {
   // 3. Register Event Listeners & Timers BEFORE starting any initial sync (Guideline 6.1)
   const handleOnline = () => {
     appStore.setOnline(true)
-    void syncService.runFullSync('online_event')
+    void syncService.runFullSync('online_event').then((res) => {
+      if (res.success) appStore.setLastSyncAt()
+    })
   }
 
   const handleOffline = () => {
@@ -50,7 +52,9 @@ onMounted(async () => {
 
   const handleVisibilityChange = () => {
     if (document.visibilityState === 'visible' && navigator.onLine) {
-      void syncService.runFullSync('visibility_visible')
+      void syncService.runFullSync('visibility_visible').then((res) => {
+        if (res.success) appStore.setLastSyncAt()
+      })
     }
   }
 
@@ -70,7 +74,9 @@ onMounted(async () => {
     const periodicLog = `Starting periodic 10-minute sync. Next sync scheduled for approx. ${nextTime}`
     console.log(`[DEBUG_LOG] ${periodicLog}`)
     void db.logEvent('info', 'sync', periodicLog)
-    void syncService.runFullSync('periodic_interval')
+    void syncService.runFullSync('periodic_interval').then((res) => {
+      if (res.success) appStore.setLastSyncAt()
+    })
   }, TEN_MINUTES_MS)
 
   // 4. Non-blocking un-awaited SW registration (Guideline 6.1)
@@ -80,7 +86,9 @@ onMounted(async () => {
   const startupLog = 'Running initial sync on startup'
   console.log(`[DEBUG_LOG] ${startupLog}`)
   void db.logEvent('info', 'sync', startupLog)
-  void syncService.runFullSync('startup')
+  void syncService.runFullSync('startup').then((res) => {
+    if (res.success) appStore.setLastSyncAt()
+  })
 })
 
 onUnmounted(() => {

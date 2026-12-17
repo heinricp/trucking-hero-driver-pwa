@@ -17,7 +17,7 @@ export function useSync() {
     try {
       const result = await syncService.runFullSync(reason)
       if (result.success) {
-        appStore.lastSyncAt = new Date().toLocaleTimeString()
+        appStore.setLastSyncAt()
       } else if (result.error && result.error !== 'Offline') {
         appStore.showToast(`Sync warning: ${result.error}`, 'warn')
       }

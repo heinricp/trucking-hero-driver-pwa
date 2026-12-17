@@ -23,6 +23,16 @@ export const useAppStore = defineStore('app', () => {
     backgroundSyncStarted.value = false
   }
 
+  function formatSyncTime(date: Date = new Date()): string {
+    const hours = String(date.getHours()).padStart(2, '0')
+    const minutes = String(date.getMinutes()).padStart(2, '0')
+    return `${hours}:${minutes}`
+  }
+
+  function setLastSyncAt(date: Date = new Date()) {
+    lastSyncAt.value = formatSyncTime(date)
+  }
+
   function setOnline(status: boolean) {
     isOnline.value = status
   }
@@ -65,6 +75,8 @@ export const useAppStore = defineStore('app', () => {
     toast,
     deferredInstallPrompt,
     resetSyncStatus,
+    formatSyncTime,
+    setLastSyncAt,
     setOnline,
     showToast,
     clearToast,
