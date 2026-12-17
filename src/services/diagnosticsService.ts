@@ -52,15 +52,18 @@ export class DiagnosticsService {
 
     const logs = await db.app_logs.orderBy('id').reverse().limit(1000).toArray()
 
-    // Clean logs to guarantee zero auth tokens are included
+    // Clean logs to guarantee zero auth tokens or secrets are included
     const sanitizedLogs = logs.map((log) => {
       const sanitized = { ...log }
-      if (sanitized.context) {
-        const ctx = { ...sanitized.context }
-        delete ctx.access_token
-        delete ctx.refresh_token
-        delete ctx.token
-        delete ctx.password
+      if (sanitized.context && typeof sanitized.context === 'object') {
+        const ctx: Record<string, unknown> = {}
+        for (const [k, v] of Object.entries(sanitized.context)) {
+          if (/token|password|secret|key|auth|session/i.test(k)) {
+            ctx[k] = '[REDACTED]'
+          } else {
+            ctx[k] = v
+          }
+        }
         sanitized.context = ctx
       }
       return sanitized

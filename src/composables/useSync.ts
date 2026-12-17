@@ -295,6 +295,7 @@ export function useSync() {
     enqueueStopQueueUpdate,
     enqueueLoadMessage,
     enqueueDriverHandover,
+    enqueueLoadDriverHandover: enqueueDriverHandover,
     enqueueFuelOrderComplete,
     enqueueDriverExpenseCreate,
   }

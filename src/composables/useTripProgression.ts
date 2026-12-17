@@ -1,4 +1,4 @@
-import { ref, computed, onMounted, onUnmounted, type ComputedRef } from 'vue'
+import { ref, computed, onMounted, onUnmounted, getCurrentInstance, type ComputedRef } from 'vue'
 import { liveQuery, type Subscription } from 'dexie'
 import { db } from '@/db'
 import { useSync } from '@/composables/useSync'
@@ -136,10 +136,11 @@ export function useTripProgression(): TripProgressionState {
     }
 
     // Check takeover driver
-    const takeoverLink = await db.load_order_drivers
-      .where('[load_order_id+is_takeover_driver]')
-      .equals([activeLoad.id, 1 as unknown as boolean])
-      .first()
+    const loadDrivers = await db.load_order_drivers
+      .where('load_order_id')
+      .equals(activeLoad.id)
+      .toArray()
+    const takeoverLink = loadDrivers.find((d) => Boolean(d.is_takeover_driver))
     hasTakeover.value = !!takeoverLink
 
     // Load trip statuses
@@ -168,17 +169,22 @@ export function useTripProgression(): TripProgressionState {
     })
   }
 
-  onMounted(() => {
+  if (getCurrentInstance()) {
+    onMounted(() => {
+      void loadData()
+      startSubscription()
+    })
+
+    onUnmounted(() => {
+      if (subscription) {
+        subscription.unsubscribe()
+        subscription = null
+      }
+    })
+  } else {
     void loadData()
     startSubscription()
-  })
-
-  onUnmounted(() => {
-    if (subscription) {
-      subscription.unsubscribe()
-      subscription = null
-    }
-  })
+  }
 
   const orderedStops = computed<EnrichedStop[]>(() => {
     let pickupCount = 0
