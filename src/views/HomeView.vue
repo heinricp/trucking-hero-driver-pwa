@@ -200,7 +200,8 @@ const statusText = computed(() => {
   return 'Online'
 })
 
-const truckDisplayName = computed(() => truck.value?.registration_number || truck.value?.name || 'Not specified')
+//const truckDisplayName = computed(() => truck.value?.registration_number || truck.value?.name || 'Not specified')
+const truckDisplayName = computed(() => truck.value?.name || truck.value?.name || 'Not specified')
 const clientDisplayName = computed(() => masterClient.value?.name || 'Not specified')
 const latestNoteText = computed(() => latestNote.value?.message_text || 'No notes')
 const isLatestNoteAcknowledged = computed(() => Boolean(latestNote.value?.is_acknowledged))
@@ -492,7 +493,10 @@ function openMap(url: string) {
 }
 
 .status-emphasis {
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 1rem;
+  font-style: italic;
+  text-decoration: underline;
 }
 
 .icon {
