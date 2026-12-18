@@ -1,0 +1,28 @@
+src/views/fuel-expense/SelectTruckView.vue
+  h_9a7b1c810dad32 39-41
+src/views/fuel-expense/TruckOrdersView.vue
+  h_9a7b1c810dad32 22,36
+.eslintcache
+  h_9a7b1c810dad32 1
+src/__tests__/multiStopProgression.spec.ts
+  h_9a7b1c810dad32 514-521
+src/composables/useTripProgression.ts
+  h_9a7b1c810dad32 5,201-206
+src/services/syncService.ts
+  h_9a7b1c810dad32 4,174-177,180-187
+src/views/HomeView.vue
+  h_9a7b1c810dad32 125
+src/views/LoadDetailsView.vue
+  h_9a7b1c810dad32 63,99-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "168d7b3c792ee711564119735cdba0c176ab8aef",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
