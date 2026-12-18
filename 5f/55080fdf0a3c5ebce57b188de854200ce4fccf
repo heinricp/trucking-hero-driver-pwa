@@ -1,0 +1,54 @@
+.junie/plans/completed-plans/driver-note-acknowledgement-homeview.md
+  h_9a7b1c810dad32 1-204
+.junie/AGENTS.md
+  h_9a7b1c810dad32 16-19,23-32,37-54,58-75,78-85,108
+.junie/plans/completed-plans/fix-trip-progression-sync.md
+  h_9a7b1c810dad32 1-165
+.eslintcache
+  h_9a7b1c810dad32 1
+.junie/plans/completed-plans/fix-fuel-order-refueling-location-display.md
+  h_9a7b1c810dad32 1-153
+docs/architecture/overview.md
+  h_9a7b1c810dad32 45-49,94-97,143
+"docs/specification/Trucking Hero Driver PWA Specification.md"
+  h_9a7b1c810dad32 57,91-97
+src/__tests__/historyView.spec.ts
+  h_9a7b1c810dad32 1-261
+src/__tests__/homeLatestNoteAcknowledgement.spec.ts
+  h_9a7b1c810dad32 1-342
+src/__tests__/loadPullSyncRegressions.spec.ts
+  h_9a7b1c810dad32 2,331-332,338-778
+src/__tests__/syncQueue.spec.ts
+  h_9a7b1c810dad32 88-94,127-134,194-201,540-1023
+src/__tests__/tripProgression.spec.ts
+  h_9a7b1c810dad32 20,517-890
+src/composables/useSync.ts
+  h_9a7b1c810dad32 34,70-75,86
+src/composables/useTripProgression.ts
+  h_9a7b1c810dad32 119-123,240-244,246-261,444,459,474,486-488,490-510,516,530,567-591,597,659-663,665-676,678-685,687-702,705-707,709-722,724,729
+src/db/index.ts
+  h_9a7b1c810dad32 20,51,86
+src/services/authService.ts
+  h_9a7b1c810dad32 78,88
+src/services/syncService.ts
+  h_9a7b1c810dad32 29-39,41-45,47-58,62-65,448-504,540-548,613-616,680-685,687-698,702-707,709,711,715-724,733,737,741-744,750-755,757,759,762-771
+src/types/domain.ts
+  h_9a7b1c810dad32 191-202
+src/types/sync.ts
+  h_9a7b1c810dad32 19,38
+src/views/HomeView.vue
+  h_9a7b1c810dad32 83-93,206,442-448
+src/views/history/HistoryView.vue
+  h_9a7b1c810dad32 64-96,148,157-158,160,169,173,213-214,216-222,224-269,303-306,308,322-325,327,337-342,455-464
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5f55080fdf0a3c5ebce57b188de854200ce4fccf",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
