@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 import { db } from '../db'
 import { storageService } from './storageService'
+import { extractLatLon, getLocationMapUrl } from '../utils/coordinates'
 import type { SyncQueueItem } from '../types/sync'
 import type { Json } from '../types/database.types'
 import type {
@@ -169,22 +170,20 @@ export class SyncService {
         const typeObj = r.location_type as { name: string } | null
         let lat: number | null = null
         let lng: number | null = null
-        let mapsUrl: string | null = null
 
-        if (r.coordinates && typeof r.coordinates === 'object') {
-          const coords = r.coordinates as { coordinates?: [number, number]; lat?: number; lng?: number }
-          if (Array.isArray(coords.coordinates) && coords.coordinates.length >= 2) {
-            lng = Number(coords.coordinates[0])
-            lat = Number(coords.coordinates[1])
-          } else if (coords.lat !== undefined && coords.lng !== undefined) {
-            lat = Number(coords.lat)
-            lng = Number(coords.lng)
-          }
+        const coords = extractLatLon(r.coordinates)
+        if (coords) {
+          lat = coords.latitude
+          lng = coords.longitude
         }
 
-        if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
-          mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
-        }
+        const mapsUrl = getLocationMapUrl({
+          latitude: lat,
+          longitude: lng,
+          coordinates: r.coordinates,
+          name: r.name,
+          address_line_1: r.address_line_1,
+        })
 
         return {
           id: r.id,

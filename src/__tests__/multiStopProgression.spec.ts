@@ -511,5 +511,13 @@ describe('Dynamic Multi-Stop Progression & SCALE Waypoints', () => {
     // Verify completed badges are shown for completed stops
     const completedBadges = detailsWrapper.findAll('.completed-badge')
     expect(completedBadges.length).toBe(2)
+
+    // Verify location map buttons are rendered for all stops
+    const mapButtons = detailsWrapper.findAll('.stop-actions .icon-btn')
+    expect(mapButtons.length).toBe(4) // 4 stops, each with a location map button
+    const detailsOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    await mapButtons[0].trigger('click')
+    expect(detailsOpenSpy).toHaveBeenCalledWith(expect.stringContaining('https://maps.google.com/'), '_blank')
+    detailsOpenSpy.mockRestore()
   })
 })

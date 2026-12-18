@@ -57,11 +57,10 @@
             </div>
             <div class="stop-actions">
               <button
-                v-if="stop.google_maps_url"
                 type="button"
                 class="icon-btn"
                 title="Open in Maps"
-                @click="openMap(stop.google_maps_url)"
+                @click="openMap(getStopMapUrl(stop))"
               >
                 📍
               </button>
@@ -95,6 +94,14 @@ const { currentLoad, orderedStops } = useTripProgression()
 
 function goHome() {
   router.push('/')
+}
+
+function getStopMapUrl(stop: { google_maps_url?: string | null; location_name?: string | null }): string {
+  if (stop.google_maps_url) return stop.google_maps_url
+  if (stop.location_name && stop.location_name !== 'Unknown Location') {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.location_name)}`
+  }
+  return 'https://www.google.com/maps'
 }
 
 function openMap(url: string) {

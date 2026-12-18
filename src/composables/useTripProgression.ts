@@ -2,6 +2,7 @@ import { ref, computed, onMounted, onUnmounted, getCurrentInstance, type Compute
 import { liveQuery, type Subscription } from 'dexie'
 import { db } from '@/db'
 import { useSync } from '@/composables/useSync'
+import { getLocationMapUrl } from '@/utils/coordinates'
 import type {
   LoadOrderRow,
   LoadOrderStopRow,
@@ -197,7 +198,12 @@ export function useTripProgression(): TripProgressionState {
     return stops.value.map((stop) => {
       const loc = locations.value.get(stop.location_id)
       const locName = loc?.name || 'Unknown Location'
-      const mapsUrl = loc?.google_maps_url || null
+      const mapsUrl =
+        loc?.google_maps_url ||
+        (loc ? getLocationMapUrl(loc) : null) ||
+        (locName && locName !== 'Unknown Location'
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locName)}`
+          : null)
 
       let phaseOrdinal: number | null = null
       let displayLabel = 'Stop'

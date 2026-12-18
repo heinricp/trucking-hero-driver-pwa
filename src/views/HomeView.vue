@@ -119,11 +119,10 @@
               <span>Via Scale: <strong class="emphasized">{{ scaleStop.location_name }}</strong></span>
             </div>
             <button
-              v-if="scaleStop.google_maps_url"
               type="button"
               class="icon-btn"
               title="Open Scale in Maps"
-              @click="openMap(scaleStop.google_maps_url)"
+              @click="openMap(scaleStop.google_maps_url || (scaleStop.location_name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(scaleStop.location_name)}` : 'https://www.google.com/maps'))"
             >
               📍
             </button>

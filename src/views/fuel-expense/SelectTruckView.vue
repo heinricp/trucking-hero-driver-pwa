@@ -36,8 +36,9 @@
               class="truck-card assigned"
               @click="selectTruck(assignedTruck)"
             >
-              <div class="truck-name">{{ assignedTruck.registration_number || assignedTruck.name }}</div>
-              <div class="truck-reg">{{ assignedTruck.name }}</div>
+              <!-- Show the truck name if present, else show the trucg registration number -->
+              <div class="truck-name">{{ assignedTruck.name || assignedTruck.registration_number }}</div>
+              <div class="truck-reg">{{ assignedTruck.registration_number }}</div>
             </button>
           </div>
           <div v-else class="empty-state">No trucks found.</div>

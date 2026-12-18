@@ -19,7 +19,7 @@
 
       <div class="content-section">
         <h1>Add Fuel Expense</h1>
-        <h2 v-if="truck">Step 2: Select your fuel order for {{ truck.registration_number || truck.name }}</h2>
+        <h2 v-if="truck">Step 2: Select your fuel order for {{ truck.name || truck.registration_number }}</h2>
         <h2 v-else>Loading truck...</h2>
 
         <div class="orders-list">
@@ -33,7 +33,7 @@
               <div class="order-info">
                 <div class="info-row">
                   <span class="label">Truck:</span>
-                  <span class="value">{{ truck?.registration_number || truck?.name || 'N/A' }}</span>
+                  <span class="value">{{ truck?.name || truck?.registration_number || 'N/A' }}</span>
                 </div>
                 <div class="info-row">
                   <span class="label">Supplier order nr:</span>
