@@ -1,0 +1,14 @@
+src/views/HomeView.vue
+  h_9a7b1c810dad32 203-204,496-499
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "88aff81cb561fd0b1830ea02a0d8f40332b852c7",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
