@@ -17,6 +17,7 @@ import type {
   LoadOrderStopRow,
   LoadOrderDriverRow,
   LoadOrderMessageRow,
+  LoadEventRow,
   LocalExpenseRow,
   DocumentBlobRow,
   AppLogRow,
@@ -47,6 +48,7 @@ export class TruckingHeroDriverDb extends Dexie {
   load_order_stops!: EntityTable<LoadOrderStopRow, 'id'>
   load_order_drivers!: EntityTable<LoadOrderDriverRow, 'id'>
   load_order_messages!: EntityTable<LoadOrderMessageRow, 'id'>
+  load_events!: EntityTable<LoadEventRow, 'id'>
 
   // Operational Fuel & Ad-Hoc Driver Expenses
   expenses!: EntityTable<LocalExpenseRow, 'id'>
@@ -81,6 +83,7 @@ export class TruckingHeroDriverDb extends Dexie {
       load_order_drivers:
         'id, load_order_id, driver_id, [load_order_id+is_takeover_driver], [driver_id+is_takeover_driver]',
       load_order_messages: 'id, load_order_id, created_on',
+      load_events: '++id, load_order_id, driver_id, event_type, created_at, sync_state',
 
       expenses:
         'id, expense_type_id, truck_id, driver_id, status, is_fuel_order, expense_date, sync_state',

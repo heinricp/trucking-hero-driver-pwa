@@ -116,7 +116,11 @@ export function useTripProgression(): TripProgressionState {
     const stopRows = await db.load_order_stops
       .where('load_order_id')
       .equals(activeLoad.id)
-      .sortBy('location_sequence_number')
+      .toArray()
+    stopRows.sort(
+      (a, b) =>
+        a.location_sequence_number - b.location_sequence_number || a.id.localeCompare(b.id),
+    )
     stops.value = stopRows
 
     // Load locations
@@ -233,11 +237,28 @@ export function useTripProgression(): TripProgressionState {
     )
     if (opStops.length === 0) return null
 
-    const match = opStops.find((s) => s.location_sequence_number === load.current_stop_sequence)
-    if (match) return match
+    const status = load.trip_status_name
 
-    const firstUnfinished = opStops.find((s) => !s.is_completed)
-    return firstUnfinished || opStops[0] || null
+    if (status === 'Done with pickups') {
+      return dropoffStops.value.find((s) => !s.is_completed) || dropoffStops.value[0] || null
+    }
+
+    if (status === 'Done with trip') {
+      return (
+        opStops.find((s) => s.location_sequence_number === load.current_stop_sequence) ||
+        opStops[opStops.length - 1] ||
+        null
+      )
+    }
+
+    // Active in-progress states ('Trip not started', 'Driving', 'Waiting', 'Busy loading', 'Busy offloading')
+    return (
+      opStops.find((s) => s.location_sequence_number === load.current_stop_sequence && !s.is_completed) ||
+      opStops.find((s) => !s.is_completed) ||
+      opStops.find((s) => s.location_sequence_number === load.current_stop_sequence) ||
+      opStops[0] ||
+      null
+    )
   })
 
   const upcomingScaleWaypoints = computed<EnrichedStop[]>(() => {
@@ -420,6 +441,7 @@ export function useTripProgression(): TripProgressionState {
     let nextStatusName = ''
     let nextSeq = load.current_stop_sequence
     let completedStopId: string | undefined = undefined
+    let completedStopSequence: number | undefined = undefined
 
     if (status === 'Trip not started') {
       nextStatusName = 'Driving'
@@ -434,7 +456,7 @@ export function useTripProgression(): TripProgressionState {
       const currentIndex = pickups.findIndex((p) => p.id === stop.id)
       if (currentIndex >= 0 && currentIndex < pickups.length - 1) {
         completedStopId = stop.id
-        await db.load_order_stops.update(stop.id, { is_completed: true, completed_on: now })
+        completedStopSequence = stop.location_sequence_number
         nextStatusName = 'Driving'
         nextSeq = pickups[currentIndex + 1]?.location_sequence_number ?? nextSeq
       } else {
@@ -449,7 +471,7 @@ export function useTripProgression(): TripProgressionState {
       const currentIndex = dropoffs.findIndex((d) => d.id === stop.id)
       if (currentIndex >= 0 && currentIndex < dropoffs.length - 1) {
         completedStopId = stop.id
-        await db.load_order_stops.update(stop.id, { is_completed: true, completed_on: now })
+        completedStopSequence = stop.location_sequence_number
         nextStatusName = 'Driving'
         nextSeq = dropoffs[currentIndex + 1]?.location_sequence_number ?? nextSeq
       } else {
@@ -461,18 +483,37 @@ export function useTripProgression(): TripProgressionState {
     if (!nextStatusName) return
 
     const nextStatusId = await getTripStatusId(nextStatusName)
+    const prevStatus = currentDisplayLabel.value
+    const newStatus = nextDisplayLabel.value ?? nextStatusName
+    const profile = await db.user_profile.get('current')
 
-    await db.load_orders.update(load.id, {
-      trip_status_id: nextStatusId,
-      trip_status_name: nextStatusName as TripStatusName,
-      current_stop_sequence: nextSeq,
-      sync_state: 'pending',
-      updated_on: now,
+    await db.transaction('rw', [db.load_orders, db.load_order_stops, db.load_events], async () => {
+      if (completedStopId) {
+        await db.load_order_stops.update(completedStopId, { is_completed: true, completed_on: now })
+      }
+      await db.load_orders.update(load.id, {
+        trip_status_id: nextStatusId,
+        trip_status_name: nextStatusName as TripStatusName,
+        current_stop_sequence: nextSeq,
+        sync_state: 'pending',
+        updated_on: now,
+      })
+      await db.load_events.add({
+        load_order_id: load.id,
+        load_order_number: load.load_order_number,
+        driver_id: profile?.user_id || '',
+        event_type: 'STATUS_CHANGE',
+        prev_status: prevStatus,
+        new_status: newStatus,
+        sync_state: 'synced',
+        created_at: now,
+      })
     })
 
     await enqueueTripProgression({
       loadOrderId: load.id,
       completedStopId,
+      completedStopSequence,
       completedOn: completedStopId ? now : undefined,
       nextTripStatusId: nextStatusId,
       nextStopSequence: nextSeq,
@@ -486,7 +527,7 @@ export function useTripProgression(): TripProgressionState {
     const stop = currentOperationalStop.value
     if (!load || !stop) return
 
-    await enqueueStopQueueUpdate(load.id, stop.id, queueNumber)
+    await enqueueStopQueueUpdate(load.id, stop.id, queueNumber, stop.location_sequence_number)
     await loadData()
   }
 
@@ -518,30 +559,42 @@ export function useTripProgression(): TripProgressionState {
       created_at: now,
     })
 
-    await db.load_order_stops.update(stop.id, {
-      is_completed: true,
-      completed_on: now,
-    })
-
     const dropoffs = dropoffStops.value
     const firstDropoffSeq = dropoffs[0]?.location_sequence_number ?? stop.location_sequence_number + 1
     const nextStatusName = 'Done with pickups'
     const nextStatusId = await getTripStatusId(nextStatusName)
 
-    await db.load_orders.update(load.id, {
-      trip_status_id: nextStatusId,
-      trip_status_name: nextStatusName as TripStatusName,
-      current_stop_sequence: firstDropoffSeq,
-      load_doc_url: storagePath,
-      empty_pickup_weight_ton: input.emptyWeightTon ?? null,
-      full_pickup_weight_ton: input.fullWeightTon ?? null,
-      sync_state: 'pending',
-      updated_on: now,
+    await db.transaction('rw', [db.load_orders, db.load_order_stops, db.load_events], async () => {
+      await db.load_order_stops.update(stop.id, {
+        is_completed: true,
+        completed_on: now,
+      })
+
+      await db.load_orders.update(load.id, {
+        trip_status_id: nextStatusId,
+        trip_status_name: nextStatusName as TripStatusName,
+        current_stop_sequence: firstDropoffSeq,
+        load_doc_url: storagePath,
+        empty_pickup_weight_ton: input.emptyWeightTon ?? null,
+        full_pickup_weight_ton: input.fullWeightTon ?? null,
+        sync_state: 'pending',
+        updated_on: now,
+      })
+
+      await db.load_events.add({
+        load_order_id: load.id,
+        load_order_number: load.load_order_number,
+        driver_id: profile?.user_id || '',
+        event_type: 'PICKUP_SUMMARY',
+        sync_state: 'synced',
+        created_at: now,
+      })
     })
 
     await enqueueTripProgression({
       loadOrderId: load.id,
       completedStopId: stop.id,
+      completedStopSequence: stop.location_sequence_number,
       completedOn: now,
       nextTripStatusId: nextStatusId,
       nextStopSequence: firstDropoffSeq,
@@ -600,57 +653,80 @@ export function useTripProgression(): TripProgressionState {
       },
     ])
 
-    await db.load_order_stops.update(stop.id, {
-      is_completed: true,
-      completed_on: now,
-    })
-
     const nextStatusName = 'Done with trip'
     const nextStatusId = await getTripStatusId(nextStatusName)
 
-    await db.load_orders.update(load.id, {
-      trip_status_id: nextStatusId,
-      trip_status_name: nextStatusName as TripStatusName,
-      is_current_load: false,
-      offload_doc_url: offloadStoragePath,
-      proof_of_delivery_doc_url: podStoragePath,
-      proof_of_delivery_number: input.podNumber,
-      empty_dropoff_weight_ton: input.emptyWeightTon ?? null,
-      full_dropoff_weight_ton: input.fullWeightTon ?? null,
-      sync_state: 'pending',
-      updated_on: now,
-    })
-
-    // Offline Multi-Load Continuity: promote next assigned load on same truck
-    if (load.truck_id && profile) {
-      const remainingLoads = await db.load_orders
-        .where('truck_id')
-        .equals(load.truck_id)
-        .toArray()
-
-      const nextCandidates = remainingLoads.filter(
-        (l) => l.id !== load.id && l.load_order_status_name === 'Accepted' && l.trip_status_name !== 'Done with trip',
-      )
-
-      nextCandidates.sort((a, b) => {
-        const aUnstarted = a.trip_status_name === 'Trip not started' ? 1 : 0
-        const bUnstarted = b.trip_status_name === 'Trip not started' ? 1 : 0
-        if (aUnstarted !== bUnstarted) {
-          return aUnstarted - bUnstarted
-        }
-        return a.load_order_number - b.load_order_number
+    await db.transaction('rw', [db.load_orders, db.load_order_stops, db.load_order_drivers, db.load_events], async () => {
+      await db.load_order_stops.update(stop.id, {
+        is_completed: true,
+        completed_on: now,
       })
 
-      const nextCandidate = nextCandidates[0] || null
+      await db.load_orders.update(load.id, {
+        trip_status_id: nextStatusId,
+        trip_status_name: nextStatusName as TripStatusName,
+        is_current_load: false,
+        offload_doc_url: offloadStoragePath,
+        proof_of_delivery_doc_url: podStoragePath,
+        proof_of_delivery_number: input.podNumber,
+        empty_dropoff_weight_ton: input.emptyWeightTon ?? null,
+        full_dropoff_weight_ton: input.fullWeightTon ?? null,
+        sync_state: 'pending',
+        updated_on: now,
+      })
 
-      if (nextCandidate) {
-        await db.load_orders.update(nextCandidate.id, { is_current_load: true })
+      await db.load_events.add({
+        load_order_id: load.id,
+        load_order_number: load.load_order_number,
+        driver_id: profile?.user_id || '',
+        event_type: 'DROPOFF_SUMMARY',
+        sync_state: 'synced',
+        created_at: now,
+      })
+
+      // Offline Multi-Load Continuity: promote next assigned load for driver
+      if (profile) {
+        const driverLinks = await db.load_order_drivers
+          .where('driver_id')
+          .equals(profile.user_id)
+          .toArray()
+
+        const assignedLoadIds = driverLinks
+          .filter((dl) => !dl.is_takeover_driver)
+          .map((dl) => dl.load_order_id)
+
+        let candidateLoads: LoadOrderRow[] = []
+        if (assignedLoadIds.length > 0) {
+          candidateLoads = await db.load_orders.where('id').anyOf(assignedLoadIds).toArray()
+        } else if (load.truck_id) {
+          candidateLoads = await db.load_orders.where('truck_id').equals(load.truck_id).toArray()
+        }
+
+        const nextCandidates = candidateLoads.filter(
+          (l) => l.id !== load.id && l.load_order_status_name === 'Accepted' && l.trip_status_name !== 'Done with trip',
+        )
+
+        nextCandidates.sort((a, b) => {
+          const aUnstarted = a.trip_status_name === 'Trip not started' ? 1 : 0
+          const bUnstarted = b.trip_status_name === 'Trip not started' ? 1 : 0
+          if (aUnstarted !== bUnstarted) {
+            return aUnstarted - bUnstarted
+          }
+          return a.load_order_number - b.load_order_number
+        })
+
+        const nextCandidate = nextCandidates[0] || null
+
+        if (nextCandidate) {
+          await db.load_orders.update(nextCandidate.id, { is_current_load: true })
+        }
       }
-    }
+    })
 
     await enqueueTripProgression({
       loadOrderId: load.id,
       completedStopId: stop.id,
+      completedStopSequence: stop.location_sequence_number,
       completedOn: now,
       nextTripStatusId: nextStatusId,
       nextStopSequence: stop.location_sequence_number,

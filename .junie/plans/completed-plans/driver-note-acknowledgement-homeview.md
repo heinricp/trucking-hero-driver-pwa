@@ -13,12 +13,12 @@ The goal of this task is to update `HomeView.vue` to display the thumbs-up (`üë
 
 ### Scope
 - **In Scope:**
-  - Update `src/views/HomeView.vue` to evaluate `latestNote.is_acknowledged` and display the thumbs-up (`üëç`) indicator.
+  - Update `../../../src/views/HomeView.vue` to evaluate `latestNote.is_acknowledged` and display the thumbs-up (`üëç`) indicator.
   - Apply clean, consistent scoped CSS styling to the acknowledgement indicator in `HomeView.vue`.
-  - Add unit test coverage in `src/__tests__/` verifying the rendering of acknowledged and unacknowledged notes in `HomeView.vue`.
+  - Add unit test coverage in `../../../src/__tests__` verifying the rendering of acknowledged and unacknowledged notes in `HomeView.vue`.
 - **Out of Scope:**
   - Modifying `trucking-hero-cntrl` (strictly read-only reference).
-  - Modifying driver note creation logic in `src/views/AddNoteView.vue` or `useSync.ts`.
+  - Modifying driver note creation logic in `../../../src/views/AddNoteView.vue` or `useSync.ts`.
   - Creating separate acknowledgement messages (the legacy architecture from `trucking-hero-pwa` is obsolete).
 
 ### User Stories
@@ -68,7 +68,7 @@ The goal of this task is to update `HomeView.vue` to display the thumbs-up (`üë
     ```
 
 #### Driver PWA (`trucking-hero-driver-pwa`)
-- Domain model (`src/types/domain.ts`):
+- Domain model (`../../../src/types/domain.ts`):
   ```ts
   export interface LoadOrderMessageRow {
     id: string
@@ -79,10 +79,10 @@ The goal of this task is to update `HomeView.vue` to display the thumbs-up (`üë
     created_on: string
   }
   ```
-- Sync Service (`src/services/syncService.ts`):
+- Sync Service (`../../../src/services/syncService.ts`):
   - Fetches `load_order_message(*)` from Supabase during Wave 2 sync.
   - Stores records into `db.load_order_messages` in Dexie with `is_acknowledged: Boolean(m.is_acknowledged)`.
-- Home View (`src/views/HomeView.vue`):
+- Home View (`../../../src/views/HomeView.vue`):
   - Loads latest note:
     ```ts
     const messages = await db.load_order_messages
@@ -121,13 +121,13 @@ The goal of this task is to update `HomeView.vue` to display the thumbs-up (`üë
    - Purely local query via Dexie (`db.load_order_messages`), preserving the offline-first mandate.
 
 ### Proposed Changes
-- **`src/views/HomeView.vue`**:
+- **`../../../src/views/HomeView.vue`**:
   - Add `isLatestNoteAcknowledged` computed property.
   - Update the latest note paragraph in template to conditionally render `<span v-if="isLatestNoteAcknowledged" class="ack-badge">üëç</span>`.
   - Add `.ack-badge` styling (spacing, font-size, vertical alignment).
 
 ### Data Models / Contracts
-The existing `LoadOrderMessageRow` interface in `src/types/domain.ts` already contains `is_acknowledged: boolean` and requires no modification:
+The existing `LoadOrderMessageRow` interface in `../../../src/types/domain.ts` already contains `is_acknowledged: boolean` and requires no modification:
 ```ts
 export interface LoadOrderMessageRow {
   id: string
@@ -161,7 +161,7 @@ graph LR
 # Testing
 
 ### Validation Approach
-Verification will be performed via Vitest unit tests in `src/__tests__/` utilizing `fake-indexeddb` to simulate Dexie database records and test Vue component mounting and reactivity.
+Verification will be performed via Vitest unit tests in `../../../src/__tests__` utilizing `fake-indexeddb` to simulate Dexie database records and test Vue component mounting and reactivity.
 
 ### Key Scenarios
 1. **Acknowledged Note:**
@@ -182,14 +182,14 @@ Verification will be performed via Vitest unit tests in `src/__tests__/` utilizi
    - Assert thumbs-up (`üëç`) appears dynamically.
 
 ### Test Changes
-- Add unit test suite in `src/__tests__/homeSyncStatus.spec.ts` (or a dedicated test file `src/__tests__/homeLatestNoteAcknowledgement.spec.ts`) covering all 4 scenarios using `@vue/test-utils` and `vitest`.
+- Add unit test suite in `../../../src/__tests__/homeSyncStatus.spec.ts` (or a dedicated test file `src/__tests__/homeLatestNoteAcknowledgement.spec.ts`) covering all 4 scenarios using `@vue/test-utils` and `vitest`.
 
 # Delivery Steps
 
 ###   Step 1: Implement acknowledgement indicator in HomeView.vue
 The `HomeView.vue` component correctly renders the thumbs-up (`üëç`) acknowledgement indicator when the latest note on the active load has been acknowledged by office dispatch.
 
-- Update the latest note display block in `src/views/HomeView.vue` to inspect `latestNote.is_acknowledged`.
+- Update the latest note display block in `../../../src/views/HomeView.vue` to inspect `latestNote.is_acknowledged`.
 - Add a computed helper `isLatestNoteAcknowledged` and structure the conversational layout to display the thumbs-up icon/badge alongside the message text.
 - Add scoped styling for the thumbs-up indicator (`.ack-badge` / `.note-acknowledged`) ensuring accessibility, clear spacing, and consistent presentation with the app design system.
 - Ensure proper fallback handling when there are no messages, when messages are unacknowledged, or when no load is active.
@@ -197,7 +197,7 @@ The `HomeView.vue` component correctly renders the thumbs-up (`üëç`) acknowledg
 ###   Step 2: Add unit tests for message acknowledgement rendering
 Automated unit tests verify that `HomeView.vue` correctly displays and updates the thumbs-up acknowledgement indicator based on Dexie data and sync changes.
 
-- Create or update unit test specs (e.g. `src/__tests__/homeSyncStatus.spec.ts` or `src/__tests__/homeLatestNoteAcknowledgement.spec.ts`).
+- Create or update unit test specs (e.g. `../../../src/__tests__/homeSyncStatus.spec.ts` or `src/__tests__/homeLatestNoteAcknowledgement.spec.ts`).
 - Test scenario 1: Latest message with `is_acknowledged: true` renders the thumbs-up (`üëç`) symbol.
 - Test scenario 2: Latest message with `is_acknowledged: false` renders the note text without the thumbs-up symbol.
 - Test scenario 3: No messages present renders "No notes" without any thumbs-up indicator.

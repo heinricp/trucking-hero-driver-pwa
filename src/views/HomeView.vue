@@ -80,7 +80,17 @@
       <div class="section">
         <div v-if="currentLoad" class="load-card conversational-layout">
           <!-- Latest Note -->
-          <p><span class="emphasized">{{ latestNoteText }}</span></p>
+          <p>
+            <span class="emphasized">{{ latestNoteText }}</span>
+            <span
+              v-if="isLatestNoteAcknowledged"
+              class="ack-badge"
+              title="Acknowledged by dispatch"
+              aria-label="Acknowledged by dispatch"
+            >
+              👍
+            </span>
+          </p>
 
           <!-- Vehicle and Load info -->
           <p>
@@ -193,6 +203,7 @@ const statusText = computed(() => {
 const truckDisplayName = computed(() => truck.value?.registration_number || truck.value?.name || 'Not specified')
 const clientDisplayName = computed(() => masterClient.value?.name || 'Not specified')
 const latestNoteText = computed(() => latestNote.value?.message_text || 'No notes')
+const isLatestNoteAcknowledged = computed(() => Boolean(latestNote.value?.is_acknowledged))
 
 const firstPickupLocationName = computed(() => pickupStops.value[0]?.location_name || 'Not specified')
 const firstDropoffLocationName = computed(() => dropoffStops.value[0]?.location_name || 'Not specified')
@@ -426,6 +437,13 @@ function openMap(url: string) {
 .emphasized {
   font-weight: 700;
   color: var(--text-color);
+}
+
+.ack-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-size: 1rem;
+  vertical-align: middle;
 }
 
 .actions-grid {

@@ -54,6 +54,7 @@ The "Trucking Hero Driver PWA" is a mission-critical, offline-first Progressive 
 - `load_order_stops`: Normalized stops with sequence numbers and per-stop queue numbers (`id`).
 - `load_order_drivers`: Primary and takeover driver assignments (`id`).
 - `load_order_messages`: Load communication notes (`id`).
+- `load_events`: Local trip progression event logs for status changes and summary milestones (`++id`).
 - `expenses`: Local fuel orders and driver expenses (`id`).
 - `document_blobs`: Offline binary storage for slips, notes, and photos (`key`).
 - `sync_queue`: FIFO background synchronization mutations (`id`).
@@ -87,6 +88,12 @@ The "Trucking Hero Driver PWA" is a mission-critical, offline-first Progressive 
 - Loads with an assigned takeover driver enable the "Change Driver" action on `HomeView`.
 - Commits a `LOAD_DRIVER_HANDOVER` queue operation which calls `handover_load_order_driver` RPC.
 
-### 4.4. Local Diagnostics & Support
+### 4.4. Driver Communication & Message Acknowledgement
+- Drivers can attach notes to active trips via the "Add a Note" action (`AddNoteView`).
+- Notes are synchronized with Supabase `load_order_message` and stored locally in `db.load_order_messages`.
+- The latest note text is displayed on `HomeView` conversational load card.
+- When central dispatch acknowledges a note (`is_acknowledged = true`), `HomeView` displays a thumbs-up (`👍`) badge next to the message text.
+
+### 4.5. Local Diagnostics & Support
 - Drivers can generate and export a diagnostics bundle via the Web Share API or direct JSON download.
 - All tokens, passwords, and sensitive keys are sanitized and redacted prior to export.

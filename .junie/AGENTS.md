@@ -13,102 +13,76 @@ These guidelines define the architectural patterns, coding standards, and best p
 - Use markdown files for documentation.
 - Use Mermaid to create any diagrams for documentation
 - Create Implementation Plans inside the .junie/plans folder
-- After implementing code changes, review and update the relevant documentation (inside the .docs/ folder). Include mermaid diagrams where it will add value. Also verify that the README.md is reflecting the truth. 
-- It is important to review the docs/architecture/overview.md and docs/specification/“Trucking Hero PWA Specification v3.0.md” files for accuracy.
+- After implementing code changes:
+  - Review and update the relevant documentation (inside the .docs/ folder). Include mermaid diagrams where it will add value. 
+  - Verify that the README.md is reflecting the truth. Keep the README.md file clean and concise.
+- It is important to review the docs/architecture/overview.md and docs/specification/“Trucking Hero Driver PWA Specification.md” files for accuracy.
 
 ## 2. Technology Stack 
 
-- Framework: Nuxt `^4.2.2` (Vue 3 meta‑framework)
-- UI Runtime: Vue `^3.5.25`
-- Router: `vue-router` `^4.6.3` (file‑based routing via `pages/`)
-- Language: TypeScript (configured via `tsconfig.json`)
-- Build Tool/Bundler: Vite (Nuxt 4 default)
-- PWA: `@vite-pwa/nuxt` `^1.1.0` (manifest, Workbox, dev options)
-- Utilities: `@vueuse/core` and `@vueuse/nuxt` `^14.1.0`
-- Client Storage: Dexie `^4.2.1` for IndexedDB
-- Environment Variables: `dotenv` `^17.2.3` (loaded in `nuxt.config.ts`)
-- Styling: CSS (`assets/css/main.css`)
-- Types: `@types/node` `^25.0.1` (dev)
+- **Build Tool / Bundler:** Vite `^8.2.1` (`vite.config.ts`, `@` -> `./src` alias)
+- **UI Runtime:** Vue `^3.5.40` (`<script setup lang="ts">`)
+- **Router:** `vue-router` `^5.2.0` (explicit routes in `src/router/index.ts`)
+- **State Management:** Pinia `^4.0.2` (ephemeral in-memory UI/sync state only; no `pinia-plugin-persistedstate`)
+- **Backend & Auth:** `@supabase/supabase-js` `^2.110.8` (typed via `src/types/database.types.ts`)
+- **Styling:** Tailwind CSS `^4.3.3` (`@tailwindcss/postcss`, `src/assets/main.css` with `@theme` and `:root`/`.dark` custom properties)
+- **Offline Storage & Reactivity:** Dexie `^4.2.1` (`TruckingHeroDriverDb`), `@vueuse/core`, `@vueuse/rxjs`, `rxjs`
+- **PWA & Service Worker:** `vite-plugin-pwa` (`strategies: 'injectManifest'`, `src/workers/sw.ts`)
+- **PDF & Icons:** `jspdf`, `lucide-vue-next`, `date-fns`
+- **Quality & Testing:** TypeScript `~6.0.0`, `vue-tsc`, Oxlint, ESLint, Vitest, `@vue/test-utils`, `fake-indexeddb`
 
 ## 3. Core Architecture Rules
 
 ### 3.1. The "Offline-First" Mandate
+**Critical:** Once a driver is past `/login`, the UI must **never** wait for a network request to display data or confirm an action.
+- **Reads:** All post-login views query **Dexie.js** (`TruckingHeroDriverDb`) reactively via `liveQuery`, never Supabase directly.
+- **Writes:** User actions commit immediately to **Dexie.js** and enqueue a typed operation via `useSync()`, returning instant feedback to the driver.
+- **Sync:** Network synchronization runs in the background via `src/services/syncService.ts` (shared by the main thread and `src/workers/sw.ts`).
 
-**Critical:** The UI must **never** wait for a network request to display data or confirm an action once after a user has progressed past the login page.
-- **Reads:** All data displayed in the UI excluding the login page must be queried from **Dexie.js** (IndexedDB), not the API.
-- **Writes:** User actions (e.g., "Save Fuel Expense") must commit immediately to **Dexie.js** and return success to the user.
-- **Sync:** Network synchronization happens in the background via a dedicated Sync Worker/Composable.
+### 3.2. Direct Supabase Client SDK + Scoped RLS & RPCs
+- There is **no BFF / Nitro server**. The client communicates directly with Supabase using publishable anon keys (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) secured by PostgreSQL Row-Level Security (RLS).
+- **Database Access Boundary:** Only `src/services/` (`syncService.ts`, `authService.ts`, `storageService.ts`, `authDelivery.ts`) may call `supabase`. Views and components must never import `src/lib/supabase.ts` directly.
+- **Atomic / Privileged Operations:** Use the dedicated Supabase RPCs:
+  - `save_expense_transaction` (client-generated UUID upsert for idempotent fuel & ad-hoc expenses).
+  - `handover_load_order_driver` (`SECURITY DEFINER` RPC for atomic driver swap + system `load_order_message`).
+- **Dynamic Trip Progression:** `src/composables/useTripProgression.ts` drives unlimited `PICKUP` -> `DROPOFF` stops from normalized `load_order_stops`. `SCALE` stops are rendered in true sequence on `LoadDetailsView` and as a waypoint banner on `HomeView` without altering `current_stop_sequence`.
 
-### 3.2. BFF Pattern (Backend-for-Frontend)
-
-- **No Direct External Calls:** The client-side (Vue components) must **never** call Airtable APIs directly.
-- **Proxy Logic:** All external interactions go through `server/api/...` endpoints.
-
-- *Client* -> `POST /api/expenses`
-    - *Server* -> Validates Token -> Calls Airtable
-- **Security:** API keys for Airtable must remain server-side in runtime configuration (`NUXT_AIRTABLE_PAT`).
-
-### 3.3. Authentication Flow
-- This app does not handle user registration. The user is authenticated using a magic link received after validating a user from an Airtable base
--  **Offline Session:** If the token expires while offline, allow the user to continue working. Do not block data entry.
+### 3.3. Authentication & Session Flow
+- Login is passwordless via `AuthDeliveryProvider` (`src/services/authDelivery.ts`). Day-1 uses `EmailOtpAuthProvider` invoking the `check-and-send-magic-link` Edge Function; keep this decoupled so WhatsApp magic-link delivery can be added later without changing UI or session logic.
+- **Shared Auth Storage:** Supabase Auth uses `dexieAuthStorage` (`db.auth_sessions`) so both the main UI thread and `src/workers/sw.ts` share access/refresh tokens.
+- **Offline Session Rule:** When `!navigator.onLine`, never redirect to `/session-expired` even if the cached JWT has expired.
+- **Multi-User Safety:** Same-user re-login preserves local domain tables and pending `sync_queue` items; cross-user login clears domain tables and `document_blobs`.
 
 ## 4. Specific Implementation Instructions
 
-### 4.1. Image Handling
+### 4.1. Image & Document Handling
+- Capture photos via `DocumentCapture.vue` / HTML `<input type="file" capture>`.
+- **Compression & PDF:** Compress JPEGs client-side via `src/utils/image.ts` (`<= 1024px`) and bundle multi-page weighbridge/POD docs via `src/utils/pdf.ts`.
+- **Storage & Caching:** Store binary `Blob`s directly in `db.document_blobs` (no Base64 JSON proxying).
+  - Inbound dispatcher docs (`truck_stop_order_doc_url`, `supplier_order_doc_url`) are pre-fetched into `db.document_blobs` during sync for offline viewing.
+  - Outbound driver captures upload directly to private Supabase Storage buckets (`load-order-documents`, `expense-documents`) using `{tenantId}/{folder}/{timestamp}_{filename}` with `{ upsert: true }` before the parent DB update/RPC runs.
 
-- Images must be captured via standard HTML `<input type="file" capture>` or camera API.
-- **Compression:** Compress images client-side (max 1024px width/height) before storing in IndexedDB.
-- **Upload:** Convert to Base64 only when syncing to the Nuxt BFF.
-- Acording to the Airtable API Docs (https://airtable.com/developers/web/api/upload-attachment) the endpoint requires the following:
-    - **Header:** Content-Type: application/json (NOT image/jpeg or multipart/form-data)
-    - **Body:** A JSON object with these specific fields:
-      - "filename": The name of the file (string).
-      - "contentType": The MIME type of the file (e.g., "image/jpeg").
-      - "file": The Base64 encoded string of the file content.
+### 4.2. Sync Queue & Idempotency
+- Initial pull sync runs immediately after authentication verification.
+- All outbound mutations use strongly typed `DomainSyncOperation` items in `db.sync_queue` (FIFO order).
+- **Client-Generated UUIDs:** Generate UUIDs (`crypto.randomUUID()`) client-side for new expenses, expense details, and load messages so retries are 100% idempotent with zero post-sync PK rewriting.
+- **Retry Logic:** Retry transient failures up to 5 times.
+- **Orphaned Records:** If Supabase reports a target record was soft-deleted or missing, mark the queue item and local row as `'orphaned'` and notify the driver via Toast without blocking subsequent items.
 
-### 4.2. Sync Logic
-
-- The first (initial) sync for all offline tables should happen after the user has been verified and authenticated. 
-- Implement a **Sync Queue** in Dexie (table: `sync_queue`).
-- Retry Logic: Failed requests should be retried up to 5 times.
-- **Zombie Records:** If a remote record is deleted (404), mark the record status as 'Orphaned'.
-
-### 4.3. Error Handling
-
-- **UI:** Use toast notifications for non-blocking errors.
-- **Logging:** Log sync failures to a local log table in Dexie for debugging.
-
-### 4.4. Airtable API & filterByFormula Syntax
-
-When interacting with Airtable via the BFF, follow these rules to ensure query reliability:
-
-1.  **Field Referencing:** While Field IDs are preferred for general API requests, **`filterByFormula` ONLY supports Field Names**.
-2.  **Escaping & Case Sensitivity:** Always wrap field names in curly braces `{}` (e.g., `{Trucking hero client}`). Names are case-sensitive and must match the Airtable schema exactly.
-3.  **String Literals:** Use single quotes `'` for values (e.g., `{Status} = 'Active'`).
-4.  **Logical Operators:** Use uppercase functions `AND()`, `OR()`, and `NOT()`.
-    - *Example:* `AND({Truck} = 'T101', {Liters pumped} = BLANK())`
-5.  **Empty Checks:** Use `BLANK()` to check for empty values instead of `null`.
-
-### 4.5. Airtable MCP
-When interacting with Airtable via a MCP (Model Context Protocol):
-
-1. Never make a change (alter) to a Schema without approval
-2. Never make a change (alter) to a Table without approval
-
-
-### 4.6. Linked Record Filtering Strategy (CRITICAL)
-
-Airtable formulas treat linked record fields as a comma-separated string of **Display Names** (the primary field of the linked record), not technical Record IDs.
-
-1.  **The Fetch-Before-Filter Pattern:** If you only have a Record ID (e.g., `recABC123`), you must:
-    - First, fetch the record for that ID to retrieve its **Display Name**.
-    - Then, use that Name in your `filterByFormula` (e.g., `{Client} = 'Trucking Hero'`).
-2.  **Searching for IDs (The Exception):** If you must search by ID without a pre-fetch, you can use `SEARCH('rec123', {Field} & "")`. Note that this is less performant and only works if the ID is actually present in the formula's string representation of the field. **Prefer the Fetch-Before-Filter pattern for reliability.**
-3.  **Data Integrity (Dexie):** Always store and reference technical Record IDs in IndexedDB and the Sync Queue. Display names are for "on-the-fly" filtering only.
-4.  **Avoid `cellFormat: 'string'`:** When fetching data for the local database, ensure `cellFormat` is NOT set to `'string'`. This ensures you receive actual Record IDs for linked fields rather than just their display strings.
+### 4.3. Error Handling & Local Diagnostics
+- **UI:** Use `Toast.vue` (`useAppStore().showToast`) for non-blocking feedback.
+- **Local-Only Logs:** Log sync/auth/app events to ring-buffered `db.app_logs` (no remote log table).
+- **Diagnostics Export:** `SettingsView.vue` exposes **Share Diagnostics** (`src/services/diagnosticsService.ts`), which must strictly sanitize/exclude all auth tokens, passwords, and `auth_sessions` secrets.
 
 ## 5. Coding Standards & Patterns
-
+- **Normalized Schema:** Use exact snake_case PostgreSQL column names and generated `Database` enums from `src/types/database.types.ts`—never introduce Airtable field names or legacy aliases.
+- **Write Encapsulation:** Views must enqueue sync operations through `useSync()` or `useTripProgression()`—never call `db.sync_queue.add(...)` directly inside a view.
+- **Verification Gate:** Before completing any task, run and confirm zero errors for:
+  - `npm run type-check`
+  - `npm run lint`
+  - `npm run test:unit`
+  - `npm run build`
+   
 ## 6. Background Sync & PWA Development (CRITICAL)
 
 To prevent regressions where background sync fails to trigger or halts, follow these strict development and implementation rules:
@@ -131,5 +105,5 @@ To prevent regressions where background sync fails to trigger or halts, follow t
 - **SSL Bypass for Dev:** If `mkcert` or SSL certificates fail in development:
     1.  Switch `nuxt.config.ts` to `https: false`.
     2.  Enable the Chrome flag: `chrome://flags/#unsafely-treat-insecure-origin-as-secure`
-    3.  Add `http://localhost:3000` to the allowed origins.
+    3.  Add `http://localhost:3000` and `http://localhost:5173` to the allowed origins.
 - **Clean State Testing:** When debugging sync issues, always use "Clear site data" in the Application tab of DevTools to ensure no stale Service Workers or IndexedDB states are interfering.

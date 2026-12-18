@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { db } from '../db'
@@ -328,11 +328,452 @@ describe('Load Pull Sync Regressions', () => {
       },
     })
 
-    await new Promise((r) => setTimeout(r, 50))
-    await wrapper.vm.$nextTick()
+    await new Promise((r) => setTimeout(r, 150))
+    await flushPromises()
 
     const changeDriverBtn = wrapper.findAll('.action-btn').find((btn) => btn.text().includes('Change Driver'))
     expect(changeDriverBtn).toBeDefined()
     expect(changeDriverBtn!.attributes('disabled')).toBeUndefined()
+  })
+
+  it('removes obsolete load_order_stops and drivers when dispatcher edits a load order (regenerating stop UUIDs)', async () => {
+    // 1. Seed initial load with v1 stops and drivers
+    await db.trip_statuses.bulkPut([
+      { id: 'ts-1', name: 'Trip not started', sort_order: 1, status: 'active' },
+      { id: 'ts-2', name: 'Driving', sort_order: 2, status: 'active' },
+      { id: 'ts-4', name: 'Busy loading', sort_order: 4, status: 'active' },
+      { id: 'ts-5', name: 'Done with pickups', sort_order: 5, status: 'active' },
+      { id: 'ts-7', name: 'Done with trip', sort_order: 7, status: 'active' },
+    ])
+
+    await db.load_orders.put({
+      id: 'load-4',
+      load_order_number: 4,
+      trucking_hero_client_id: 'client-abc',
+      master_client_id: 'client-xyz',
+      commodity_id: null,
+      truck_id: 'truck-1',
+      load_order_status_id: 'los-1',
+      load_order_status_name: 'Accepted',
+      trip_status_id: 'ts-2',
+      trip_status_name: 'Driving',
+      current_stop_sequence: 1,
+      is_current_load: true,
+      load_confirmation_number: 'LC-4',
+      truck_stop_order_doc_url: null,
+      load_doc_url: null,
+      offload_doc_url: null,
+      proof_of_delivery_doc_url: null,
+      proof_of_delivery_number: null,
+      empty_pickup_weight_ton: null,
+      full_pickup_weight_ton: null,
+      empty_dropoff_weight_ton: null,
+      full_dropoff_weight_ton: null,
+      sync_state: 'synced',
+      updated_on: '2026-12-18T08:00:00Z',
+    })
+
+    await db.load_order_stops.bulkPut([
+      {
+        id: 'stop-v1-pickup',
+        load_order_id: 'load-4',
+        stop_type_id: 'st-pickup',
+        stop_type_code: 'PICKUP',
+        location_id: 'loc-pickup-1',
+        location_sequence_number: 1,
+        scheduled_date: '2026-12-18',
+        scheduled_time: '08:00',
+        alternative_route_url: null,
+        queue_order_number: null,
+        queue_updated_on: null,
+        is_completed: false,
+        completed_on: null,
+      },
+      {
+        id: 'stop-v1-dropoff',
+        load_order_id: 'load-4',
+        stop_type_id: 'st-dropoff',
+        stop_type_code: 'DROPOFF',
+        location_id: 'loc-dropoff-1',
+        location_sequence_number: 2,
+        scheduled_date: '2026-12-18',
+        scheduled_time: '14:00',
+        alternative_route_url: null,
+        queue_order_number: null,
+        queue_updated_on: null,
+        is_completed: false,
+        completed_on: null,
+      },
+    ])
+
+    await db.load_order_drivers.put({
+      id: 'lod-v1',
+      load_order_id: 'load-4',
+      driver_id: 'driver-123',
+      is_takeover_driver: false,
+    })
+
+    // 2. Dispatcher edits the load order: Supabase returns fresh stops and drivers with new UUIDs
+    const mockSupabaseLoad4Edited = [
+      {
+        id: 'load-4',
+        load_order_number: 4,
+        trucking_hero_client_id: 'client-abc',
+        master_client_id: 'client-xyz',
+        commodity_id: null,
+        truck_id: 'truck-1',
+        load_order_status_id: 'los-1',
+        load_order_status: { name: 'Accepted' },
+        trip_status_id: 'ts-2',
+        trip_status: { name: 'Driving' },
+        current_stop_sequence: 1,
+        load_confirmation_number: 'LC-4',
+        truck_stop_order_doc_url: null,
+        load_doc_url: null,
+        offload_doc_url: null,
+        proof_of_delivery_doc_url: null,
+        proof_of_delivery_number: null,
+        empty_pickup_weight_ton: null,
+        full_pickup_weight_ton: null,
+        empty_dropoff_weight_ton: null,
+        full_dropoff_weight_ton: null,
+        updated_on: '2026-12-18T09:00:00Z',
+        load_order_stop: [
+          {
+            id: 'stop-v2-pickup',
+            load_order_id: 'load-4',
+            stop_type_id: 'st-pickup',
+            trip_stop_type: { code: 'PICKUP' },
+            location_id: 'loc-pickup-1',
+            location_sequence_number: 1,
+            scheduled_date: '2026-12-18',
+            scheduled_time: '08:00',
+            alternative_route_url: null,
+            queue_order_number: null,
+            queue_updated_on: null,
+            is_completed: false,
+            completed_on: null,
+          },
+          {
+            id: 'stop-v2-dropoff',
+            load_order_id: 'load-4',
+            stop_type_id: 'st-dropoff',
+            trip_stop_type: { code: 'DROPOFF' },
+            location_id: 'loc-dropoff-1',
+            location_sequence_number: 2,
+            scheduled_date: '2026-12-18',
+            scheduled_time: '14:00',
+            alternative_route_url: null,
+            queue_order_number: null,
+            queue_updated_on: null,
+            is_completed: false,
+            completed_on: null,
+          },
+        ],
+        load_order_driver: [
+          {
+            id: 'lod-v2',
+            load_order_id: 'load-4',
+            driver_id: 'driver-123',
+            is_takeover_driver: false,
+          },
+        ],
+        load_order_message: [],
+      },
+    ]
+
+    interface MockQueryChain {
+      select: () => MockQueryChain
+      eq: () => MockQueryChain
+      neq: () => MockQueryChain
+      gte: () => MockQueryChain
+      or: () => MockQueryChain
+      single: () => Promise<{ data: unknown; error: null }>
+      then: <TResult1 = { data: unknown; error: null }, TResult2 = never>(
+        onfulfilled?: ((value: { data: unknown; error: null }) => TResult1 | PromiseLike<TResult1>) | null,
+        onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+      ) => Promise<TResult1 | TResult2>
+    }
+
+    function createQueryChain(data: unknown): MockQueryChain {
+      const chain: MockQueryChain = {
+        select: () => chain,
+        eq: () => chain,
+        neq: () => chain,
+        gte: () => chain,
+        or: () => chain,
+        single: () => Promise.resolve({ data, error: null }),
+        then: (resolve, reject) => Promise.resolve({ data, error: null }).then(resolve, reject),
+      }
+      return chain
+    }
+
+    vi.spyOn(supabase, 'from').mockImplementation((table: string) => {
+      if (table === 'load_order') {
+        return createQueryChain(mockSupabaseLoad4Edited) as never
+      }
+      return createQueryChain([]) as never
+    })
+
+    await syncService.pullAllTables()
+
+    // 3. Verify that obsolete stop UUIDs (stop-v1-pickup, stop-v1-dropoff) were removed from Dexie
+    const allStops = await db.load_order_stops.where('load_order_id').equals('load-4').toArray()
+    expect(allStops).toHaveLength(2)
+    expect(allStops.map((s) => s.id).sort()).toEqual(['stop-v2-dropoff', 'stop-v2-pickup'])
+
+    const allDrivers = await db.load_order_drivers.where('load_order_id').equals('load-4').toArray()
+    expect(allDrivers).toHaveLength(1)
+    expect(allDrivers[0].id).toBe('lod-v2')
+  })
+
+  it('removes stale local synced loads that are no longer returned, while preserving loads with pending queue mutations', async () => {
+    // 1. Seed two synced local loads: one stale, one with pending sync mutation
+    await db.load_orders.bulkPut([
+      {
+        id: 'load-stale',
+        load_order_number: 10,
+        trucking_hero_client_id: 'client-abc',
+        master_client_id: 'client-xyz',
+        commodity_id: null,
+        truck_id: 'truck-1',
+        load_order_status_id: 'los-1',
+        load_order_status_name: 'Accepted',
+        trip_status_id: 'ts-2',
+        trip_status_name: 'Driving',
+        current_stop_sequence: 1,
+        is_current_load: false,
+        load_confirmation_number: 'LC-10',
+        truck_stop_order_doc_url: null,
+        load_doc_url: null,
+        offload_doc_url: null,
+        proof_of_delivery_doc_url: null,
+        proof_of_delivery_number: null,
+        empty_pickup_weight_ton: null,
+        full_pickup_weight_ton: null,
+        empty_dropoff_weight_ton: null,
+        full_dropoff_weight_ton: null,
+        sync_state: 'synced',
+        updated_on: '2026-12-18T08:00:00Z',
+      },
+      {
+        id: 'load-pending',
+        load_order_number: 20,
+        trucking_hero_client_id: 'client-abc',
+        master_client_id: 'client-xyz',
+        commodity_id: null,
+        truck_id: 'truck-1',
+        load_order_status_id: 'los-1',
+        load_order_status_name: 'Accepted',
+        trip_status_id: 'ts-4',
+        trip_status_name: 'Busy loading',
+        current_stop_sequence: 1,
+        is_current_load: true,
+        load_confirmation_number: 'LC-20',
+        truck_stop_order_doc_url: null,
+        load_doc_url: null,
+        offload_doc_url: null,
+        proof_of_delivery_doc_url: null,
+        proof_of_delivery_number: null,
+        empty_pickup_weight_ton: null,
+        full_pickup_weight_ton: null,
+        empty_dropoff_weight_ton: null,
+        full_dropoff_weight_ton: null,
+        sync_state: 'pending_update',
+        updated_on: '2026-12-18T08:30:00Z',
+      },
+    ])
+
+    await db.load_order_stops.bulkPut([
+      {
+        id: 'stop-stale-1',
+        load_order_id: 'load-stale',
+        stop_type_id: 'st-pickup',
+        stop_type_code: 'PICKUP',
+        location_id: 'loc-1',
+        location_sequence_number: 1,
+        scheduled_date: '2026-12-18',
+        scheduled_time: '08:00',
+        alternative_route_url: null,
+        queue_order_number: null,
+        queue_updated_on: null,
+        is_completed: false,
+        completed_on: null,
+      },
+      {
+        id: 'stop-pending-1',
+        load_order_id: 'load-pending',
+        stop_type_id: 'st-pickup',
+        stop_type_code: 'PICKUP',
+        location_id: 'loc-2',
+        location_sequence_number: 1,
+        scheduled_date: '2026-12-18',
+        scheduled_time: '08:00',
+        alternative_route_url: null,
+        queue_order_number: null,
+        queue_updated_on: null,
+        is_completed: false,
+        completed_on: null,
+      },
+    ])
+
+    await db.sync_queue.put({
+      op_type: 'TRIP_PROGRESSION_UPDATE',
+      entity_id: 'load-pending',
+      payload: {
+        op: 'TRIP_PROGRESSION_UPDATE',
+        loadOrderId: 'load-pending',
+        nextTripStatusId: 'ts-4',
+        nextStopSequence: 1,
+      },
+      status: 'pending',
+      retry_count: 0,
+      created_at: new Date().toISOString(),
+    })
+
+    // Mock Supabase returning a completely new load 'load-active-new'
+    const mockSupabaseLoads = [
+      {
+        id: 'load-active-new',
+        load_order_number: 30,
+        trucking_hero_client_id: 'client-abc',
+        master_client_id: 'client-xyz',
+        commodity_id: null,
+        truck_id: 'truck-1',
+        load_order_status_id: 'los-1',
+        load_order_status: { name: 'Accepted' },
+        trip_status_id: 'ts-2',
+        trip_status: { name: 'Driving' },
+        current_stop_sequence: 1,
+        load_confirmation_number: 'LC-30',
+        truck_stop_order_doc_url: null,
+        load_doc_url: null,
+        offload_doc_url: null,
+        proof_of_delivery_doc_url: null,
+        proof_of_delivery_number: null,
+        empty_pickup_weight_ton: null,
+        full_pickup_weight_ton: null,
+        empty_dropoff_weight_ton: null,
+        full_dropoff_weight_ton: null,
+        updated_on: '2026-12-18T09:00:00Z',
+        load_order_stop: [
+          {
+            id: 'stop-new-1',
+            load_order_id: 'load-active-new',
+            stop_type_id: 'st-pickup',
+            trip_stop_type: { code: 'PICKUP' },
+            location_id: 'loc-3',
+            location_sequence_number: 1,
+            scheduled_date: '2026-12-18',
+            scheduled_time: '08:00',
+            alternative_route_url: null,
+            queue_order_number: null,
+            queue_updated_on: null,
+            is_completed: false,
+            completed_on: null,
+          },
+        ],
+        load_order_driver: [],
+        load_order_message: [],
+      },
+    ]
+
+    interface MockQueryChain {
+      select: () => MockQueryChain
+      eq: () => MockQueryChain
+      neq: () => MockQueryChain
+      gte: () => MockQueryChain
+      or: () => MockQueryChain
+      single: () => Promise<{ data: unknown; error: null }>
+      then: <TResult1 = { data: unknown; error: null }, TResult2 = never>(
+        onfulfilled?: ((value: { data: unknown; error: null }) => TResult1 | PromiseLike<TResult1>) | null,
+        onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+      ) => Promise<TResult1 | TResult2>
+    }
+
+    function createQueryChain(data: unknown): MockQueryChain {
+      const chain: MockQueryChain = {
+        select: () => chain,
+        eq: () => chain,
+        neq: () => chain,
+        gte: () => chain,
+        or: () => chain,
+        single: () => Promise.resolve({ data, error: null }),
+        then: (resolve, reject) => Promise.resolve({ data, error: null }).then(resolve, reject),
+      }
+      return chain
+    }
+
+    vi.spyOn(supabase, 'from').mockImplementation((table: string) => {
+      if (table === 'load_order') {
+        return createQueryChain(mockSupabaseLoads) as never
+      }
+      return createQueryChain([]) as never
+    })
+
+    await syncService.pullAllTables()
+
+    // 2. Verify:
+    // - load-stale and its stops were deleted
+    // - load-pending and its stops were preserved (due to pending sync_queue item)
+    // - load-active-new was inserted
+    const loads = await db.load_orders.toArray()
+    const loadIds = loads.map((l) => l.id).sort()
+    expect(loadIds).toEqual(['load-active-new', 'load-pending'])
+
+    const staleStops = await db.load_order_stops.where('load_order_id').equals('load-stale').toArray()
+    expect(staleStops).toHaveLength(0)
+
+    const pendingStops = await db.load_order_stops.where('load_order_id').equals('load-pending').toArray()
+    expect(pendingStops).toHaveLength(1)
+  })
+
+  it('serializes processSyncQueue and runFullSync via promise mutex to prevent concurrent sync races', async () => {
+    const executionOrder: string[] = []
+
+    const origProcessInternal = (syncService as unknown as { processSyncQueueInternal: () => Promise<void> })
+      .processSyncQueueInternal
+    const origPullInternal = (syncService as unknown as { pullAllTablesInternal: () => Promise<void> })
+      .pullAllTablesInternal
+
+    vi.spyOn(
+      syncService as unknown as { processSyncQueueInternal: () => Promise<void> },
+      'processSyncQueueInternal',
+    ).mockImplementation(async () => {
+      executionOrder.push('process_start')
+      await new Promise((r) => setTimeout(r, 20))
+      executionOrder.push('process_end')
+    })
+
+    vi.spyOn(
+      syncService as unknown as { pullAllTablesInternal: () => Promise<void> },
+      'pullAllTablesInternal',
+    ).mockImplementation(async () => {
+      executionOrder.push('pull_start')
+      await new Promise((r) => setTimeout(r, 10))
+      executionOrder.push('pull_end')
+    })
+
+    // Trigger concurrent push and full sync
+    const p1 = syncService.processSyncQueue()
+    const p2 = syncService.runFullSync('test_concurrent')
+
+    await Promise.all([p1, p2])
+
+    // Verify sequential execution: first processSyncQueue completes, then fullSync's (process + pull) executes
+    expect(executionOrder).toEqual([
+      'process_start',
+      'process_end',
+      'process_start',
+      'process_end',
+      'pull_start',
+      'pull_end',
+    ])
+
+    // Restore spies
+    ;(syncService as unknown as { processSyncQueueInternal: typeof origProcessInternal }).processSyncQueueInternal =
+      origProcessInternal
+    ;(syncService as unknown as { pullAllTablesInternal: typeof origPullInternal }).pullAllTablesInternal =
+      origPullInternal
   })
 })

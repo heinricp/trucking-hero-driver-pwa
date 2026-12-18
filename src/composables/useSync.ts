@@ -31,6 +31,7 @@ export function useSync() {
   async function enqueueTripProgression(params: {
     loadOrderId: string
     completedStopId?: string
+    completedStopSequence?: number
     completedOn?: string
     nextTripStatusId: string
     nextStopSequence: number
@@ -66,7 +67,12 @@ export function useSync() {
     }
   }
 
-  async function enqueueStopQueueUpdate(loadOrderId: string, stopId: string, queueOrderNumber: number) {
+  async function enqueueStopQueueUpdate(
+    loadOrderId: string,
+    stopId: string,
+    queueOrderNumber: number,
+    stopSequence?: number,
+  ) {
     const now = new Date().toISOString()
     await db.load_order_stops.update(stopId, {
       queue_order_number: queueOrderNumber,
@@ -77,6 +83,7 @@ export function useSync() {
       op: 'STOP_QUEUE_UPDATE',
       loadOrderId,
       stopId,
+      stopSequence,
       queueOrderNumber,
       queueUpdatedOn: now,
     }

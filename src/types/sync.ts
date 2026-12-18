@@ -16,6 +16,7 @@ export type DomainSyncOperation =
       op: 'TRIP_PROGRESSION_UPDATE'
       loadOrderId: string
       completedStopId?: string
+      completedStopSequence?: number
       completedOn?: string
       nextTripStatusId: string
       nextStopSequence: number
@@ -34,6 +35,7 @@ export type DomainSyncOperation =
       op: 'STOP_QUEUE_UPDATE'
       loadOrderId: string
       stopId: string
+      stopSequence?: number
       queueOrderNumber: number
       queueUpdatedOn: string
     }

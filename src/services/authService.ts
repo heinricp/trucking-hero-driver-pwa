@@ -75,6 +75,7 @@ export class AuthService {
           db.load_order_stops,
           db.load_order_drivers,
           db.load_order_messages,
+          db.load_events,
           db.expenses,
           db.document_blobs,
           db.sync_queue,
@@ -84,6 +85,7 @@ export class AuthService {
           await db.load_order_stops.clear()
           await db.load_order_drivers.clear()
           await db.load_order_messages.clear()
+          await db.load_events.clear()
           await db.expenses.clear()
           await db.document_blobs.clear()
           await db.sync_queue.clear()

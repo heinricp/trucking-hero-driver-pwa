@@ -61,6 +61,39 @@
                 </div>
               </template>
 
+              <template v-else-if="item.type === 'STATUS_CHANGE'">
+                <div class="info-row">
+                  <span class="label">Load Ref:</span>
+                  <span class="value">#{{ item.loadOrderNumber }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Update:</span>
+                  <span class="value">{{ item.prevStatus }} → {{ item.newStatus }}</span>
+                </div>
+              </template>
+
+              <template v-else-if="item.type === 'PICKUP_SUMMARY'">
+                <div class="info-row">
+                  <span class="label">Load Ref:</span>
+                  <span class="value">#{{ item.loadOrderNumber }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Status:</span>
+                  <span class="value">Pickup Completed</span>
+                </div>
+              </template>
+
+              <template v-else-if="item.type === 'DROPOFF_SUMMARY'">
+                <div class="info-row">
+                  <span class="label">Load Ref:</span>
+                  <span class="value">#{{ item.loadOrderNumber }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Status:</span>
+                  <span class="value">Dropoff Completed</span>
+                </div>
+              </template>
+
               <template v-else-if="item.type === 'LOAD'">
                 <div class="info-row">
                   <span class="label">Load Ref:</span>
@@ -112,7 +145,7 @@ import BrandLogo from '@/components/BrandLogo.vue'
 
 interface HistoryItem {
   id: string
-  type: 'FUEL' | 'EXPENSE' | 'LOAD' | 'MESSAGE'
+  type: 'FUEL' | 'EXPENSE' | 'LOAD' | 'MESSAGE' | 'STATUS_CHANGE' | 'PICKUP_SUMMARY' | 'DROPOFF_SUMMARY'
   date: string
   truckName?: string
   locationName?: string
@@ -121,8 +154,10 @@ interface HistoryItem {
   amount?: number
   loadOrderNumber?: number
   statusLabel?: string
+  prevStatus?: string
+  newStatus?: string
   messageText?: string
-  syncState: 'synced' | 'pending' | 'orphaned'
+  syncState: 'synced' | 'pending' | 'orphaned' | 'failed'
   viewRoute?: { path: string; query: Record<string, string> }
 }
 
@@ -131,10 +166,11 @@ const combinedHistory = ref<HistoryItem[]>([])
 const loading = ref(true)
 
 onMounted(async () => {
-  const [expenses, loads, messages, trucks, locations, expenseTypes] = await Promise.all([
+  const [expenses, loads, messages, events, trucks, locations, expenseTypes] = await Promise.all([
     db.expenses.toArray(),
     db.load_orders.toArray(),
     db.load_order_messages.toArray(),
+    db.load_events.toArray(),
     db.trucks.toArray(),
     db.locations.toArray(),
     db.expense_types.toArray(),
@@ -174,17 +210,63 @@ onMounted(async () => {
     }
   }
 
+  for (const ev of events) {
+    if (ev.event_type === 'STATUS_CHANGE') {
+      items.push({
+        id: `event_${ev.id}`,
+        type: 'STATUS_CHANGE',
+        date: ev.created_at,
+        loadOrderNumber: ev.load_order_number,
+        prevStatus: ev.prev_status,
+        newStatus: ev.new_status,
+        syncState: ev.sync_state,
+      })
+    } else if (ev.event_type === 'PICKUP_SUMMARY') {
+      items.push({
+        id: `event_${ev.id}`,
+        type: 'PICKUP_SUMMARY',
+        date: ev.created_at,
+        loadOrderNumber: ev.load_order_number,
+        statusLabel: 'Pickup Completed',
+        syncState: ev.sync_state,
+        viewRoute: {
+          path: '/load-status/summary-view',
+          query: { id: ev.load_order_id, type: 'PICKUP_SUMMARY' },
+        },
+      })
+    } else if (ev.event_type === 'DROPOFF_SUMMARY') {
+      items.push({
+        id: `event_${ev.id}`,
+        type: 'DROPOFF_SUMMARY',
+        date: ev.created_at,
+        loadOrderNumber: ev.load_order_number,
+        statusLabel: 'Dropoff Completed',
+        syncState: ev.sync_state,
+        viewRoute: {
+          path: '/load-status/summary-view',
+          query: { id: ev.load_order_id, type: 'DROPOFF_SUMMARY' },
+        },
+      })
+    }
+  }
+
   for (const l of loads) {
     if (l.trip_status_name === 'Done with trip') {
-      items.push({
-        id: `load_${l.id}`,
-        type: 'LOAD',
-        date: l.updated_on,
-        loadOrderNumber: l.load_order_number,
-        statusLabel: l.trip_status_name,
-        syncState: l.sync_state,
-        viewRoute: { path: '/load-status/summary-view', query: { id: l.id } },
-      })
+      // Only include fallback load entry if no DROPOFF_SUMMARY event already logged for this load
+      const hasDropoffEvent = events.some(
+        (e) => e.load_order_id === l.id && e.event_type === 'DROPOFF_SUMMARY',
+      )
+      if (!hasDropoffEvent) {
+        items.push({
+          id: `load_${l.id}`,
+          type: 'LOAD',
+          date: l.updated_on,
+          loadOrderNumber: l.load_order_number,
+          statusLabel: l.trip_status_name,
+          syncState: l.sync_state,
+          viewRoute: { path: '/load-status/summary-view', query: { id: l.id } },
+        })
+      }
     }
   }
 
@@ -218,8 +300,12 @@ function getTagLabel(type: string) {
       return 'Fuel Order'
     case 'EXPENSE':
       return 'Expense'
+    case 'STATUS_CHANGE':
+      return 'LOAD STATUS'
+    case 'PICKUP_SUMMARY':
+    case 'DROPOFF_SUMMARY':
     case 'LOAD':
-      return 'Trip'
+      return 'LOAD SUMMARY'
     case 'MESSAGE':
       return 'Note'
     default:
@@ -233,8 +319,12 @@ function getTagClass(type: string) {
       return 'tag-fuel'
     case 'EXPENSE':
       return 'tag-expense'
+    case 'STATUS_CHANGE':
+      return 'tag-status'
+    case 'PICKUP_SUMMARY':
+    case 'DROPOFF_SUMMARY':
     case 'LOAD':
-      return 'tag-load'
+      return 'tag-summary'
     case 'MESSAGE':
       return 'tag-message'
     default:
@@ -244,8 +334,12 @@ function getTagClass(type: string) {
 
 function formatDate(dateStr?: string | null) {
   if (!dateStr) return 'N/A'
-  const d = new Date(dateStr)
-  return isNaN(d.getTime()) ? dateStr : d.toLocaleDateString()
+  try {
+    const d = new Date(dateStr)
+    return isNaN(d.getTime()) ? dateStr : d.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
+  } catch {
+    return dateStr
+  }
 }
 </script>
 
@@ -356,6 +450,16 @@ function formatDate(dateStr?: string | null) {
 .tag-expense {
   background: #fef3c7;
   color: #92400e;
+}
+
+.tag-status {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.tag-summary {
+  background: #dcfce7;
+  color: #15803d;
 }
 
 .tag-load {

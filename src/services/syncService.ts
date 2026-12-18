@@ -26,26 +26,43 @@ import type {
 } from '../types/domain'
 
 export class SyncService {
-  async runFullSync(triggerReason = 'manual'): Promise<{ success: boolean; error?: string }> {
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      await db.logEvent('debug', 'sync', `Skipped full sync (${triggerReason}): Offline`)
-      return { success: false, error: 'Offline' }
-    }
+  private syncChain: Promise<unknown> = Promise.resolve()
 
-    try {
-      await db.logEvent('info', 'sync', `Starting full sync (${triggerReason})`)
-      await this.processSyncQueue()
-      await this.pullAllTables()
-      await db.logEvent('info', 'sync', `Completed full sync (${triggerReason})`)
-      return { success: true }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err)
-      await db.logEvent('error', 'sync', `Full sync failed (${triggerReason}): ${msg}`)
-      return { success: false, error: msg }
-    }
+  private enqueueExclusive<T>(fn: () => Promise<T>): Promise<T> {
+    const next = this.syncChain.then(fn, fn)
+    this.syncChain = next.then(
+      () => {},
+      () => {},
+    )
+    return next
+  }
+
+  async runFullSync(triggerReason = 'manual'): Promise<{ success: boolean; error?: string }> {
+    return this.enqueueExclusive(async () => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        await db.logEvent('debug', 'sync', `Skipped full sync (${triggerReason}): Offline`)
+        return { success: false, error: 'Offline' }
+      }
+
+      try {
+        await db.logEvent('info', 'sync', `Starting full sync (${triggerReason})`)
+        await this.processSyncQueueInternal()
+        await this.pullAllTablesInternal()
+        await db.logEvent('info', 'sync', `Completed full sync (${triggerReason})`)
+        return { success: true }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err)
+        await db.logEvent('error', 'sync', `Full sync failed (${triggerReason}): ${msg}`)
+        return { success: false, error: msg }
+      }
+    })
   }
 
   async pullAllTables(): Promise<void> {
+    return this.enqueueExclusive(() => this.pullAllTablesInternal())
+  }
+
+  private async pullAllTablesInternal(): Promise<void> {
     const profile = await db.user_profile.get('current')
     if (!profile) {
       return
@@ -428,10 +445,63 @@ export class SyncService {
         }
       }
 
-      await db.load_orders.bulkPut(loadRows)
-      await db.load_order_stops.bulkPut(stopRows)
-      await db.load_order_drivers.bulkPut(driverRows)
-      await db.load_order_messages.bulkPut(messageRows)
+      const pulledLoadIds = new Set(loadOrdersData.map((lo) => lo.id))
+      const syncedLoadIds = loadRows.map((r) => r.id)
+
+      // Find local synced loads that are no longer returned in the query and have no pending changes
+      const allLocalLoads = await db.load_orders.toArray()
+      const staleLoadIds = allLocalLoads
+        .filter((l) => l.sync_state === 'synced' && !pendingEntityIds.has(l.id) && !pulledLoadIds.has(l.id))
+        .map((l) => l.id)
+
+      await db.transaction(
+        'rw',
+        [db.load_orders, db.load_order_stops, db.load_order_drivers, db.load_order_messages],
+        async () => {
+          // 1. Delete stale local loads and all their associated child rows
+          if (staleLoadIds.length > 0) {
+            await db.load_orders.bulkDelete(staleLoadIds)
+            for (const staleId of staleLoadIds) {
+              await db.load_order_stops.where('load_order_id').equals(staleId).delete()
+              await db.load_order_drivers.where('load_order_id').equals(staleId).delete()
+              await db.load_order_messages.where('load_order_id').equals(staleId).delete()
+            }
+          }
+
+          // 2. Delete stale child rows for synced loads that were replaced on server (e.g. after dispatcher load edit)
+          if (syncedLoadIds.length > 0) {
+            const freshStopIds = new Set(stopRows.map((s) => s.id))
+            const freshDriverIds = new Set(driverRows.map((d) => d.id))
+            const freshMessageIds = new Set(messageRows.map((m) => m.id))
+
+            for (const loadId of syncedLoadIds) {
+              const existingStops = await db.load_order_stops.where('load_order_id').equals(loadId).toArray()
+              const obsoleteStopIds = existingStops.filter((s) => !freshStopIds.has(s.id)).map((s) => s.id)
+              if (obsoleteStopIds.length > 0) {
+                await db.load_order_stops.bulkDelete(obsoleteStopIds)
+              }
+
+              const existingDrivers = await db.load_order_drivers.where('load_order_id').equals(loadId).toArray()
+              const obsoleteDriverIds = existingDrivers.filter((d) => !freshDriverIds.has(d.id)).map((d) => d.id)
+              if (obsoleteDriverIds.length > 0) {
+                await db.load_order_drivers.bulkDelete(obsoleteDriverIds)
+              }
+
+              const existingMessages = await db.load_order_messages.where('load_order_id').equals(loadId).toArray()
+              const obsoleteMessageIds = existingMessages.filter((m) => !freshMessageIds.has(m.id)).map((m) => m.id)
+              if (obsoleteMessageIds.length > 0) {
+                await db.load_order_messages.bulkDelete(obsoleteMessageIds)
+              }
+            }
+          }
+
+          // 3. Put fresh rows
+          await db.load_orders.bulkPut(loadRows)
+          await db.load_order_stops.bulkPut(stopRows)
+          await db.load_order_drivers.bulkPut(driverRows)
+          await db.load_order_messages.bulkPut(messageRows)
+        },
+      )
     }
 
     // 2. Expenses (Open fuel orders + recent 15-day expenses with is_driver_expense = true)
@@ -467,11 +537,15 @@ export class SyncService {
 
       for (const eh of expensesData) {
         if (!pendingEntityIds.has(eh.id)) {
-          const detail = Array.isArray(eh.expense_detail) && eh.expense_detail.length > 0 ? eh.expense_detail[0] : null
-          const fuelDetail =
-            Array.isArray(eh.expense_fuel_detail) && eh.expense_fuel_detail.length > 0
-              ? eh.expense_fuel_detail[0]
-              : null
+          const rawDetail = eh.expense_detail
+          const detail = Array.isArray(rawDetail)
+            ? (rawDetail.length > 0 ? rawDetail[0] : null)
+            : (rawDetail && typeof rawDetail === 'object' ? rawDetail : null)
+
+          const rawFuelDetail = eh.expense_fuel_detail
+          const fuelDetail = Array.isArray(rawFuelDetail)
+            ? (rawFuelDetail.length > 0 ? rawFuelDetail[0] : null)
+            : (rawFuelDetail && typeof rawFuelDetail === 'object' ? rawFuelDetail : null)
 
           const isFuel = Boolean(fuelDetail) || eh.status === 'Open Order'
           const expenseTypeId = eh.expense_type_id || detail?.expense_type_id || (isFuel ? defaultFuelTypeId : '')
@@ -536,6 +610,10 @@ export class SyncService {
   }
 
   async processSyncQueue(): Promise<void> {
+    return this.enqueueExclusive(() => this.processSyncQueueInternal())
+  }
+
+  private async processSyncQueueInternal(): Promise<void> {
     const queue = await db.sync_queue
       .where('status')
       .anyOf('pending', 'failed')
@@ -599,28 +677,51 @@ export class SyncService {
 
     switch (payload.op) {
       case 'TRIP_PROGRESSION_UPDATE': {
-        if (payload.blobKeys) {
-          if (payload.blobKeys.loadDoc) await storageService.ensureUploaded(payload.blobKeys.loadDoc)
-          if (payload.blobKeys.offloadDoc) await storageService.ensureUploaded(payload.blobKeys.offloadDoc)
-          if (payload.blobKeys.podDoc) await storageService.ensureUploaded(payload.blobKeys.podDoc)
-        }
-
-        if (payload.completedStopId) {
-          const { error: stopErr } = await supabase
-            .from('load_order_stop')
-            .update({
-              is_completed: true,
-              completed_on: payload.completedOn || new Date().toISOString(),
-            })
-            .eq('id', payload.completedStopId)
-
-          if (stopErr) throw stopErr
-        }
-
         const updatePayload: Record<string, unknown> = {
           trip_status_id: payload.nextTripStatusId,
           current_stop_sequence: payload.nextStopSequence,
           updated_on: new Date().toISOString(),
+        }
+
+        if (payload.blobKeys) {
+          if (payload.blobKeys.loadDoc) {
+            const path = await storageService.ensureUploaded(payload.blobKeys.loadDoc)
+            if (path) updatePayload.load_doc_url = path
+          }
+          if (payload.blobKeys.offloadDoc) {
+            const path = await storageService.ensureUploaded(payload.blobKeys.offloadDoc)
+            if (path) updatePayload.offload_doc_url = path
+          }
+          if (payload.blobKeys.podDoc) {
+            const path = await storageService.ensureUploaded(payload.blobKeys.podDoc)
+            if (path) updatePayload.proof_of_delivery_doc_url = path
+          }
+        }
+
+        if (payload.completedStopId) {
+          const stopUpdateData = {
+            is_completed: true,
+            completed_on: payload.completedOn || new Date().toISOString(),
+          }
+
+          const { data: updatedStopRows, error: stopErr } = await supabase
+            .from('load_order_stop')
+            .update(stopUpdateData)
+            .eq('id', payload.completedStopId)
+            .select('id')
+
+          if (stopErr) throw stopErr
+
+          // Fallback: If 0 rows were updated by ID and completedStopSequence is provided, update by sequence
+          if ((!updatedStopRows || updatedStopRows.length === 0) && payload.completedStopSequence !== undefined) {
+            const { error: fallbackStopErr } = await supabase
+              .from('load_order_stop')
+              .update(stopUpdateData)
+              .eq('load_order_id', payload.loadOrderId)
+              .eq('location_sequence_number', payload.completedStopSequence)
+
+            if (fallbackStopErr) throw fallbackStopErr
+          }
         }
 
         if (payload.emptyPickupWeightTon !== undefined) updatePayload.empty_pickup_weight_ton = payload.emptyPickupWeightTon
@@ -629,27 +730,45 @@ export class SyncService {
         if (payload.fullDropoffWeightTon !== undefined) updatePayload.full_dropoff_weight_ton = payload.fullDropoffWeightTon
         if (payload.proofOfDeliveryNumber !== undefined) updatePayload.proof_of_delivery_number = payload.proofOfDeliveryNumber
 
-        const { error: loadErr } = await supabase
+        const { data: updatedLoadRows, error: loadErr } = await supabase
           .from('load_order')
           .update(updatePayload as never)
           .eq('id', payload.loadOrderId)
+          .select('id')
 
         if (loadErr) throw loadErr
+
+        if (!updatedLoadRows || updatedLoadRows.length === 0) {
+          throw new Error('PGRST116: Load order not found or update rejected')
+        }
 
         await db.load_orders.update(payload.loadOrderId, { sync_state: 'synced' })
         break
       }
 
       case 'STOP_QUEUE_UPDATE': {
-        const { error } = await supabase
+        const queueUpdateData = {
+          queue_order_number: payload.queueOrderNumber,
+          queue_updated_on: payload.queueUpdatedOn,
+        }
+
+        const { data: updatedStopRows, error } = await supabase
           .from('load_order_stop')
-          .update({
-            queue_order_number: payload.queueOrderNumber,
-            queue_updated_on: payload.queueUpdatedOn,
-          })
+          .update(queueUpdateData)
           .eq('id', payload.stopId)
+          .select('id')
 
         if (error) throw error
+
+        if ((!updatedStopRows || updatedStopRows.length === 0) && payload.stopSequence !== undefined) {
+          const { error: fallbackErr } = await supabase
+            .from('load_order_stop')
+            .update(queueUpdateData)
+            .eq('load_order_id', payload.loadOrderId)
+            .eq('location_sequence_number', payload.stopSequence)
+
+          if (fallbackErr) throw fallbackErr
+        }
         break
       }
 

@@ -188,6 +188,18 @@ export interface LoadOrderMessageRow {
   created_on: string
 }
 
+export interface LoadEventRow {
+  id?: number
+  load_order_id: string
+  load_order_number: number
+  driver_id: string
+  event_type: 'STATUS_CHANGE' | 'PICKUP_SUMMARY' | 'DROPOFF_SUMMARY'
+  prev_status?: string
+  new_status?: string
+  sync_state: 'pending' | 'synced' | 'failed' | 'orphaned'
+  created_at: string
+}
+
 export interface LocalExpenseRow {
   id: string
   detail_id: string

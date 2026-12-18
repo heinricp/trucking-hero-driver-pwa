@@ -42,9 +42,11 @@ graph TD
 ### 2.2 Core Architectural Principles
 
 #### 2.2.1 The "Offline-First" Mandate
-* **Zero-Wait UI:** Once past initial authentication, the UI never blocks on network I/O. All reads are fulfilled from Dexie.js, and all user mutations commit immediately to local IndexedDB tables.
-* **Domain Sync Queue:** User mutations generate atomic operational payloads committed to the `sync_queue` table in Dexie.js. The `SyncService` processes these items FIFO when online.
-* **Persistent Document Cache:** Document blobs (slips, weighbridge tickets, delivery notes) are saved locally in the `document_blobs` table before asynchronous upload to Supabase Storage.
+* **Zero-Wait UI:** Once past initial authentication, the UI never blocks on network I/O. All reads are fulfilled from Dexie.js, and all user mutations commit immediately to local IndexedDB tables in atomic transactions.
+* **Domain Sync Queue & Serialization:** User mutations generate atomic operational payloads committed to the `sync_queue` table in Dexie.js. The `SyncService` processes these items FIFO when online, protected by a single-flight promise mutex to guarantee push operations complete before pull sync snapshots run.
+* **Persistent Document Cache & Remote Linkage:** Document blobs (slips, weighbridge tickets, delivery notes) are saved locally in the `document_blobs` table before asynchronous upload to Supabase Storage. Upon sync, storage paths are persisted directly to `load_order` (`load_doc_url`, `offload_doc_url`, `proof_of_delivery_doc_url`) to ensure complete synchronization with central dispatch.
+* **Self-Healing Active Stop Resolution & Trip Event Logging:** `useTripProgression` resolves active operational stops deterministically by sorting stops by sequence and prioritizing uncompleted stops at the current sequence. Status changes, pickup summaries, and drop-off summaries are recorded locally in `db.load_events` for full visibility in the Recent History view.
+* **Deterministic Next Load Succession:** Completing the final drop-off phase marks the current load as completed and immediately promotes the next active driver-assigned load in Dexie, ensuring seamless multi-load handover.
 
 #### 2.2.2 Clean Core Architecture & Database Operations
 * **Direct Database Connectivity:** Client queries use `@supabase/supabase-js` authorized via Row Level Security (RLS) and custom stored procedures (`save_expense_transaction`, `handover_load_order_driver`).
@@ -89,10 +91,10 @@ sequenceDiagram
 ### 3.2 Read & Reference Pull Flow
 The synchronization cycle operates in two distinct waves:
 1. **Wave 1 (Reference Lookups):** Fetches global and tenant reference tables (`trip_status`, `trip_stop_type`, `vat_rate`, `truck`, `drivers`, `location`, `location_fuel_price`, `master_client`, `commodity`, `expense_type`, `expense_type_truck`).
-2. **Wave 2 (Operational Records):** Fetches assigned loads and recent expenses for the current driver:
-   - **Load Orders:** All active trips (regardless of age) plus completed trips (`Done with trip`) updated within the last 30 days.
-   - **Load Stops & Drivers:** Normalizes `load_order_stop`, `load_order_driver` (preserving takeover drivers), and `load_order_message`.
-   - **Expenses:** Open fuel orders plus recent 15-day driver expenses.
+2. **Wave 2 (Operational Records):** Fetches assigned loads and recent expenses for the current driver and reconciles them atomically inside a single Dexie transaction:
+   - **Load Orders:** All active trips (regardless of age) plus completed trips (`Done with trip`) updated within the last 30 days. Stale local synced loads no longer returned are pruned along with their child records.
+   - **Load Stops, Drivers & Messages:** Atomically purges replaced/obsolete local `load_order_stop`, `load_order_driver` (preserving takeover drivers), and `load_order_message` rows for synced loads before writing fresh server rows, eliminating duplicate sequences after dispatcher edits.
+   - **Expenses:** Open fuel orders plus recent 15-day driver expenses, automatically pruning stale non-driver records.
 
 ---
 
@@ -138,7 +140,7 @@ stateDiagram-v2
 ### 5.1 Offline Authentication & Session Resilience
 * **Dexie-Backed Session Storage:** Supabase auth tokens are persisted in `db.auth_sessions` via `dexieAuthStorage`.
 * **Offline Token Expiry Bypass:** When `navigator.onLine === false`, expired JWTs do not redirect to login or `/session-expired`, allowing drivers to continue entering data without interruption.
-* **Cross-User Device Handover:** When a new driver logs into a shared device, all local operational domain tables (`load_orders`, `load_order_stops`, `load_order_drivers`, `load_order_messages`, `expenses`, `document_blobs`, `sync_queue`) are cleared automatically to maintain strict tenant and driver data isolation.
+* **Cross-User Device Handover:** When a new driver logs into a shared device, all local operational domain tables (`load_orders`, `load_order_stops`, `load_order_drivers`, `load_order_messages`, `load_events`, `expenses`, `document_blobs`, `sync_queue`) are cleared automatically to maintain strict tenant and driver data isolation.
 
 ### 5.2 Diagnostics & Log Export
 * The `diagnosticsService` collects app state, sync queue summaries, recent failure details, and the last 1,000 application log records from `db.app_logs`.
