@@ -1,0 +1,48 @@
+.dockerignore
+  h_9a7b1c810dad32 2,5,10-12,15-16
+.eslintcache
+  h_9a7b1c810dad32 1
+.junie/plans/completed-plans/align-fuel-expense-user-journey.md
+  h_9a7b1c810dad32 1-243
+Dockerfile
+  h_9a7b1c810dad32 2,6-13,16-17,19,23-24,26-27,29-30,32,34
+README.md
+  h_9a7b1c810dad32 50-53
+docker-compose.yml
+  h_9a7b1c810dad32 7-10,12,14
+docs/architecture/overview.md
+  h_9a7b1c810dad32 97,136-156
+"docs/specification/Trucking Hero Driver PWA Specification.md"
+  h_9a7b1c810dad32 83-85
+nginx/default.conf.template
+  h_9a7b1c810dad32 1-47
+src/__tests__/fuelExpenseFlow.spec.ts
+  h_9a7b1c810dad32 1-1275
+src/composables/useSync.ts
+  h_9a7b1c810dad32 208
+src/services/syncService.ts
+  h_9a7b1c810dad32 529-531,541,603,606
+src/types/domain.ts
+  h_9a7b1c810dad32 227
+src/views/HomeView.vue
+  h_9a7b1c810dad32 301-308
+src/views/fuel-expense/CompleteOrderView.vue
+  h_9a7b1c810dad32 89-95,156-158,188-197,213,221-229,240-241,264-287,297-299,303-328,338-366,372-387,394-402,421,430,434,437-440,442,444-447,449,454-563,568-573,576-581,585-594,598-614,628,630,633,636,639,642-643,645-646,648,653-654,656-657,659,664-665,667-668,670,677,681-682,684-685,687,694,703,711-712,725-732,734-735,811,814,818,827,830-836,859,864,866,872-875,889,898,920-921,925,929,933-936,938,946,957,963-968
+src/views/fuel-expense/FuelOrderView.vue
+  h_9a7b1c810dad32 21,29,31,33-34,37-42,47,49,53,55-69,71,75,77,81,83-111,113-119,122,125,128,132,134-148,150,164,169-171,178-179,183-188,190-203,214-219,221,223-231,234-274,280-288,294,305-320,322,324-327,343-345,352,354,357,386-395,397,417,438-441,443,446,450-452,456-457,460-462,465-468,471-475,477-478,481-482,484,488-490,494,503-534,539-541,545,549-550
+src/views/fuel-expense/SelectTruckView.vue
+  h_9a7b1c810dad32 58-59,70,72-74,84-87,219-220,222,224,237,250-252,254-258,261-262,266,271-276,280-285,290
+src/views/fuel-expense/TruckOrdersView.vue
+  h_9a7b1c810dad32 42-43,92,94,109-115,118-119,123-130,132-145,147-158,160-164,187,195-196,200-201,291,295-296,298-302,304,308,313,315,324-329,333-334,336-337,341-342,346,348,352-373,375-377,383-395,399-401,407,409-410,412-413,415-438
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f11912cc22204cf304b47ff9723409da6d5e2752",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
