@@ -1,47 +1,34 @@
 # Stage 1: Build
-FROM node:20-alpine AS build
-
-ARG APP_VERSION=unknown
-ENV NUXT_PUBLIC_APP_VERSION=$APP_VERSION
-
-# Set production environment for build
-ENV NODE_ENV=production
-
-# Install build dependencies for some npm packages if needed
-RUN apk add --no-cache libc6-compat
+FROM node:22-slim AS build
 
 WORKDIR /app
 
-# Copy package files
-COPY package.json package-lock.json ./
+# Build-time environment variables inlined by Vite into the static bundle
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
+ARG VITE_APP_VERSION=1.0.0
+
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
+ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
+ENV VITE_APP_VERSION=$VITE_APP_VERSION
 
 # Install dependencies
-RUN npm ci --include=dev
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Copy the rest of the source code
+# Copy application source and build static bundle
 COPY . .
-
-# Build the app
 RUN npm run build
 
-# Stage 2: Production
-FROM node:20-alpine AS production
+# Stage 2: Production (Static SPA served by Nginx on Cloud Run $PORT)
+FROM nginx:alpine AS production
 
-ARG APP_VERSION=unknown
-ENV NUXT_PUBLIC_APP_VERSION=$APP_VERSION
+# Cloud Run injects PORT (default 8080); nginx envsubst renders default.conf.template
+ENV PORT=8080
 
-WORKDIR /app
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/dist /usr/share/nginx/html
 
-# Set production environment
-ENV NODE_ENV=production
-ENV HOST=0.0.0.0
-ENV PORT=3001
+EXPOSE 8080
 
-# Copy the build output from the build stage
-COPY --from=build /app/.output ./.output
-
-# Expose the port the app runs on
-EXPOSE 3001
-
-# Start the application
-CMD ["node", ".output/server/index.mjs"]
+CMD ["nginx", "-g", "daemon off;"]

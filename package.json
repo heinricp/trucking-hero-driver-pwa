@@ -29,7 +29,6 @@
     "vue-router": "^5.2.0"
   },
   "devDependencies": {
-    "@rolldown/binding-win32-x64-msvc": "^1.5.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@tsconfig/node24": "^24.0.4",
     "@types/jsdom": "^28.0.3",

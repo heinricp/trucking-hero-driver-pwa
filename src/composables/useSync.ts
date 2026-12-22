@@ -205,6 +205,7 @@ export function useSync() {
       amount_incl_vat: params.amountInclVat,
       vat_rate_perc: params.vatRatePerc,
       sync_state: 'pending',
+      is_draft: false,
       updated_on: now,
     })
 

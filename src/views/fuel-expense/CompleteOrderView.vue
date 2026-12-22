@@ -86,6 +86,13 @@
             <div v-if="maxLiters" class="rate-info">
               Max allowed: {{ maxLiters.toLocaleString() }} L
             </div>
+            <div
+              v-if="!isCommercialLocation && maxExpenseAmount && negotiatedPricePerLitre"
+              class="rate-info"
+            >
+              Max amount: R {{ maxExpenseAmount.toLocaleString() }} (R
+              {{ negotiatedPricePerLitre.toFixed(2) }}/L)
+            </div>
           </div>
 
           <!-- Pump Photo 1 -->
@@ -146,6 +153,9 @@
               required
               placeholder="Enter total amount from slip"
             />
+            <div v-if="maxExpenseAmount" class="rate-info">
+              Max allowed: R {{ maxExpenseAmount.toLocaleString() }}
+            </div>
           </div>
 
           <!-- Slip Photo -->
@@ -175,6 +185,16 @@
 
             <div v-if="!savedLocally || saveError" class="actions-container">
               <button
+                v-if="!isFormComplete"
+                type="button"
+                class="btn-primary"
+                :disabled="saving"
+                @click="saveProgress"
+              >
+                {{ saving ? 'Saving...' : 'Save Progress' }}
+              </button>
+              <button
+                v-else
                 type="submit"
                 class="btn-primary"
                 :disabled="saving"
@@ -190,7 +210,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, toRaw } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { db } from '@/db'
 import { useSync } from '@/composables/useSync'
@@ -198,7 +218,15 @@ import { useAppStore } from '@/stores/app'
 import { compressImage } from '@/utils/image'
 import { storageService } from '@/services/storageService'
 import BrandLogo from '@/components/BrandLogo.vue'
-import type { LocalExpenseRow, TruckRow, LocationRow } from '@/types/domain'
+import type {
+  LocalExpenseRow,
+  TruckRow,
+  LocationRow,
+  ExpenseTypeRow,
+  DocumentBlobRow,
+} from '@/types/domain'
+
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 
 const route = useRoute()
 const router = useRouter()
@@ -209,6 +237,8 @@ const orderId = computed(() => (route.query.orderId as string) || (route.query.i
 const order = ref<LocalExpenseRow | null>(null)
 const truck = ref<TruckRow | null>(null)
 const location = ref<LocationRow | null>(null)
+const expenseType = ref<ExpenseTypeRow | null>(null)
+const negotiatedPricePerLitre = ref<number | null>(null)
 const loading = ref(true)
 const saving = ref(false)
 const savedLocally = ref(false)
@@ -231,6 +261,30 @@ const previews = reactive({
   slipPhoto: '',
 })
 
+type PhotoField = 'odometerPhoto' | 'pumpPhoto' | 'pumpPhoto2' | 'slipPhoto'
+
+function toNullableNumber(val: unknown): number | null {
+  if (val === null || val === undefined || val === '') return null
+  const num = Number(val)
+  return Number.isNaN(num) ? null : num
+}
+
+function draftKeys(id: string) {
+  return {
+    odometerPhoto: `draft_odometer_${id}`,
+    pumpPhoto: `draft_pump1_${id}`,
+    pumpPhoto2: `draft_pump2_${id}`,
+    slipPhoto: `draft_slip_${id}`,
+  }
+}
+
+function setPreview(field: PhotoField, blob: Blob) {
+  if (previews[field] && previews[field].startsWith('blob:')) {
+    URL.revokeObjectURL(previews[field])
+  }
+  previews[field] = URL.createObjectURL(blob)
+}
+
 const isCommercialLocation = computed(() => {
   return location.value?.location_type_name === 'Fuel - Commercial'
 })
@@ -240,7 +294,36 @@ const maxLiters = computed(() => {
 })
 
 const maxOdometer = computed(() => {
+  if (truck.value?.prior_max_odometer_km && truck.value?.max_range_per_tank_km) {
+    return truck.value.prior_max_odometer_km + truck.value.max_range_per_tank_km
+  }
   return null
+})
+
+const maxExpenseAmount = computed(() => {
+  const max = expenseType.value?.max_expense_amount
+  return max && max > 0 ? max : null
+})
+
+const isFormComplete = computed(() => {
+  if (!order.value) return false
+
+  const odo = toNullableNumber(formData.odometer)
+  const liters = toNullableNumber(formData.litersPumped)
+  const amount = toNullableNumber(formData.amountRand)
+
+  const hasOdometer = odo !== null && odo > 0
+  const hasOdometerPhoto = Boolean(formData.odometerPhoto)
+  const hasLiters = liters !== null && liters > 0
+  const hasPumpPhoto = Boolean(formData.pumpPhoto)
+  const hasSlipPhoto = Boolean(formData.slipPhoto)
+
+  const basicFields = hasOdometer && hasOdometerPhoto && hasLiters && hasPumpPhoto && hasSlipPhoto
+
+  if (isCommercialLocation.value) {
+    return basicFields && amount !== null && amount > 0
+  }
+  return basicFields
 })
 
 onMounted(async () => {
@@ -252,15 +335,69 @@ onMounted(async () => {
   order.value = (await db.expenses.get(orderId.value)) || null
 
   if (order.value) {
+    formData.odometer = order.value.odometer_km
+    formData.litersPumped = order.value.litres_pumped
+    formData.amountRand = order.value.amount_incl_vat > 0 ? order.value.amount_incl_vat : null
+
+    const keys = draftKeys(order.value.id)
+    const [odoDraft, pump1Draft, pump2Draft, slipDraft] = await Promise.all([
+      db.document_blobs.get(keys.odometerPhoto),
+      db.document_blobs.get(keys.pumpPhoto),
+      db.document_blobs.get(keys.pumpPhoto2),
+      db.document_blobs.get(keys.slipPhoto),
+    ])
+
+    if (odoDraft?.blob) {
+      formData.odometerPhoto = odoDraft.blob
+      setPreview('odometerPhoto', odoDraft.blob)
+    }
+    if (pump1Draft?.blob) {
+      formData.pumpPhoto = pump1Draft.blob
+      setPreview('pumpPhoto', pump1Draft.blob)
+    }
+    if (pump2Draft?.blob) {
+      formData.pumpPhoto2 = pump2Draft.blob
+      setPreview('pumpPhoto2', pump2Draft.blob)
+    }
+    if (slipDraft?.blob) {
+      formData.slipPhoto = slipDraft.blob
+      setPreview('slipPhoto', slipDraft.blob)
+    }
+
     if (order.value.truck_id) {
       truck.value = (await db.trucks.get(order.value.truck_id)) || null
     }
     if (order.value.location_id) {
       location.value = (await db.locations.get(order.value.location_id)) || null
+
+      const todayYMD = new Date().toISOString().slice(0, 10)
+      const prices = await db.location_fuel_prices
+        .where('location_id')
+        .equals(order.value.location_id)
+        .toArray()
+      const activePrice = prices.find(
+        (p) => p.effective_start_date <= todayYMD && p.effective_end_date >= todayYMD,
+      )
+      negotiatedPricePerLitre.value = activePrice?.price_rand_litre ?? null
+    }
+    if (order.value.expense_type_id) {
+      expenseType.value = (await db.expense_types.get(order.value.expense_type_id)) || null
+    }
+    if (!expenseType.value) {
+      expenseType.value = (await db.expense_types.where('system_code').equals('FUEL').first()) || null
     }
   }
 
   loading.value = false
+})
+
+onUnmounted(() => {
+  const fields: PhotoField[] = ['odometerPhoto', 'pumpPhoto', 'pumpPhoto2', 'slipPhoto']
+  for (const field of fields) {
+    if (previews[field] && previews[field].startsWith('blob:')) {
+      URL.revokeObjectURL(previews[field])
+    }
+  }
 })
 
 function goHome() {
@@ -281,7 +418,7 @@ function goOrders() {
 async function openSupplierDoc() {
   if (!order.value?.supplier_order_doc_url) return
   const url = await storageService.getBlobUrl(
-    order.value.supplier_order_doc_url,
+    `${order.value.id}:supplier_doc`,
     'expense-documents',
     order.value.supplier_order_doc_url,
   )
@@ -290,21 +427,137 @@ async function openSupplierDoc() {
   }
 }
 
-async function onFileChange(
-  event: Event,
-  field: 'odometerPhoto' | 'pumpPhoto' | 'pumpPhoto2' | 'slipPhoto',
-) {
+async function onFileChange(event: Event, field: PhotoField) {
   const input = event.target as HTMLInputElement
   if (input.files && input.files[0]) {
     const file = input.files[0]
+    saveError.value = ''
     try {
       const compressed = await compressImage(file, 1024, 1024)
+      if (compressed.size > MAX_IMAGE_SIZE_BYTES) {
+        saveError.value = 'The compressed image is too large (over 5MB). Please try a different photo.'
+        return
+      }
       formData[field] = compressed
-      previews[field] = URL.createObjectURL(compressed)
+      setPreview(field, compressed)
     } catch {
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        saveError.value = 'The compressed image is too large (over 5MB). Please try a different photo.'
+        return
+      }
       formData[field] = file
-      previews[field] = URL.createObjectURL(file)
+      setPreview(field, file)
     }
+  }
+}
+
+async function saveProgress() {
+  if (!order.value) return
+  saveError.value = ''
+
+  const odo = toNullableNumber(formData.odometer)
+  const liters = toNullableNumber(formData.litersPumped)
+  const amount = toNullableNumber(formData.amountRand)
+
+  if (odo !== null) {
+    if (odo <= 0) {
+      saveError.value = 'Odometer reading must be greater than 0.'
+      return
+    }
+    if (maxOdometer.value && odo > maxOdometer.value) {
+      saveError.value = `Odometer reading cannot exceed ${maxOdometer.value.toLocaleString()}.`
+      return
+    }
+  }
+
+  if (liters !== null) {
+    if (liters <= 0) {
+      saveError.value = 'Liters pumped must be greater than 0.'
+      return
+    }
+    if (maxLiters.value && liters > maxLiters.value) {
+      saveError.value = `Liters pumped cannot exceed ${maxLiters.value.toLocaleString()} L.`
+      return
+    }
+  }
+
+  if (isCommercialLocation.value && amount !== null) {
+    if (amount <= 0) {
+      saveError.value = 'Amount (Rand) must be greater than 0.'
+      return
+    }
+    if (maxExpenseAmount.value && amount > maxExpenseAmount.value) {
+      saveError.value = `Expense amount (R${amount.toFixed(2)}) exceeds maximum allowed amount (R${maxExpenseAmount.value.toFixed(2)}).`
+      return
+    }
+  }
+
+  if (
+    !isCommercialLocation.value &&
+    liters !== null &&
+    liters > 0 &&
+    negotiatedPricePerLitre.value &&
+    maxExpenseAmount.value
+  ) {
+    const calculatedAmount = Math.round(liters * negotiatedPricePerLitre.value * 100) / 100
+    if (calculatedAmount > maxExpenseAmount.value) {
+      saveError.value = `Expense amount (R${calculatedAmount.toFixed(2)}) exceeds maximum allowed amount (R${maxExpenseAmount.value.toFixed(2)}).`
+      return
+    }
+  }
+
+  saving.value = true
+  try {
+    const now = new Date().toISOString()
+    const id = order.value.id
+
+    await db.expenses.update(id, {
+      is_draft: true,
+      odometer_km: odo,
+      litres_pumped: liters,
+      amount_incl_vat: isCommercialLocation.value && amount !== null ? amount : 0,
+      updated_on: now,
+    })
+
+    const keys = draftKeys(id)
+    const draftBlobRows: DocumentBlobRow[] = []
+    const photoEntries: Array<[PhotoField, string]> = [
+      ['odometerPhoto', 'odometer_draft.jpg'],
+      ['pumpPhoto', 'pump1_draft.jpg'],
+      ['pumpPhoto2', 'pump2_draft.jpg'],
+      ['slipPhoto', 'slip_draft.jpg'],
+    ]
+
+    for (const [field, fileName] of photoEntries) {
+      const blob = formData[field] ? toRaw(formData[field]) : null
+      if (blob) {
+        draftBlobRows.push({
+          key: keys[field],
+          entity_id: id,
+          bucket: 'expense-documents',
+          storage_path: '',
+          mime_type: blob.type || 'image/jpeg',
+          file_name: fileName,
+          blob,
+          sync_state: 'cached',
+          created_at: now,
+        })
+      }
+    }
+
+    if (draftBlobRows.length > 0) {
+      await db.document_blobs.bulkPut(draftBlobRows)
+    }
+
+    await db.logEvent('debug', 'expense', 'User saved partial fuel expense progress locally.', {
+      orderId: id,
+    })
+    appStore.showToast('Progress saved locally', 'success')
+  } catch (err: unknown) {
+    console.error('Save progress failed:', err)
+    saveError.value = 'Failed to save progress locally.'
+  } finally {
+    saving.value = false
   }
 }
 
@@ -312,19 +565,51 @@ async function submitOrder() {
   if (!order.value) return
   saveError.value = ''
 
-  if (!formData.odometer || !formData.odometerPhoto) {
-    saveError.value = 'Odometer reading and photo are required.'
+  const odo = toNullableNumber(formData.odometer)
+  const liters = toNullableNumber(formData.litersPumped)
+  const amountVal = toNullableNumber(formData.amountRand)
+
+  if (odo === null || odo <= 0) {
+    saveError.value = 'Odometer reading is required and must be greater than 0.'
+    return
+  }
+  if (maxOdometer.value && odo > maxOdometer.value) {
+    saveError.value = `Odometer reading cannot exceed ${maxOdometer.value.toLocaleString()}.`
+    return
+  }
+  if (!formData.odometerPhoto) {
+    saveError.value = 'Odometer photo is required.'
     return
   }
 
-  if (!formData.litersPumped || !formData.pumpPhoto) {
-    saveError.value = 'Liters pumped and pump photo 1 are required.'
+  if (liters === null || liters <= 0) {
+    saveError.value = 'Liters pumped is required and must be greater than 0.'
+    return
+  }
+  if (maxLiters.value && liters > maxLiters.value) {
+    saveError.value = `Liters pumped cannot exceed ${maxLiters.value.toLocaleString()} L.`
+    return
+  }
+  if (!formData.pumpPhoto) {
+    saveError.value = 'Pump photo 1 is required.'
     return
   }
 
-  if (isCommercialLocation.value && (!formData.amountRand || formData.amountRand <= 0)) {
-    saveError.value = 'Amount (Rand) is required for Commercial fuel orders.'
-    return
+  if (isCommercialLocation.value) {
+    if (amountVal === null || amountVal <= 0) {
+      saveError.value = 'Amount (Rand) is required and must be greater than 0.'
+      return
+    }
+    if (maxExpenseAmount.value && amountVal > maxExpenseAmount.value) {
+      saveError.value = `Expense amount (R${amountVal.toFixed(2)}) exceeds maximum allowed amount (R${maxExpenseAmount.value.toFixed(2)}).`
+      return
+    }
+  } else if (negotiatedPricePerLitre.value && maxExpenseAmount.value) {
+    const calculatedAmount = Math.round(liters * negotiatedPricePerLitre.value * 100) / 100
+    if (calculatedAmount > maxExpenseAmount.value) {
+      saveError.value = `Expense amount (R${calculatedAmount.toFixed(2)}) exceeds maximum allowed amount (R${maxExpenseAmount.value.toFixed(2)}).`
+      return
+    }
   }
 
   if (!formData.slipPhoto) {
@@ -340,68 +625,73 @@ async function submitOrder() {
     const timestamp = Date.now()
     const now = new Date().toISOString()
     const dateYMD = now.slice(0, 10)
+    const id = order.value.id
 
-    const odoKey = `odometer_${order.value.id}_${timestamp}`
+    const odoKey = `odometer_${id}_${timestamp}`
     const odoPath = `${tenantId}/odometers/${timestamp}_odometer.jpg`
 
-    const pump1Key = `pump1_${order.value.id}_${timestamp}`
+    const pump1Key = `pump1_${id}_${timestamp}`
     const pump1Path = `${tenantId}/pumps/${timestamp}_pump1.jpg`
 
-    const slipKey = `slip_${order.value.id}_${timestamp}`
+    const slipKey = `slip_${id}_${timestamp}`
     const slipPath = `${tenantId}/slips/${timestamp}_slip.jpg`
 
-    const blobRows = [
+    const blobRows: DocumentBlobRow[] = [
       {
         key: odoKey,
-        entity_id: order.value.id,
-        bucket: 'expense-documents' as const,
+        entity_id: id,
+        bucket: 'expense-documents',
         storage_path: odoPath,
-        blob: formData.odometerPhoto,
+        file_name: `${timestamp}_odometer.jpg`,
+        blob: toRaw(formData.odometerPhoto),
         mime_type: 'image/jpeg',
-        sync_state: 'pending_upload' as const,
+        sync_state: 'pending_upload',
         created_at: now,
       },
       {
         key: pump1Key,
-        entity_id: order.value.id,
-        bucket: 'expense-documents' as const,
+        entity_id: id,
+        bucket: 'expense-documents',
         storage_path: pump1Path,
-        blob: formData.pumpPhoto,
+        file_name: `${timestamp}_pump1.jpg`,
+        blob: toRaw(formData.pumpPhoto),
         mime_type: 'image/jpeg',
-        sync_state: 'pending_upload' as const,
+        sync_state: 'pending_upload',
         created_at: now,
       },
       {
         key: slipKey,
-        entity_id: order.value.id,
-        bucket: 'expense-documents' as const,
+        entity_id: id,
+        bucket: 'expense-documents',
         storage_path: slipPath,
-        blob: formData.slipPhoto,
+        file_name: `${timestamp}_slip.jpg`,
+        blob: toRaw(formData.slipPhoto),
         mime_type: 'image/jpeg',
-        sync_state: 'pending_upload' as const,
+        sync_state: 'pending_upload',
         created_at: now,
       },
     ]
 
     let pump2Key: string | undefined
     if (formData.pumpPhoto2) {
-      pump2Key = `pump2_${order.value.id}_${timestamp}`
+      pump2Key = `pump2_${id}_${timestamp}`
       const pump2Path = `${tenantId}/pumps/${timestamp}_pump2.jpg`
       blobRows.push({
         key: pump2Key,
-        entity_id: order.value.id,
-        bucket: 'expense-documents' as const,
+        entity_id: id,
+        bucket: 'expense-documents',
         storage_path: pump2Path,
-        blob: formData.pumpPhoto2,
+        file_name: `${timestamp}_pump2.jpg`,
+        blob: toRaw(formData.pumpPhoto2),
         mime_type: 'image/jpeg',
-        sync_state: 'pending_upload' as const,
+        sync_state: 'pending_upload',
         created_at: now,
       })
     }
 
     await db.document_blobs.bulkPut(blobRows)
 
-    const amount = isCommercialLocation.value ? Number(formData.amountRand) : 0
+    const amount = isCommercialLocation.value && amountVal !== null ? amountVal : 0
 
     let expenseTypeId = order.value.expense_type_id
     if (!expenseTypeId) {
@@ -410,7 +700,7 @@ async function submitOrder() {
     }
 
     await enqueueFuelOrderComplete({
-      expenseId: order.value.id,
+      expenseId: id,
       detailId: order.value.detail_id,
       expenseTypeId,
       truckId: order.value.truck_id,
@@ -418,8 +708,8 @@ async function submitOrder() {
       locationId: order.value.location_id || '',
       expenseDate: dateYMD,
       paymentMethod: order.value.payment_method || 'Account',
-      litresPumped: Number(formData.litersPumped),
-      odometerKm: Number(formData.odometer),
+      litresPumped: liters,
+      odometerKm: odo,
       amountInclVat: amount,
       vatRatePerc: order.value.vat_rate_perc || 15,
       supplierOrderNumber: order.value.supplier_order_number,
@@ -432,11 +722,17 @@ async function submitOrder() {
       },
     })
 
+    const keys = draftKeys(id)
+    await db.document_blobs.bulkDelete([
+      keys.odometerPhoto,
+      keys.pumpPhoto,
+      keys.pumpPhoto2,
+      keys.slipPhoto,
+    ])
+
     savedLocally.value = true
-    appStore.showToast('Fuel order completed successfully', 'success')
-    setTimeout(() => {
-      router.push('/')
-    }, 1000)
+    appStore.showToast('Saved Offline!', 'success')
+    router.push('/')
   } catch (err: unknown) {
     console.error('Failed to submit fuel order:', err)
     saveError.value = err instanceof Error ? err.message : 'Failed to submit fuel order'
@@ -512,13 +808,14 @@ async function submitOrder() {
 }
 
 .order-subtitle {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 600;
   margin-bottom: 1.5rem;
-  color: var(--text-muted);
+  color: var(--text-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 }
 
 .btn-view-doc {
@@ -527,8 +824,16 @@ async function submitOrder() {
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
   font-size: 0.875rem;
+  font-weight: 500;
   color: var(--text-color);
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.btn-view-doc:hover {
+  opacity: 0.8;
 }
 
 .order-form {
@@ -551,20 +856,23 @@ async function submitOrder() {
 
 .required {
   color: #ef4444;
+  margin-left: 0.125rem;
 }
 
 .form-group input {
   padding: 0.75rem;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   border: 1px solid var(--border-color);
-  background: var(--background-color);
+  background: var(--input-bg, var(--background-color));
   color: var(--text-color);
   font-size: 1rem;
 }
 
 .rate-info {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-size: 0.875rem;
+  color: var(--primary-color);
+  font-weight: 500;
+  margin-top: -0.25rem;
 }
 
 .photo-upload {
@@ -578,7 +886,7 @@ async function submitOrder() {
   color: var(--text-color);
   border: 1px solid var(--border-color);
   padding: 0.75rem;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -587,7 +895,7 @@ async function submitOrder() {
   width: 100%;
   max-height: 200px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   border: 1px solid var(--border-color);
 }
 
@@ -609,19 +917,25 @@ async function submitOrder() {
 
 .btn-primary {
   width: 100%;
-  background-color: var(--primary-color);
+  max-width: 400px;
+  background-color: #2563eb;
   color: white;
   border: none;
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   font-weight: 700;
   font-size: 1.125rem;
   cursor: pointer;
+  transition: background-color 0.2s;
   text-align: center;
 }
 
+.btn-primary:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
 .btn-primary:disabled {
-  opacity: 0.5;
+  background-color: #93c5fd;
   cursor: not-allowed;
 }
 
@@ -629,7 +943,7 @@ async function submitOrder() {
   background-color: #d1fae5;
   color: #065f46;
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   margin-bottom: 1rem;
   text-align: center;
   font-weight: 600;
@@ -640,10 +954,16 @@ async function submitOrder() {
   background-color: #fff7ed;
   color: #c2410c;
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   margin-bottom: 1rem;
   text-align: center;
   font-weight: 600;
   border: 1px solid #f97316;
+}
+
+@media (max-width: 640px) {
+  .page-card {
+    border-radius: 0;
+  }
 }
 </style>

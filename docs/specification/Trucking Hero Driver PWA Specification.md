@@ -80,7 +80,9 @@ The "Trucking Hero Driver PWA" is a mission-critical, offline-first Progressive 
    - Final dropoff requires proof of delivery (POD number, offload doc, POD doc), completing trip (`Done with loads trip`).
 
 ### 4.2. Fuel & Ad-Hoc Driver Expenses
-- **Fuel Orders:** Open fuel orders assigned to driver allow entering odometer, litres pumped, total amount, odometer photo, pump photos, and receipt slip.
+- **Direct Fuel Order Flow (Auto-Selected Load Truck):** When the driver's active load has an assigned `truck_id`, tapping **Add Fuel Expense** on `HomeView` (`/`) bypasses truck selection and navigates directly to `TruckOrdersView` (`/fuel-expense/truck-orders?truckId=...`) -> `CompleteOrderView` (`/fuel-expense/complete-order`) -> immediate return to `HomeView` on submit with `'Saved Offline!'` confirmation. When no active load truck is assigned (or when switching trucks via the **Truck** header button), the flow falls back to `SelectTruckView` (`/fuel-expense/select-truck`).
+- **Local Drafts (`Save Progress`) & Validation:** Drivers can save partial odometer, litres, amount, and photo progress locally (`is_draft: true` with `draft_*` blobs in `db.document_blobs`) without being overwritten by background pull sync. `TruckOrdersView` displays `Draft` and `Missing Remote` badges, and `CompleteOrderView` enforces tank-capacity (`fuel_tank_capacity_litre`) and 5MB post-compression image limits.
+- **Read-Only Order History View:** `FuelOrderView` (`/fuel-expense/fuel-order`) is strictly read-only and accessed from `HistoryView` (`/history/history-view`), displaying derived sync status (`Synced`, `Pending Sync`, `Failed`, `Orphaned`) and `📱 Local` / `☁️ Central` photo source badges.
 - **Ad-Hoc Expenses:** Scoped by active driver expense types, filtering out fuel and truck-restricted expense types.
 - **Idempotency:** Both operations generate client UUIDs and execute via the `save_expense_transaction` PostgreSQL RPC.
 

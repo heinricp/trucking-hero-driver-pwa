@@ -526,6 +526,9 @@ export class SyncService {
         .toArray()
       const pendingEntityIds = new Set(pendingQueue.map((q) => q.entity_id))
 
+      const localDrafts = await db.expenses.filter((e) => e.is_draft === true).toArray()
+      const draftEntityIds = new Set(localDrafts.map((e) => e.id))
+
       const driverExpenseTypeIds = new Set(
         expenseTypesRes.data?.map((et) => et.id) || (await db.expense_types.toCollection().primaryKeys()),
       )
@@ -535,7 +538,7 @@ export class SyncService {
       const defaultFuelTypeId = fuelExpenseType?.id || ''
 
       for (const eh of expensesData) {
-        if (!pendingEntityIds.has(eh.id)) {
+        if (!pendingEntityIds.has(eh.id) && !draftEntityIds.has(eh.id)) {
           const rawDetail = eh.expense_detail
           const detail = Array.isArray(rawDetail)
             ? (rawDetail.length > 0 ? rawDetail[0] : null)
@@ -597,10 +600,10 @@ export class SyncService {
 
       await db.expenses.bulkPut(expenseRows)
 
-      // Clean up any stale or non-driver expenses from local DB that are not in pending queue
+      // Clean up any stale or non-driver expenses from local DB that are not in pending queue or local drafts
       const allLocalSynced = await db.expenses.where('sync_state').equals('synced').toArray()
       const invalidExpenseIds = allLocalSynced
-        .filter((e) => !e.expense_type_id || !driverExpenseTypeIds.has(e.expense_type_id))
+        .filter((e) => !e.is_draft && (!e.expense_type_id || !driverExpenseTypeIds.has(e.expense_type_id)))
         .map((e) => e.id)
       if (invalidExpenseIds.length > 0) {
         await db.expenses.bulkDelete(invalidExpenseIds)

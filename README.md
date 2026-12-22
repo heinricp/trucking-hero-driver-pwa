@@ -47,6 +47,10 @@ trucking-hero-driver-pwa/
 ├─ eslint.config.ts
 ├─ .oxlintrc.json
 ├─ tsconfig.json
+├─ Dockerfile                     # Multi-stage Vite build + Nginx static server (Cloud Run)
+├─ docker-compose.yml             # Local container build/run helper
+├─ nginx/
+│  └─ default.conf.template       # Dynamic $PORT, SPA fallback, PWA cache headers
 ├─ public/                        # Static icons, manifest assets
 ├─ src/
 │  ├─ main.ts                     # Application entrypoint

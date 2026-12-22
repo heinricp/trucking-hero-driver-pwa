@@ -55,8 +55,8 @@
               class="truck-card"
               @click="selectTruck(truck)"
             >
-              <div class="truck-name">{{ truck.registration_number || truck.name }}</div>
-              <div class="truck-reg">{{ truck.name }}</div>
+              <div class="truck-name">{{ truck.name || truck.registration_number }}</div>
+              <div class="truck-reg">{{ truck.registration_number }}</div>
             </button>
           </div>
           <div v-if="filteredTrucks.length === 0" class="empty-state">No trucks found.</div>
@@ -67,8 +67,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { liveQuery } from 'dexie'
+import { from } from 'rxjs'
+import { useObservable } from '@vueuse/rxjs'
 import { db } from '@/db'
 import { useTripProgression } from '@/composables/useTripProgression'
 import BrandLogo from '@/components/BrandLogo.vue'
@@ -77,11 +80,11 @@ import type { TruckRow } from '@/types/domain'
 const router = useRouter()
 const { currentLoad } = useTripProgression()
 const searchQuery = ref('')
-const allTrucks = ref<TruckRow[]>([])
 
-onMounted(async () => {
-  allTrucks.value = await db.trucks.where('status').equals('active').toArray()
-})
+const allTrucks = useObservable<TruckRow[], TruckRow[]>(
+  from(liveQuery(() => db.trucks.where('status').equals('active').toArray())),
+  { initialValue: [] },
+)
 
 const assignedTruck = computed(() => {
   if (!currentLoad.value?.truck_id || allTrucks.value.length === 0) return null
@@ -213,12 +216,12 @@ function selectTruck(truck: TruckRow) {
 
 .search-input {
   width: 100%;
-  padding: 0.75rem 0.75rem 0.75rem 2.25rem;
-  border-radius: 8px;
+  padding: 0.75rem 0.75rem 0.75rem 2.5rem;
+  border-radius: 0.5rem;
   border: 1px solid var(--border-color);
-  background: var(--background-color);
+  background: var(--input-bg, var(--background-color));
   color: var(--text-color);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .truck-section {
@@ -231,7 +234,7 @@ function selectTruck(truck: TruckRow) {
   text-transform: uppercase;
   letter-spacing: 0.025em;
   color: var(--text-muted);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .truck-list {
@@ -244,37 +247,47 @@ function selectTruck(truck: TruckRow) {
   width: 100%;
   text-align: left;
   padding: 1rem;
-  border-radius: 8px;
-  background: var(--background-color);
-  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  background-color: #dbeafe;
+  border: none;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: opacity 0.2s;
 }
 
-.truck-card:hover {
-  border-color: var(--primary-color);
-  transform: translateY(-1px);
+:global(.dark) .truck-card {
+  background-color: #1e3a8a;
+}
+
+.truck-card:active {
+  opacity: 0.8;
 }
 
 .truck-card.assigned {
-  border-color: var(--primary-color);
-  background: rgba(0, 123, 255, 0.05);
+  border: 2px solid var(--primary-color);
 }
 
 .truck-name {
   font-weight: 600;
-  color: var(--text-color);
-  margin-bottom: 0.25rem;
+  color: #1e3a8a;
+  font-size: 1.125rem;
+}
+
+:global(.dark) .truck-name {
+  color: #dbeafe;
 }
 
 .truck-reg {
-  font-size: 0.875rem;
-  color: var(--text-muted);
+  font-size: 1rem;
+  color: #1e40af;
+}
+
+:global(.dark) .truck-reg {
+  color: #93c5fd;
 }
 
 .empty-state {
   text-align: center;
-  padding: 2rem;
+  margin-top: 2rem;
   color: var(--text-muted);
 }
 </style>

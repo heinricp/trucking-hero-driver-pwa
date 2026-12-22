@@ -94,7 +94,7 @@ The synchronization cycle operates in two distinct waves:
 2. **Wave 2 (Operational Records):** Fetches assigned loads and recent expenses for the current driver and reconciles them atomically inside a single Dexie transaction:
    - **Load Orders:** All active trips (regardless of age) plus completed trips (`Done with trip`) updated within the last 30 days. Stale local synced loads no longer returned are pruned along with their child records.
    - **Load Stops, Drivers & Messages:** Atomically purges replaced/obsolete local `load_order_stop`, `load_order_driver` (preserving takeover drivers), and `load_order_message` rows for synced loads before writing fresh server rows, eliminating duplicate sequences after dispatcher edits.
-   - **Expenses:** Open fuel orders plus recent 15-day driver expenses, automatically pruning stale non-driver records.
+   - **Expenses:** Open fuel orders plus recent 15-day driver expenses, automatically pruning stale non-driver records while preserving local in-progress fuel order drafts (`is_draft: true`) and queued mutations.
 
 ---
 
@@ -132,6 +132,27 @@ stateDiagram-v2
 ### 4.2 Interleaved SCALE Waypoints
 * Stops with `stop_type_code = 'SCALE'` are rendered as reminder banners on `HomeView` whenever they lie between the last completed operational stop and the current operational destination.
 * `LoadDetailsView` renders all stops in exact sequence number order (`location_sequence_number`), displaying sequence badges, maps links, and completion checkmarks.
+
+### 4.3 Fuel Expense Completion & Read-Only History Flow
+The **Add Fuel Expense** journey bypasses truck selection when the driver's active load already has an assigned `truck_id`, routing `HomeView` directly to `TruckOrdersView` (`/fuel-expense/truck-orders?truckId=...`). When no active load truck is assigned (or when the driver taps the **Truck** button in `TruckOrdersView`), the flow uses `SelectTruckView` (`/fuel-expense/select-truck`). From `TruckOrdersView`, drivers route directly to `CompleteOrderView`, matching the legacy PWA flow. `FuelOrderView` (`/fuel-expense/fuel-order`) is strictly a read-only **Order History View** accessed from `HistoryView` (`/history/history-view`).
+
+```mermaid
+flowchart LR
+    Home[HomeView] -->|Active load has truck_id| TruckOrders[TruckOrdersView]
+    Home -->|No active load truck| SelectTruck[SelectTruckView]
+    SelectTruck --> TruckOrders
+    TruckOrders -.->|Truck button| SelectTruck
+    TruckOrders -->|Update Order| CompleteOrder[CompleteOrderView]
+    CompleteOrder -->|Save Progress| DraftDB[(Dexie Drafts & Blobs)]
+    DraftDB -.->|Draft Badge & Prefill| TruckOrders
+    DraftDB -.->|Prefill on Mount| CompleteOrder
+    CompleteOrder -->|Submit Order| SyncQueue[(useSync -> Dexie + sync_queue)]
+    SyncQueue --> Home
+
+    Home --> History[HistoryView]
+    History -->|View Fuel Order| FuelOrder[FuelOrderView - Read-Only]
+    FuelOrder -->|History| History
+```
 
 ---
 

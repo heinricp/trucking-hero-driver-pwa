@@ -298,7 +298,14 @@ function viewLoadDetails() {
 }
 
 function addFuelExpense() {
-  router.push('/fuel-expense/select-truck')
+  if (currentLoad.value?.truck_id) {
+    router.push({
+      path: '/fuel-expense/truck-orders',
+      query: { truckId: currentLoad.value.truck_id },
+    })
+  } else {
+    router.push('/fuel-expense/select-truck')
+  }
 }
 
 function addOtherExpense() {

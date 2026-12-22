@@ -224,6 +224,7 @@ export interface LocalExpenseRow {
   pump_photo_1_url: string | null
   pump_photo_2_url: string | null
   sync_state: 'synced' | 'pending' | 'orphaned'
+  is_draft?: boolean
   updated_on: string
 }
 

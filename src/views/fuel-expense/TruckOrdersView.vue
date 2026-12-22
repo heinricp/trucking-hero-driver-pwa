@@ -39,6 +39,8 @@
                   <span class="label">Supplier order nr:</span>
                   <div class="value-with-badge">
                     <span class="value">{{ order.supplier_order_number || 'N/A' }}</span>
+                    <span v-if="order.is_draft" class="badge-draft">Draft</span>
+                    <span v-if="order.sync_state === 'orphaned'" class="badge-orphaned">Missing Remote</span>
                   </div>
                 </div>
                 <div class="info-row">
@@ -87,8 +89,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, watchEffect, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { liveQuery } from 'dexie'
 import { db } from '@/db'
 import { storageService } from '@/services/storageService'
 import BrandLogo from '@/components/BrandLogo.vue'
@@ -103,29 +106,62 @@ const truck = ref<TruckRow | null>(null)
 const openOrders = ref<LocalExpenseRow[]>([])
 const locationsMap = ref<Map<string, LocationRow>>(new Map())
 
-onMounted(async () => {
+onMounted(() => {
+  if (!truckId.value) {
+    router.push('/fuel-expense/select-truck')
+  }
+})
+
+watchEffect((onCleanup) => {
   const id = truckId.value
   if (!id) {
-    router.push('/fuel-expense/select-truck')
+    truck.value = null
+    openOrders.value = []
     return
   }
 
-  truck.value = (await db.trucks.get(id)) || null
+  const tSub = liveQuery(() => db.trucks.get(id)).subscribe({
+    next: (val) => {
+      truck.value = val || null
+    },
+    error: (err) => {
+      console.error('Truck liveQuery error:', err)
+    },
+  })
 
-  const orders = await db.expenses
-    .where('truck_id')
-    .equals(id)
-    .filter((e) => e.is_fuel_order && e.status === 'Open Order')
-    .toArray()
+  const oSub = liveQuery(() =>
+    db.expenses
+      .where('truck_id')
+      .equals(id)
+      .filter((e) => e.is_fuel_order && (e.status === 'Open Order' || e.sync_state === 'orphaned'))
+      .toArray(),
+  ).subscribe({
+    next: (val) => {
+      openOrders.value = val
+    },
+    error: (err) => {
+      console.error('Open orders liveQuery error:', err)
+    },
+  })
 
-  openOrders.value = orders
+  const locSub = liveQuery(() => db.locations.toArray()).subscribe({
+    next: (locs) => {
+      const map = new Map<string, LocationRow>()
+      for (const loc of locs) {
+        map.set(loc.id, loc)
+      }
+      locationsMap.value = map
+    },
+    error: (err) => {
+      console.error('Locations liveQuery error:', err)
+    },
+  })
 
-  const locs = await db.locations.toArray()
-  const map = new Map<string, LocationRow>()
-  for (const loc of locs) {
-    map.set(loc.id, loc)
-  }
-  locationsMap.value = map
+  onCleanup(() => {
+    tSub.unsubscribe()
+    oSub.unsubscribe()
+    locSub.unsubscribe()
+  })
 })
 
 function getLocationName(locationId: string | null) {
@@ -148,7 +184,7 @@ function goBack() {
 
 function selectOrder(order: LocalExpenseRow) {
   router.push({
-    path: '/fuel-expense/fuel-order',
+    path: '/fuel-expense/complete-order',
     query: { orderId: order.id },
   })
 }
@@ -156,20 +192,13 @@ function selectOrder(order: LocalExpenseRow) {
 async function viewDocument(order: LocalExpenseRow) {
   if (!order.supplier_order_doc_url) return
 
-  const cached = await db.document_blobs.get(order.supplier_order_doc_url)
-  if (cached?.blob) {
-    const url = URL.createObjectURL(cached.blob)
-    window.open(url, '_blank')
-    return
-  }
-
-  const signedUrl = await storageService.getBlobUrl(
-    order.supplier_order_doc_url,
+  const url = await storageService.getBlobUrl(
+    `${order.id}:supplier_doc`,
     'expense-documents',
     order.supplier_order_doc_url,
   )
-  if (signedUrl) {
-    window.open(signedUrl, '_blank')
+  if (url) {
+    window.open(url, '_blank')
   }
 }
 
@@ -259,87 +288,154 @@ function openMap(order: LocalExpenseRow) {
 .orders-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .order-card {
-  background: var(--background-color);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: var(--card-background);
+  text-align: left;
+  transition: background-color 0.2s;
   cursor: pointer;
-  transition: all 0.2s;
+  gap: 1rem;
 }
 
 .order-card:hover {
-  border-color: var(--primary-color);
+  background-color: var(--background-color);
 }
 
 .order-main-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1rem;
+  width: 100%;
 }
 
 .order-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
   flex: 1;
 }
 
 .info-row {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
+  flex-direction: column;
+  margin-bottom: 0.25rem;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
 }
 
 .info-row .label {
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--text-muted);
-  min-width: 140px;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
 }
 
 .info-row .value {
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--text-color);
 }
 
-.order-action {
+.value-with-badge {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
 }
 
+.badge-draft {
+  background-color: #fef3c7;
+  color: #d97706;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  border: 1px solid #fcd34d;
+}
+
+.badge-orphaned {
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  border: 1px solid #fecaca;
+}
+
 .icon-btn {
-  background: var(--card-background);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0.25rem;
   font-size: 1.25rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  color: inherit;
+}
+
+.order-action {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  margin-left: 1rem;
+  min-width: 3rem;
 }
 
 .order-footer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
   border-top: 1px solid var(--border-color);
   padding-top: 0.75rem;
 }
 
 .btn-update-order {
-  width: 100%;
-  padding: 0.75rem;
-  background: var(--primary-color);
+  background-color: var(--primary-color);
   color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
+  padding: 0.5rem 1.5rem;
+  border-radius: 0.375rem;
   font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-update-order:hover {
+  opacity: 0.9;
+}
+
+.action-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: var(--card-background);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  color: var(--text-color);
+}
+
+.action-icon:hover {
+  background-color: var(--background-color);
+  border-color: var(--border-color);
+  transform: translateY(-1px);
+}
+
+.action-icon:active {
+  transform: translateY(0);
 }
 
 .empty-state {
