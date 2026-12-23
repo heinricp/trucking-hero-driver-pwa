@@ -1,0 +1,27 @@
+name: Build & Deploy Driver PWA
+
+on:
+  push:
+    tags:
+      - 'v*' # e.g., v2026.12.23.01
+
+permissions:
+  contents: read
+  id-token: write # Required for keyless GCP Workload Identity Federation
+
+jobs:
+  deploy-qa:
+    uses: ./.github/workflows/deploy-reusable.yml
+    with:
+      environment: qa
+      app_version: ${{ github.ref_name }}
+    secrets: inherit
+
+  # Uncomment this block when your Production GCP project is ready:
+  # deploy-prod:
+  #   needs: deploy-qa
+  #   uses: ./.github/workflows/deploy-reusable.yml
+  #   with:
+  #     environment: prod
+  #     app_version: ${{ github.ref_name }}
+  #   secrets: inherit
