@@ -1,0 +1,14 @@
+.github/workflows/deploy-reusable.yml
+  h_9a7b1c810dad32 34,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dd8cba38be2d1d9f315636a6d3bd74274c9d0e13",
+  "prompts": {},
+  "humans": {
+    "h_9a7b1c810dad32": {
+      "author": "Heinrich Putter <heinricp@pepkorit.com>"
+    }
+  }
+}
