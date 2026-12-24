@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import type { BeforeInstallPromptEvent } from '@/composables/usePwaInstall'
 
 export interface ToastMessage {
   id: number
@@ -14,7 +15,8 @@ export const useAppStore = defineStore('app', () => {
   const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true)
   const lastSyncAt = ref<string | null>(null)
   const toast = ref<ToastMessage | null>(null)
-  const deferredInstallPrompt = ref<unknown>(null)
+  const deferredInstallPrompt = ref<BeforeInstallPromptEvent | null>(null)
+  const isInstalled = ref(false)
 
   let toastTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -63,8 +65,12 @@ export const useAppStore = defineStore('app', () => {
     toast.value = null
   }
 
-  function setDeferredInstallPrompt(prompt: unknown) {
+  function setDeferredInstallPrompt(prompt: BeforeInstallPromptEvent | null) {
     deferredInstallPrompt.value = prompt
+  }
+
+  function setIsInstalled(installed: boolean) {
+    isInstalled.value = installed
   }
 
   return {
@@ -74,6 +80,7 @@ export const useAppStore = defineStore('app', () => {
     lastSyncAt,
     toast,
     deferredInstallPrompt,
+    isInstalled,
     resetSyncStatus,
     formatSyncTime,
     setLastSyncAt,
@@ -81,5 +88,6 @@ export const useAppStore = defineStore('app', () => {
     showToast,
     clearToast,
     setDeferredInstallPrompt,
+    setIsInstalled,
   }
 })

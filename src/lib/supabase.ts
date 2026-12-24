@@ -8,7 +8,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-a
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage: dexieAuthStorage,
-    autoRefreshToken: true,
+    autoRefreshToken: typeof window !== 'undefined',
     persistSession: true,
     detectSessionInUrl: typeof window !== 'undefined',
   },

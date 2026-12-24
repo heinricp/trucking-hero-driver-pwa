@@ -53,14 +53,35 @@
         <div class="settings-group">
           <h3 class="section-label">Application</h3>
 
-          <div v-if="appStore.deferredInstallPrompt" class="setting-item">
+          <div class="setting-item" data-testid="pwa-install-row">
             <div class="setting-info">
-              <div class="setting-title">Install App</div>
-              <div class="setting-description">Install Trucking Hero on your home screen for quick offline access.</div>
+              <div class="setting-title">
+                {{ installState === 'installed' ? 'App Installed' : 'Install App' }}
+              </div>
+              <div v-if="installState === 'prompt'" class="setting-description">
+                Install Trucking Hero on your home screen for quick offline access.
+              </div>
+              <div v-else-if="installState === 'ios'" class="setting-description">
+                Tap Share → Add to Home Screen in Safari to install Trucking Hero.
+              </div>
+              <div v-else-if="installState === 'manual'" class="setting-description">
+                Use your browser menu → Install app or Add to Home Screen to install Trucking Hero.
+              </div>
+              <div v-else class="setting-description">
+                Trucking Hero is installed on this device.
+              </div>
             </div>
-            <button type="button" class="btn-install" @click="promptInstall">
+            <button
+              v-if="installState === 'prompt'"
+              type="button"
+              class="btn-install"
+              @click="promptInstall"
+            >
               📲 Install
             </button>
+            <span v-else-if="installState === 'installed'" class="install-status-badge">
+              ✓ Installed
+            </span>
           </div>
 
           <div class="setting-item">
@@ -131,6 +152,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { db } from '@/db'
 import { useDarkMode } from '@/composables/useDarkMode'
+import { usePwaInstall } from '@/composables/usePwaInstall'
 import { useSync } from '@/composables/useSync'
 import { useAppStore } from '@/stores/app'
 import { authService } from '@/services/authService'
@@ -142,6 +164,7 @@ const router = useRouter()
 const appStore = useAppStore()
 const { sync } = useSync()
 const { isDark, toggleDarkMode } = useDarkMode()
+const { installState, triggerInstall } = usePwaInstall()
 
 const profile = ref<UserProfileRow | null>(null)
 const showLogoutModal = ref(false)
@@ -192,16 +215,9 @@ async function shareDiagnostics() {
 }
 
 async function promptInstall() {
-  const prompt = appStore.deferredInstallPrompt as {
-    prompt?: () => void
-    userChoice?: Promise<{ outcome: string }>
-  } | null
-  if (prompt && typeof prompt.prompt === 'function') {
-    prompt.prompt()
-    const choice = await prompt.userChoice
-    if (choice?.outcome === 'accepted') {
-      appStore.setDeferredInstallPrompt(null)
-    }
+  const outcome = await triggerInstall()
+  if (outcome === 'accepted') {
+    appStore.showToast('App installation started', 'success')
   }
 }
 </script>
@@ -292,6 +308,7 @@ async function promptInstall() {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
   margin-bottom: 0.5rem;
 }
 
@@ -346,6 +363,17 @@ async function promptInstall() {
   background: var(--primary-color);
   color: white;
   border: none;
+}
+
+.install-status-badge {
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--success-color, #16a34a);
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
 }
 
 .version-footer {

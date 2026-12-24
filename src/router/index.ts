@@ -132,9 +132,23 @@ router.beforeEach(async (to) => {
   const profile = await db.user_profile.get('current')
   const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true
 
-  // If navigating to guest-only route when already authenticated
+  // If navigating to guest-only route when profile exists locally
   if (to.meta.guestOnly && profile) {
-    return '/'
+    if (to.query.reauth === '1') {
+      return true
+    }
+    if (!isOnline) {
+      return '/'
+    }
+    try {
+      const { data: sessionData, error } = await supabase.auth.getSession()
+      if (!error && sessionData?.session) {
+        return '/'
+      }
+    } catch {
+      // Treat unreadable session while online as needing re-login
+    }
+    return true
   }
 
   // If route requires auth

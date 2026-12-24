@@ -99,3 +99,11 @@ The "Trucking Hero Driver PWA" is a mission-critical, offline-first Progressive 
 ### 4.5. Local Diagnostics & Support
 - Drivers can generate and export a diagnostics bundle via the Web Share API or direct JSON download.
 - All tokens, passwords, and sensitive keys are sanitized and redacted prior to export.
+
+### 4.6. PWA Installation (`SettingsView`)
+- Early boot listeners (`src/composables/usePwaInstall.ts`, initialized in `src/main.ts`) capture `beforeinstallprompt` (calling `event.preventDefault()`) and `appinstalled`, storing state in `useAppStore()`.
+- `SettingsView` always displays a clear install status row under **Application**:
+  - **Prompt Available (Chromium/Android):** One-tap **Install** button invoking the native install prompt.
+  - **iOS Safari:** Inline guidance (*Tap Share → Add to Home Screen*).
+  - **Manual Fallback:** Browser-menu install guidance when `beforeinstallprompt` has not fired.
+  - **Standalone / Installed:** **App Installed** status indicator.

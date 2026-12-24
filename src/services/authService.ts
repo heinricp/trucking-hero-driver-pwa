@@ -100,6 +100,16 @@ export class AuthService {
     return profile
   }
 
+  async clearLocalAuthSession(): Promise<void> {
+    try {
+      await supabase.auth.signOut({ scope: 'local' })
+    } catch {
+      // Fallback if Supabase client signOut throws on corrupted storage
+    }
+    await db.auth_sessions.clear()
+    await db.logEvent('info', 'auth', 'Cleared local auth session for re-authentication')
+  }
+
   async logout(): Promise<void> {
     try {
       await supabase.auth.signOut()

@@ -159,8 +159,9 @@ flowchart LR
 ## 5. Security & Offline Diagnostics
 
 ### 5.1 Offline Authentication & Session Resilience
-* **Dexie-Backed Session Storage:** Supabase auth tokens are persisted in `db.auth_sessions` via `dexieAuthStorage`.
+* **Dexie-Backed Session Storage & Single-Thread Token Refresh:** Supabase auth tokens are persisted in `db.auth_sessions` via `dexieAuthStorage` so both the main UI thread and Service Worker can read active tokens. `autoRefreshToken` is enabled only in the main UI context (`typeof window !== 'undefined'`) to prevent concurrent single-use refresh token rotation races with `src/workers/sw.ts`.
 * **Offline Token Expiry Bypass:** When `navigator.onLine === false`, expired JWTs do not redirect to login or `/session-expired`, allowing drivers to continue entering data without interruption.
+* **Session-Expired Recovery Without Redirect Loops:** When an online navigation hits a terminal `400`/`401` auth error and routes to `/session-expired`, clicking **Log In** invokes `authService.clearLocalAuthSession()` (clearing `db.auth_sessions` via local sign-out while preserving `db.user_profile` and pending `db.sync_queue` items) and replaces the route with `/login?reauth=1`. The router's `guestOnly` guard also validates active online sessions via `supabase.auth.getSession()` before redirecting `/login` -> `/`, preventing expired sessions from looping back to `/session-expired`.
 * **Cross-User Device Handover:** When a new driver logs into a shared device, all local operational domain tables (`load_orders`, `load_order_stops`, `load_order_drivers`, `load_order_messages`, `load_events`, `expenses`, `document_blobs`, `sync_queue`) are cleared automatically to maintain strict tenant and driver data isolation.
 
 ### 5.2 Diagnostics & Log Export

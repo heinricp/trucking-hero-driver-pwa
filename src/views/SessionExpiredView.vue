@@ -13,13 +13,15 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/app'
+import { authService } from '@/services/authService'
 
 const router = useRouter()
 const appStore = useAppStore()
 
-function handleLogin() {
+async function handleLogin() {
   appStore.resetSyncStatus()
-  router.push('/login')
+  await authService.clearLocalAuthSession()
+  await router.replace({ path: '/login', query: { reauth: '1' } })
 }
 </script>
 
